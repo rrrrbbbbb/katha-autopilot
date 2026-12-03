@@ -1,7 +1,7 @@
 {
  "language": "hi",
- "voice_hi": "hi-IN-MadhurNeural",
- "voice_en": "en-IN-PrabhatNeural",
+ "voice_hi": "hm_omega",
+ "voice_en": "bm_george",
  "voice_rate": "+4%",
  "style_prompt": "Indian devotional painting, Pichwai and Nathdwara temple art style, highly detailed, ornate gold jewellery, pearl and marigold garlands, rich warm colours, divine glow, cinematic lighting, vertical 9:16 composition, main subjects in the middle and lower part of the frame, soft open sky or light background in the top fifth, no text, no letters, no watermark",
  "image_model": "flux",
@@ -18,5 +18,7 @@
  "writer_models": [
   "gemini-3.6-flash",
   "gemini-2.5-flash"
- ]
+ ],
+ "voice_speed_hi": 1.12,
+ "voice_speed_en": 1.0
 }
