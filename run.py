@@ -1,16 +1,16 @@
 """ONE CLICK: pick the next story -> paintings -> voice -> music -> video -> post to YouTube + Instagram.
 python pipeline/run.py [--story ID] [--dry-run] [--offline IMG_DIR]"""
 import argparse, glob, json, os, sys, datetime, traceback
-sys.path.insert(0, os.path.dirname(__file__))
-import images, voice, audio, render, youtube, instagram
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import images, voice, audio, render, youtube, instagram, writer
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+ROOT = os.path.dirname(os.path.abspath(__file__))
 log = lambda *a: print(*a, flush=True)
 
 
 def load_stories():
     out = []
-    for f in sorted(glob.glob(f'{ROOT}/stories/*.json')):
+    for f in sorted(glob.glob(f'{ROOT}/week*.json')) + sorted(glob.glob(f'{ROOT}/auto_stories/*.json')):
         d = json.load(open(f, encoding='utf-8')); out += d if isinstance(d, list) else [d]
     for s in out:
         assert len(s['lines_hi']) == len(s['lines_en']) == len(s['shots']), f"{s['id']}: lines and shots must have the same length"
@@ -25,14 +25,24 @@ def main():
     ap.add_argument('--offline', default='', help='test mode: use images from this folder and a silent voice')
     a = ap.parse_args()
     cfg = json.load(open(f'{ROOT}/config.json', encoding='utf-8'))
-    state_path = f'{ROOT}/state/posted.json'; state = json.load(open(state_path))
+    state_path = f'{ROOT}/posted.json'; state = json.load(open(state_path))
     stories = load_stories(); done = {p['id'] for p in state['posted']}
     if a.story:
         story = next(s for s in stories if s['id'] == a.story)
     else:
         left = [s for s in stories if s['id'] not in done]
-        if not left: sys.exit('No stories left! Add a new file in stories/ (ask Claude for next week\'s batch).')
-        story = left[0]
+        if left:
+            story = left[0]
+        elif cfg.get('auto_write', True):
+            log('Story bank empty: writing a new story automatically')
+            story, seed = writer.new_story(ROOT, {s['id'] for s in stories}, stories[0], tuple(cfg.get('writer_models', ['gemini-3.6-flash', 'gemini-2.5-flash'])), log)
+            os.makedirs(f'{ROOT}/auto_stories', exist_ok=True)
+            json.dump(story, open(f"{ROOT}/auto_stories/{story['id']}.json", 'w', encoding='utf-8'), indent=1, ensure_ascii=False)
+            if seed:
+                up = f'{ROOT}/topics_used.json'; used = json.load(open(up)) if os.path.exists(up) else []
+                used.append({'topic': seed['topic'], 'id': story['id']}); json.dump(used, open(up, 'w', encoding='utf-8'), indent=1, ensure_ascii=False)
+        else:
+            sys.exit('No stories left! Add a new week file (ask Claude for next week\'s batch).')
     lang = cfg.get('language', 'hi')
     log(f'== {story["id"]} ({lang}) | {len(stories) - len(done) - (0 if a.story else 1)} stories left after this one')
     work = f'{ROOT}/out/{story["id"]}-{lang}'; os.makedirs(work, exist_ok=True)
@@ -55,7 +65,7 @@ def main():
     # 4 · video
     log('4/5 video')
     video = f'{work}/{story["id"]}-{lang}.mp4'
-    render.render(imgs, story['shots'], times, dur, lines, lang, f'{ROOT}/fonts', mix, video, cfg.get('handle', ''), log)
+    render.render(imgs, story['shots'], times, dur, lines, lang, ROOT, mix, video, cfg.get('handle', ''), log)
     log(f'   video ready: {video} ({os.path.getsize(video) / 1e6:.1f} MB, {dur:.1f}s)')
 
     # 5 · post

@@ -1,0 +1,89 @@
+"""Writes a NEW story automatically when the story bank is empty, so the autopilot never runs out.
+Uses Google Gemini (free tier; secret GEMINI_API_KEY) and falls back to Pollinations' free text model.
+It first takes the next unused seed from topics.json (facts checked by hand); when those run out, it picks a new
+well-known story itself and must name its scripture source."""
+import json, os, re, time
+import requests
+
+RULES = """You write scripts for 45-55 second vertical devotional reels about Hindu scriptures for an Indian audience.
+Write in the style of the EXAMPLE. Output ONLY one JSON object with exactly these keys:
+id, title_hi, title_en, lines_hi, lines_en, shots, prompts, tags_hi, tags_en, sources.
+Rules:
+- 9 lines. Line 1 is a curiosity hook (a question or surprising fact). Last line is a call to action (comment / tag / share).
+- lines_hi: natural spoken Hindi in Devanagari (not a word-for-word translation). lines_en: the same lines in simple English. Same count.
+- Each line max 22 words. Respectful tone. No gore, no fear-mongering, no invented quotes, no claims beyond the facts given.
+- If a detail is a popular tradition rather than scripture, say so ("लोक कथा कहती है" / "Popular tradition says").
+- prompts: exactly 8 English image prompts, one per scene, describing characters, action, setting and mood; no text in images; no blood.
+  Describe recurring characters the same way in every prompt (e.g. "Lord Hanuman, golden-brown fur, golden crown, red dhoti").
+- shots: 9 integers (0-7), the prompt index shown during each line, in story order (usually 0,1,2,3,4,5,6,7,7).
+- title_hi / title_en: short hook titles with one emoji. tags: 6-8 hashtags ending with #Shorts.
+- sources: list of the scripture references given (or the ones you are sure of)."""
+
+
+def _json(text):
+    m = re.search(r'\{.*\}', text, re.S)
+    return json.loads(m.group(0)) if m else None
+
+
+def _gemini(prompt, model):
+    key = os.environ.get('GEMINI_API_KEY', '').strip()
+    if not key: return None
+    url = f'https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={key}'
+    r = requests.post(url, json={'contents': [{'parts': [{'text': prompt}]}],
+                                 'generationConfig': {'responseMimeType': 'application/json', 'temperature': 0.8}}, timeout=180)
+    r.raise_for_status()
+    return r.json()['candidates'][0]['content']['parts'][0]['text']
+
+
+def _pollinations(prompt):
+    key = os.environ.get('POLLINATIONS_TOKEN', '').strip()
+    msgs = [{'role': 'user', 'content': prompt}]
+    if key:
+        r = requests.post('https://gen.pollinations.ai/v1/chat/completions', headers={'Authorization': f'Bearer {key}'},
+                          json={'model': 'openai', 'messages': msgs, 'response_format': {'type': 'json_object'}}, timeout=240)
+    else:
+        r = requests.post('https://text.pollinations.ai/openai', json={'model': 'openai', 'messages': msgs, 'jsonMode': True}, timeout=240)
+    r.raise_for_status()
+    return r.json()['choices'][0]['message']['content']
+
+
+def _valid(s):
+    try:
+        assert len(s['lines_hi']) == len(s['lines_en']) == len(s['shots']) and 7 <= len(s['lines_hi']) <= 11
+        assert len(s['prompts']) == 8 and all(isinstance(i, int) and 0 <= i < 8 for i in s['shots'])
+        assert all(re.search(r'[ऀ-ॿ]', l) for l in s['lines_hi'])
+        assert all(len(l.split()) <= 30 for l in s['lines_hi'] + s['lines_en'])
+        assert s['title_hi'] and s['title_en'] and s['tags_hi'] and s['tags_en'] and s['sources']
+        return True
+    except Exception:
+        return False
+
+
+def new_story(root, used_ids, example, models=('gemini-3.6-flash', 'gemini-2.5-flash'), log=print):
+    topics = json.load(open(f'{root}/topics.json', encoding='utf-8'))
+    used_topics = {u.get('topic') for u in json.load(open(f'{root}/topics_used.json'))} if os.path.exists(f'{root}/topics_used.json') else set()
+    seed = next((t for t in topics if t['topic'] not in used_topics), None)
+    if seed:
+        brief = f"STORY: {seed['topic']}\nFACTS (use only these): {seed['facts']}\nSOURCE: {seed['source']}"
+    else:
+        brief = ("STORY: choose ONE well-known story from the Ramayana, Mahabharata, Bhagavata Purana or Shiva Purana that is NOT "
+                 f"one of these already told: {', '.join(sorted(used_ids))}. Use only details you are sure of and name its exact source.")
+    prompt = f"{RULES}\n\nEXAMPLE:\n{json.dumps(example, ensure_ascii=False)}\n\n{brief}"
+    for attempt in range(4):
+        for name, fn in [*[(m, lambda p, m=m: _gemini(p, m)) for m in models], ('pollinations', _pollinations)]:
+            try:
+                out = fn(prompt)
+                if not out: continue
+                s = _json(out)
+                if s and _valid(s):
+                    n = len(used_ids) + 1
+                    slug = re.sub(r'[^a-z0-9]+', '-', s['title_en'].lower()).strip('-')[:40] or 'katha'
+                    s['id'] = f'{n:03d}-auto-{slug}'
+                    if seed: s['sources'] = [seed['source']]; s['topic'] = seed['topic']
+                    log(f'   new story written by {name}: {s["title_en"]}')
+                    return s, seed
+                log(f'   {name}: answer did not pass the checks, retrying')
+            except Exception as e:
+                log(f'   {name}: {str(e)[:120]}')
+        time.sleep(20)
+    raise RuntimeError('Could not write a new story (all writers failed). Add a story file by hand or ask Claude for a batch.')
