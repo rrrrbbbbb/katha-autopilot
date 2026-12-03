@@ -1,0 +1,17 @@
+{
+ "language": "hi",
+ "voice_hi": "hi-IN-MadhurNeural",
+ "voice_en": "en-IN-PrabhatNeural",
+ "voice_rate": "+4%",
+ "style_prompt": "Indian devotional painting, Pichwai and Nathdwara temple art style, highly detailed, ornate gold jewellery, pearl and marigold garlands, rich warm colours, divine glow, cinematic lighting, vertical 9:16 composition, main subjects in the middle and lower part of the frame, soft open sky or light background in the top fifth, no text, no letters, no watermark",
+ "image_model": "flux",
+ "post_youtube": true,
+ "post_instagram": true,
+ "youtube_privacy": "public",
+ "youtube_category": "27",
+ "ai_disclosure": true,
+ "instagram_api_version": "v25.0",
+ "handle": "@chitrapuran",
+ "description_footer_hi": "चित्र पुराण: हर दिन 2 नई अनकही पौराणिक कथाएँ, चित्रों में। फ़ॉलो करें 🙏",
+ "description_footer_en": "Chitra Puran: 2 untold stories from our scriptures, painted, every day. Follow 🙏"
+}

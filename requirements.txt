@@ -1,0 +1,6 @@
+edge-tts>=6.1
+numpy
+pillow
+requests
+google-api-python-client
+google-auth

@@ -1,0 +1,125 @@
+"""Vertical reel from 9:16 paintings: slow zoom/pan per shot, crossfades, golden dust, vignette, caption boxes at the top."""
+import math, re, subprocess
+import numpy as np
+from PIL import Image, ImageDraw, ImageFont, ImageFilter, features
+
+W, H, FPS, XF = 1080, 1920, 24, 0.35
+CAP_Y = 300
+
+
+def ease(k): k = min(1, max(0, k)); return k * k * (3 - 2 * k)
+
+
+def _cover(path):
+    im = Image.open(path).convert('RGB'); s = max(W / im.width, H / im.height) * 1.25
+    im = im.resize((round(im.width * s), round(im.height * s)), Image.LANCZOS).filter(ImageFilter.UnsharpMask(2, 50, 2))
+    return im
+
+
+def _glow(r):
+    g = np.mgrid[-r:r + 1, -r:r + 1]; a = np.exp(-(g[0] ** 2 + g[1] ** 2) / (2 * (r / 2.6) ** 2))
+    return (a[..., None] * np.array([255, 205, 120])).astype(np.float32)
+
+
+def render(images, shots, times, dur, lines_text, lang, font_dir, audio, out, handle='', log=print):
+    """images: paths; shots: image index per line; times: (start, end) per line"""
+    imgs = {k: _cover(images[k]) for k in sorted(set(shots))}
+    # one shot per run of lines with the same image
+    segs = []
+    for i, k in enumerate(shots):
+        if segs and segs[-1]['img'] == k: segs[-1]['lines'].append(i)
+        else: segs.append({'img': k, 'lines': [i]})
+    for j, s in enumerate(segs):
+        s['t0'] = 0.0 if j == 0 else times[s['lines'][0]][0] - 0.1
+    for j, s in enumerate(segs):
+        s['t1'] = segs[j + 1]['t0'] if j + 1 < len(segs) else dur
+        mode = j % 4  # alternate motions: in, out, pan right, pan left
+        s['mv'] = [((0.5, 0.5, 1.0), (0.5, 0.48, 1.12)), ((0.5, 0.45, 1.14), (0.5, 0.5, 1.02)),
+                   ((0.42, 0.5, 1.12), (0.58, 0.48, 1.12)), ((0.58, 0.48, 1.12), (0.42, 0.5, 1.12))][mode]
+
+    def frame(s, t):
+        (cx0, cy0, z0), (cx1, cy1, z1) = s['mv']; k = ease((t - s['t0'] + XF / 2) / (s['t1'] - s['t0'] + XF))
+        cx, cy, z = cx0 + (cx1 - cx0) * k, cy0 + (cy1 - cy0) * k, z0 + (z1 - z0) * k
+        im = imgs[s['img']]; Ws, Hs = im.size
+        # window that is z times smaller than the largest 9:16 window
+        wh0 = min(Hs, Ws * 16 / 9); wh = wh0 / z; ww = wh * 9 / 16; sc = wh / H
+        left = min(max(cx * Ws - ww / 2, 0), Ws - ww); top_ = min(max(cy * Hs - wh / 2, 0), Hs - wh)
+        return np.asarray(im.transform((W, H), Image.AFFINE, (sc, 0, left, 0, sc, top_), resample=Image.BILINEAR), dtype=np.float32)
+
+    yy, xx = np.mgrid[0:H, 0:W]; d = np.sqrt(((xx - W / 2) / (W * 0.75)) ** 2 + ((yy - H * 0.52) / (H * 0.7)) ** 2)
+    vig = (1 - 0.5 * np.clip(d - 0.35, 0, 1) ** 1.6)[..., None].astype(np.float32)
+    spr = [_glow(r) for r in (6, 9, 13)]; rng = np.random.default_rng(7)
+    P = [(rng.random(), rng.random(), 0.02 + rng.random() * 0.05, rng.random() * 6.28, int(rng.integers(0, 3)), 0.25 + rng.random() * 0.45) for _ in range(50)]
+
+    def dust(f, t):
+        for (x0, y0, sp, ph, si, a) in P:
+            y = ((y0 - t * sp) % 1.0) * (H + 80) - 40; x = (x0 * W + math.sin(t * 0.7 + ph) * 30) % W
+            s = spr[si]; r = s.shape[0] // 2; xi, yi = int(x), int(y)
+            x1, x2, y1, y2 = max(xi - r, 0), min(xi + r + 1, W), max(yi - r, 0), min(yi + r + 1, H)
+            if x1 < x2 and y1 < y2:
+                f[y1:y2, x1:x2] += s[y1 - (yi - r):y2 - (yi - r), x1 - (xi - r):x2 - (xi - r)] * a * (0.6 + 0.4 * math.sin(t * 3 + ph * 5))
+
+    # captions: 4-6 word chunks, timed by characters within the line
+    raqm = features.check('raqm')
+    if lang == 'hi' and not raqm: log('WARNING: libraqm missing, Hindi letters may render incorrectly')
+    lay = ImageFont.Layout.RAQM if raqm else ImageFont.Layout.BASIC
+    font = ImageFont.truetype(f'{font_dir}/' + ('NotoDeva.ttf' if lang == 'hi' else 'Inter-ExtraBold.otf'), 58 if lang == 'hi' else 54, layout_engine=lay)
+    small = ImageFont.truetype(f'{font_dir}/Inter-ExtraBold.otf', 34)
+    clean = (lambda w: re.sub(r'[,:;।?!"\'‘’“”]', '', w)) if lang == 'hi' else (lambda w: w)
+    chunks = []
+    maxw = 5 if lang == 'hi' else 6
+    for li, text in enumerate(lines_text):
+        ws = text.split(); s0, e0 = times[li]; total = sum(len(w) + 1 for w in ws); acc = 0; cur = []
+        for j, w in enumerate(ws):
+            cur.append(w)
+            if j == len(ws) - 1 or len(cur) >= maxw or (len(cur) >= 3 and w[-1] in ',:;।'):
+                c0 = s0 + (e0 - s0) * acc / total; acc += sum(len(x) + 1 for x in cur)
+                chunks.append({'line': li, 's': c0 - 0.05, 'end_line': e0, 'text': ' '.join(clean(x) for x in cur).strip()}); cur = []
+    for k, c in enumerate(chunks):
+        nx = chunks[k + 1]['s'] if k + 1 < len(chunks) else dur
+        c['e'] = nx if k + 1 == len(chunks) or chunks[k + 1]['line'] == c['line'] or nx - c['end_line'] < 0.6 else c['end_line'] + 0.35
+
+    def cap_img(text):
+        dr = ImageDraw.Draw(Image.new('RGBA', (10, 10))); lines_, cur = [], ''
+        for w in text.split(' '):
+            t2 = (cur + ' ' + w).strip()
+            if dr.textlength(t2, font=font) > 820 and cur: lines_.append(cur); cur = w
+            else: cur = t2
+        lines_.append(cur)
+        lh = int(font.size * 1.45); tw = max(dr.textlength(l, font=font) for l in lines_)
+        bw, bh = int(tw + 76), int(lh * len(lines_) + 44)
+        im = Image.new('RGBA', (bw, bh), (0, 0, 0, 0)); d2 = ImageDraw.Draw(im)
+        d2.rounded_rectangle((0, 0, bw - 1, bh - 1), radius=30, fill=(18, 16, 38, 205), outline=(242, 194, 48, 110), width=2)
+        for i, l in enumerate(lines_): d2.text((bw / 2, 22 + lh * i + lh / 2), l, font=font, fill=(255, 255, 255, 255), anchor='mm')
+        return np.asarray(im, dtype=np.float32)
+    for c in chunks: c['img'] = cap_img(c['text'])
+    tag = None
+    if handle:
+        ti = Image.new('RGBA', (600, 60), (0, 0, 0, 0)); ImageDraw.Draw(ti).text((300, 30), handle, font=small, fill=(255, 255, 255, 150), anchor='mm')
+        tag = np.asarray(ti, dtype=np.float32)
+
+    def paste(f, im, x0, y0, a=1.0):
+        h, w = im.shape[:2]; al = im[..., 3:4] / 255 * a
+        f[y0:y0 + h, x0:x0 + w] = f[y0:y0 + h, x0:x0 + w] * (1 - al) + im[..., :3] * al
+
+    N = int(dur * FPS)
+    ff = subprocess.Popen(['ffmpeg', '-y', '-loglevel', 'error', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{W}x{H}', '-r', str(FPS), '-i', '-',
+                           '-i', audio, '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '20', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '192k',
+                           '-movflags', '+faststart', '-shortest', out], stdin=subprocess.PIPE)
+    for n in range(N):
+        t = n / FPS; j = max(i for i in range(len(segs)) if segs[i]['t0'] <= t); s = segs[j]
+        f = frame(s, t)
+        if j + 1 < len(segs) and t > segs[j + 1]['t0'] - XF:
+            a = ease((t - (segs[j + 1]['t0'] - XF)) / XF); f = f * (1 - a) + frame(segs[j + 1], t) * a
+        f *= vig; dust(f, t)
+        for c in chunks:
+            if c['s'] <= t < c['e']:
+                k = min(1, (t - c['s']) / 0.15); h, w = c['img'].shape[:2]
+                paste(f, c['img'], (W - w) // 2, CAP_Y - h // 2 + int((1 - k) * 14), k * min(1, (c['e'] - t) / 0.12)); break
+        if tag is not None: paste(f, tag, (W - 600) // 2, H - 330)
+        f *= min(1, t / 0.4, (dur - t) / 0.6)
+        ff.stdin.write(np.clip(f, 0, 255).astype(np.uint8).tobytes())
+        if n % 240 == 0: log(f'  render {n}/{N}')
+    ff.stdin.close(); ff.wait()
+    if ff.returncode: raise RuntimeError('ffmpeg failed')
+    return out, [s['t0'] for s in segs[1:]]

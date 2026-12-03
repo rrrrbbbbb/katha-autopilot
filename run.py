@@ -1,0 +1,94 @@
+"""ONE CLICK: pick the next story -> paintings -> voice -> music -> video -> post to YouTube + Instagram.
+python pipeline/run.py [--story ID] [--dry-run] [--offline IMG_DIR]"""
+import argparse, glob, json, os, sys, datetime, traceback
+sys.path.insert(0, os.path.dirname(__file__))
+import images, voice, audio, render, youtube, instagram
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+log = lambda *a: print(*a, flush=True)
+
+
+def load_stories():
+    out = []
+    for f in sorted(glob.glob(f'{ROOT}/stories/*.json')):
+        d = json.load(open(f, encoding='utf-8')); out += d if isinstance(d, list) else [d]
+    for s in out:
+        assert len(s['lines_hi']) == len(s['lines_en']) == len(s['shots']), f"{s['id']}: lines and shots must have the same length"
+        assert max(s['shots']) < len(s['prompts']), f"{s['id']}: shot index past the prompts"
+    return out
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument('--story', default='')
+    ap.add_argument('--dry-run', action='store_true', help='make the video but do not post')
+    ap.add_argument('--offline', default='', help='test mode: use images from this folder and a silent voice')
+    a = ap.parse_args()
+    cfg = json.load(open(f'{ROOT}/config.json', encoding='utf-8'))
+    state_path = f'{ROOT}/state/posted.json'; state = json.load(open(state_path))
+    stories = load_stories(); done = {p['id'] for p in state['posted']}
+    if a.story:
+        story = next(s for s in stories if s['id'] == a.story)
+    else:
+        left = [s for s in stories if s['id'] not in done]
+        if not left: sys.exit('No stories left! Add a new file in stories/ (ask Claude for next week\'s batch).')
+        story = left[0]
+    lang = cfg.get('language', 'hi')
+    log(f'== {story["id"]} ({lang}) | {len(stories) - len(done) - (0 if a.story else 1)} stories left after this one')
+    work = f'{ROOT}/out/{story["id"]}-{lang}'; os.makedirs(work, exist_ok=True)
+
+    # 1 · paintings
+    if a.offline:
+        imgs = sorted(glob.glob(f'{a.offline}/*'))[:len(story['prompts'])]
+    else:
+        log('1/5 paintings (Pollinations)')
+        import zlib; seed = zlib.crc32(story['id'].encode()) % 100000
+        imgs = images.make(story['prompts'], cfg['style_prompt'], f'{work}/img', seed, cfg.get('image_model', 'flux'), log)
+    # 2 · voice
+    log('2/5 voice')
+    lines = story[f'lines_{lang}']
+    vpath, times, dur = voice.make(lines, cfg[f'voice_{lang}'], cfg.get('voice_rate', '+0%'), f'{work}/voice', offline=bool(a.offline), log=log)
+    # 3 · soundtrack (cuts = where the painting changes)
+    log('3/5 soundtrack')
+    cuts = [times[i][0] - 0.1 for i in range(1, len(story['shots'])) if story['shots'][i] != story['shots'][i - 1]]
+    mix = audio.mix(vpath, dur, cuts, [times[-2][0] if len(times) > 1 else 0.5], f'{work}/mix.wav')
+    # 4 · video
+    log('4/5 video')
+    video = f'{work}/{story["id"]}-{lang}.mp4'
+    render.render(imgs, story['shots'], times, dur, lines, lang, f'{ROOT}/fonts', mix, video, cfg.get('handle', ''), log)
+    log(f'   video ready: {video} ({os.path.getsize(video) / 1e6:.1f} MB, {dur:.1f}s)')
+
+    # 5 · post
+    title = story[f'title_{lang}']; tags = story[f'tags_{lang}']
+    src = ' · '.join(story.get('sources', []))
+    desc = f"{title}\n\n{' '.join(lines)}\n\n{cfg.get('description_footer_' + lang, '')}\n\n{'स्रोत' if lang == 'hi' else 'Source'}: {src}\n\n{tags}"
+    caption = f"{title}\n\n{cfg.get('description_footer_' + lang, '')}\n\n{tags}"
+    rec = {'id': story['id'], 'lang': lang, 'date': datetime.datetime.now(datetime.timezone.utc).isoformat(timespec='minutes')}
+    ok = False
+    if a.dry_run or a.offline:
+        log('5/5 dry run: not posting'); return
+    if cfg.get('post_youtube') and youtube.configured():
+        try:
+            yt_title = title if '#shorts' in title.lower() else f'{title} #Shorts'
+            rec['youtube'] = youtube.upload(video, yt_title, desc, [t.lstrip('#') for t in tags.split()], cfg.get('youtube_privacy', 'public'),
+                                            cfg.get('youtube_category', '27'), cfg.get('ai_disclosure', True), log); ok = True
+        except Exception as e:
+            rec['youtube_error'] = str(e)[:300]; traceback.print_exc()
+    else:
+        log('   youtube: skipped (secrets not set)')
+    if cfg.get('post_instagram') and instagram.configured():
+        try:
+            rec['instagram'] = instagram.upload(video, caption, cfg.get('instagram_api_version', 'v25.0'), cfg.get('ai_disclosure', True), log); ok = True
+        except Exception as e:
+            rec['instagram_error'] = str(e)[:300]; traceback.print_exc()
+    else:
+        log('   instagram: skipped (secrets not set)')
+    if ok or not (youtube.configured() or instagram.configured()):
+        state['posted'].append(rec); json.dump(state, open(state_path, 'w'), indent=1, ensure_ascii=False)
+    log(json.dumps(rec, ensure_ascii=False))
+    if not ok and (youtube.configured() or instagram.configured()):
+        sys.exit('Posting failed on every platform (see errors above). The story will be retried next run.')
+
+
+if __name__ == '__main__':
+    main()
