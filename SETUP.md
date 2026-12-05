@@ -2,7 +2,7 @@
 
 Once set up, this runs by itself **twice a day (7:00 and 19:00 IST)**. Each run:
 
-1. picks the next story from `stories/`
+1. picks the next story from `week01.json`
 2. makes 8 paintings (Pollinations, free)
 3. records the Hindi voice (Microsoft Edge voices, free)
 4. renders the reel with slow camera moves, captions, music and sound effects
@@ -84,8 +84,8 @@ Go to **Actions → Katha Autopilot → Run workflow**, leave the box unticked, 
 
 ## Day to day
 
-- **What was posted:** `state/posted.json`
-- **Stories left:** `stories/week01.json` holds 14 stories, which is 1 week at 2 a day. Before it runs out, ask Claude: *"make week 2 stories for my autopilot"*. Upload the new file into `stories/`.
+- **What was posted:** `posted.json`
+- **Stories left:** `stories/week01.json` holds 14 stories, which is 1 week at 2 a day. Before it runs out, ask Claude: *"make week 2 stories for my autopilot"*. Upload the new file into `week01.json`.
 - **Switch to English:** set `"language": "en"` in `config.json`.
 - **Add a watermark:** set `"handle": "@yourname"` in `config.json`.
 - **Pause:** **Actions → Katha Autopilot → ⋯ → Disable workflow**.

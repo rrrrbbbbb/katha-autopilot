@@ -1,54 +1,326 @@
 [
- {"topic": "Shabari waits all her life for Rama", "facts": "Shabari, a disciple of sage Matanga, waited for years in her ashram by Lake Pampa for Rama. When Rama and Lakshmana arrived she welcomed them with fruits she had gathered; Rama honoured her devotion and she ascended to the heavenly worlds.", "source": "Valmiki Ramayana, Aranya Kanda 73-74"},
- {"topic": "How the stone bridge to Lanka was built", "facts": "The ocean god advised Rama that Nala, son of Vishwakarma, could build a bridge. The vanara army brought trees and rocks, and the bridge to Lanka was built in five days.", "source": "Valmiki Ramayana, Yuddha Kanda 22"},
- {"topic": "Hanuman sets Lanka on fire", "facts": "Captured in Lanka, Hanuman's tail was wrapped in cloth and set on fire by Ravana's guards. He escaped his bonds, leapt across rooftops and set Lanka ablaze, while the fire did not burn him, and Sita stayed safe.", "source": "Valmiki Ramayana, Sundara Kanda 53-54"},
- {"topic": "Hanuman carries a whole mountain to save Lakshmana", "facts": "When Lakshmana fell in battle, Hanuman flew to the Himalayas to bring healing herbs. Unable to identify them, he lifted the whole mountain peak and carried it back, and Lakshmana was healed.", "source": "Valmiki Ramayana, Yuddha Kanda 74 and 101 (Sanjeevani)"},
- {"topic": "Hanuman gives Rama's ring to Sita in Ashok Vatika", "facts": "Hanuman found Sita in Ravana's Ashoka grove, sad and guarded. He gave her Rama's signet ring as proof he was Rama's messenger, and she gave him her jewel to take back to Rama.", "source": "Valmiki Ramayana, Sundara Kanda 36 and 38"},
- {"topic": "Ahalya freed by Rama", "facts": "Ahalya, wife of sage Gautama, had been cursed to live unseen, doing penance in the ashram. When young Rama visited the ashram with Vishwamitra, the curse ended and Ahalya was restored and honoured.", "source": "Valmiki Ramayana, Bala Kanda 48-49"},
- {"topic": "Bharata rules with Rama's sandals on the throne", "facts": "Bharata refused the throne and went to the forest to bring Rama back. Rama would not break his father's word, so Bharata carried Rama's sandals, placed them on the throne and ruled for 14 years as their servant from Nandigram.", "source": "Valmiki Ramayana, Ayodhya Kanda 112-115"},
- {"topic": "Why Kumbhakarna slept for months", "facts": "Kumbhakarna did great penance and Brahma came to grant a boon. The gods were worried, and goddess Saraswati influenced his words so he asked for long sleep instead of what he intended.", "source": "Valmiki Ramayana, Uttara Kanda 10"},
- {"topic": "Vibhishana leaves Ravana and joins Rama", "facts": "Vibhishana advised Ravana to return Sita, but Ravana insulted him. Vibhishana left Lanka and sought refuge with Rama, who accepted him despite warnings, saying he protects anyone who comes to him for shelter.", "source": "Valmiki Ramayana, Yuddha Kanda 16-18"},
- {"topic": "How Ganga came down to earth", "facts": "King Bhagiratha did severe penance to bring the river Ganga from heaven to purify his ancestors. Ganga's force would have shattered the earth, so Shiva caught her in his matted hair and released her gently.", "source": "Valmiki Ramayana, Bala Kanda 42-44"},
- {"topic": "Vamana takes the three worlds in three steps", "facts": "King Bali was generous and powerful. Vishnu came as a small brahmin boy, Vamana, and asked for three steps of land. He grew huge, covered earth and heaven in two steps, and Bali offered his own head for the third.", "source": "Bhagavata Purana, Canto 8, chapters 18-22"},
- {"topic": "Matsya, the fish that saved the world", "facts": "King Satyavrata (Manu) found a tiny fish that kept growing. It was Vishnu as Matsya, who warned of a great flood and guided a boat with the seeds of life and the sages to safety.", "source": "Bhagavata Purana, Canto 8, chapter 24"},
- {"topic": "Gajendra the elephant calls Vishnu", "facts": "Gajendra, king of elephants, was caught by a crocodile in a lake and struggled for a long time. When his strength ran out he prayed to Vishnu with a lotus in his trunk, and Vishnu came on Garuda and freed him.", "source": "Bhagavata Purana, Canto 8, chapters 2-4"},
- {"topic": "Ajamila saved by one name", "facts": "Ajamila had lived a sinful life. At the moment of death he called out for his youngest son named Narayana, and messengers of Vishnu stopped Yama's messengers. Ajamila changed his life afterwards.", "source": "Bhagavata Purana, Canto 6, chapters 1-2"},
- {"topic": "Krishna dances on the serpent Kaliya", "facts": "The serpent Kaliya poisoned a part of the Yamuna river. Young Krishna jumped into the water, defeated Kaliya and danced on his hoods, then let him leave the river for the ocean when his wives pleaded.", "source": "Bhagavata Purana, Canto 10, chapters 16-17"},
- {"topic": "Yashoda sees the universe in Krishna's mouth", "facts": "Children complained that little Krishna ate mud. When Yashoda made him open his mouth, she saw the whole universe inside: stars, planets, mountains and oceans. Then she forgot it and held him as her child again.", "source": "Bhagavata Purana, Canto 10, chapter 8"},
- {"topic": "Why Krishna is called Damodar", "facts": "Yashoda tried to tie naughty little Krishna to a grinding mortar, but every rope was two fingers short until he let himself be tied. He crawled between two trees, pulled them down, and freed two cursed sons of Kubera.", "source": "Bhagavata Purana, Canto 10, chapters 9-10"},
- {"topic": "The Yaksha's questions to Yudhishthira", "facts": "In the forest, four Pandava brothers drank from a lake without answering a Yaksha's questions and fell lifeless. Yudhishthira answered every question wisely and asked for Nakula's life; pleased, the Yaksha, who was Dharma, revived all.", "source": "Mahabharata, Vana Parva (Yaksha Prashna)"},
- {"topic": "When Hanuman met Bhima", "facts": "Bhima was searching for a flower when an old monkey blocked his path with its tail. Bhima could not lift the tail. The monkey was Hanuman, his elder brother as son of Vayu, who blessed him.", "source": "Mahabharata, Vana Parva 146-150"},
- {"topic": "Arjuna fights a hunter who was Shiva", "facts": "Arjuna did penance for divine weapons. A boar attacked, and Arjuna and a forest hunter shot it together and fought. The hunter was Shiva, who was pleased with Arjuna's courage and gave him the Pashupata weapon.", "source": "Mahabharata, Vana Parva 39-41"},
- {"topic": "Savitri brings her husband back from Yama", "facts": "Savitri married Satyavan knowing he would die within a year. When Yama came for him, she followed Yama and impressed him with her wisdom. Yama granted boons, and through them Satyavan's life was returned.", "source": "Mahabharata, Vana Parva (Pativrata Mahatmya)"},
- {"topic": "Nachiketa questions Yama", "facts": "Young Nachiketa went to Yama's abode and waited three days without food. Yama offered three boons; Nachiketa asked what happens after death and refused wealth and long life until Yama taught him the knowledge of the Self.", "source": "Katha Upanishad"},
- {"topic": "Why Ravana's arms were trapped under Kailash", "facts": "Ravana tried to lift Mount Kailash. Shiva pressed the mountain down with his toe, trapping Ravana's arms. Ravana sang praises of Shiva for a long time until he was released and named Ravana.", "source": "Valmiki Ramayana, Uttara Kanda 16"},
- {"topic": "Sati and Daksha's yagna", "facts": "Daksha held a great sacrifice and insulted Shiva by not inviting him. His daughter Sati went anyway and, unable to bear the insult to her husband, gave up her body. Shiva's fury, through Virabhadra, destroyed the sacrifice.", "source": "Bhagavata Purana, Canto 4, chapters 4-5; Shiva Purana"},
- {"topic": "Parvati's penance to win Shiva", "facts": "Parvati, reborn as daughter of Himavan, did severe penance in the mountains to marry Shiva. Shiva came disguised as a young ascetic and criticized Shiva to test her; she defended Shiva, and he revealed himself.", "source": "Shiva Purana, Rudra Samhita, Parvati Khanda"},
- {"topic": "Ganesha and Kartikeya's race around the world", "facts": "Shiva and Parvati asked their sons to go around the world. Kartikeya flew off on his peacock; Ganesha walked around his parents, saying they were his whole world. (Puranic tradition.)", "source": "Puranic tradition (Shiva Purana versions)"},
- {"topic": "Why Shiva burned Kamadeva", "facts": "The gods sent Kamadeva to disturb Shiva's meditation. When his arrow struck, Shiva opened his third eye and Kamadeva was burned to ashes. Later, at Rati's plea, he was allowed to live without a body.", "source": "Shiva Purana, Rudra Samhita"},
- {"topic": "Garuda brings the nectar to free his mother", "facts": "Garuda's mother Vinata was enslaved by Kadru and the serpents. Garuda flew to heaven, overcame the guards, took the nectar and brought it to free her, and Vishnu made him his vehicle.", "source": "Mahabharata, Adi Parva (Astika Parva)"},
- {"topic": "The story of Raja Harishchandra's truth", "facts": "King Harishchandra gave away his kingdom to sage Vishwamitra to keep his word and suffered greatly, even working at a cremation ground. He never abandoned truth, and the gods restored everything to him.", "source": "Markandeya Purana, chapters 7-8"},
- {"topic": "Why Vishwamitra fought Vasishtha for a cow", "facts": "King Vishwamitra wanted sage Vasishtha's wish-fulfilling cow and tried to take it by force, but Vasishtha's spiritual power defeated his army. Vishwamitra then renounced his kingdom and did penance to become a brahmarishi.", "source": "Valmiki Ramayana, Bala Kanda 51-56"},
- {"topic": "Trishanku's own heaven", "facts": "King Trishanku wanted to go to heaven in his body. Vishwamitra sent him up, but Indra pushed him back. Vishwamitra created a new heaven and stars for him, and Trishanku stayed suspended in the sky.", "source": "Valmiki Ramayana, Bala Kanda 57-60"},
- {"topic": "How Durga defeated Mahishasura", "facts": "The buffalo demon Mahishasura defeated the gods. The gods' combined energy became goddess Durga, who received their weapons, rode a lion and slew Mahishasura after a great battle.", "source": "Devi Mahatmya (Markandeya Purana 81-93)"},
- {"topic": "Shishupala's hundred insults", "facts": "Krishna promised Shishupala's mother that he would forgive her son a hundred offences. At Yudhishthira's Rajasuya, Shishupala insulted Krishna beyond a hundred times, and Krishna ended him with the Sudarshana Chakra.", "source": "Mahabharata, Sabha Parva (Shishupala Vadha)"},
- {"topic": "The Gita on the battlefield", "facts": "At Kurukshetra, Arjuna saw his relatives and teachers in the opposing army and put down his bow. Krishna, his charioteer, taught him about duty, the eternal soul and devotion, and showed him his universal form.", "source": "Mahabharata, Bhishma Parva 25-42 (Bhagavad Gita)"},
- {"topic": "Mohini distributes the nectar", "facts": "After the churning of the ocean, the asuras seized the pot of nectar. Vishnu took the form of the enchanting Mohini, who charmed them and gave the nectar to the gods.", "source": "Bhagavata Purana, Canto 8, chapters 8-9"},
- {"topic": "Why Rahu swallows the sun and moon", "facts": "The asura Rahu disguised himself and sat among the gods to drink the nectar. The sun and moon recognized him, and Vishnu's chakra cut off his head, but the head had become immortal and still chases the sun and moon, causing eclipses.", "source": "Bhagavata Purana, Canto 8, chapter 9"},
- {"topic": "Abhimanyu in the Chakravyuha", "facts": "Young Abhimanyu knew how to break into the Chakravyuha formation but not how to come out. On the thirteenth day of war he entered alone and fought bravely against many great warriors until he fell.", "source": "Mahabharata, Drona Parva (Abhimanyu Vadha)"},
- {"topic": "Parashurama's curse on Karna", "facts": "Karna learned weapons from Parashurama by saying he was a brahmin. When an insect bit Karna's thigh and he bore the pain silently, Parashurama realized he was a warrior and cursed him to forget his knowledge when he needed it most.", "source": "Mahabharata, Shanti Parva 2-3"},
- {"topic": "Kunti's mantra and Karna's birth", "facts": "Sage Durvasa gave young Kunti a mantra to call any god. Curious, she called Surya and received a son born with armour and earrings. Afraid, she placed the baby in a basket on the river, and he was raised by a charioteer.", "source": "Mahabharata, Adi Parva and Vana Parva"},
- {"topic": "Bhishma's birth and the eight Vasus", "facts": "Eight Vasus were cursed to be born as humans. Ganga became their mother as Shantanu's wife and released seven at birth. Shantanu stopped her at the eighth child, who stayed on earth and became Bhishma.", "source": "Mahabharata, Adi Parva"},
- {"topic": "Lava and Kusha meet their father", "facts": "Sita's twin sons Lava and Kusha grew up in Valmiki's ashram and learned the Ramayana. They sang it in Rama's court, and Rama came to know they were his sons.", "source": "Valmiki Ramayana, Uttara Kanda"},
- {"topic": "Who built golden Lanka", "facts": "Lanka was built by the divine architect Vishwakarma. It was first ruled by Kubera, the god of wealth, until his half-brother Ravana took it from him.", "source": "Valmiki Ramayana, Uttara Kanda 3-5 and 11"},
- {"topic": "Dasharatha's arrow and the old parents' curse", "facts": "Young King Dasharatha, hunting by sound at night, accidentally shot a young ascetic filling water for his blind parents. The grieving father cursed Dasharatha that he too would die grieving for his son. (The boy is popularly called Shravan Kumar.)", "source": "Valmiki Ramayana, Ayodhya Kanda 63-64"},
- {"topic": "Narada's pride and the monkey face", "facts": "Narada grew proud after conquering desire and wished to marry a princess. Vishnu gave him a monkey's face; he was mocked at the bride-choosing, and later understood his pride. (Ramcharitmanas tradition.)", "source": "Tulsidas, Ramcharitmanas, Bal Kand"},
- {"topic": "Bhasmasura and Mohini", "facts": "The demon Bhasmasura received a boon that anyone whose head he touched would turn to ash, and tried it on Shiva. Vishnu as Mohini made him dance and copy her, and he touched his own head. (Puranic tradition.)", "source": "Puranic tradition"},
- {"topic": "Why Ganesha cursed the moon", "facts": "On Ganesha's festival night the moon laughed at Ganesha's round belly when he fell from his mouse. Ganesha cursed the moon, then softened the curse into waxing and waning; it is said not to look at the moon on Ganesh Chaturthi. (Puranic tradition.)", "source": "Puranic tradition"},
- {"topic": "Shiva destroys the three flying cities", "facts": "Three asura brothers ruled three flying cities that could be destroyed only by one arrow when they aligned. Shiva, with the earth as chariot and Mount Meru as bow, shot one arrow and burned Tripura.", "source": "Mahabharata, Karna Parva; Shiva Purana"},
- {"topic": "Kurma, the tortoise who held the mountain", "facts": "During the churning of the ocean, Mount Mandara began sinking. Vishnu became a giant tortoise, Kurma, and held the mountain on his back so the churning could continue.", "source": "Bhagavata Purana, Canto 8, chapter 7"},
- {"topic": "Narasimha's anger calmed by Prahlad", "facts": "After slaying Hiranyakashipu, Narasimha's fury frightened even the gods. Little Prahlad approached him without fear and prayed, and Narasimha became calm and blessed him.", "source": "Bhagavata Purana, Canto 7, chapters 9-10"},
- {"topic": "Bhima's promise and Duryodhana's thigh", "facts": "After Draupadi was insulted in the dice hall, Bhima vowed to break Duryodhana's thigh. On the last day of the war, in a mace fight, Bhima struck Duryodhana's thigh and fulfilled his vow.", "source": "Mahabharata, Sabha Parva and Shalya Parva"},
- {"topic": "Draupadi's never-empty vessel", "facts": "In exile, Yudhishthira prayed to the sun god Surya to feed the many brahmins who followed them. Surya gave a vessel that provided food every day until Draupadi had eaten.", "source": "Mahabharata, Vana Parva 3"},
- {"topic": "Why Hanuman is called Sankat Mochan", "facts": "Again and again Hanuman removed Rama's troubles: finding Sita, carrying the healing mountain for Lakshmana, and bringing news to Bharata. Devotees call him Sankat Mochan, the remover of troubles.", "source": "Valmiki Ramayana (Sundara and Yuddha Kanda); devotional tradition"}
+ {
+  "topic": "Why Kumbhakarna slept for months",
+  "facts": "Kumbhakarna did great penance and Brahma came to grant a boon. The gods were worried, and goddess Saraswati influenced his words so he asked for long sleep instead of what he intended.",
+  "source": "Valmiki Ramayana, Uttara Kanda 10",
+  "hook_hi": "एक गलत शब्द ने कुंभकरण को महीनों तक सुला दिया",
+  "hook_en": "One wrong word put Kumbhakarna to sleep for months",
+  "value_hi": "जो कहना है, सोच-समझकर साफ़ कहिए",
+  "value_en": "Say exactly what you mean"
+ },
+ {
+  "topic": "Why Ravana's arms were trapped under Kailash",
+  "facts": "Ravana tried to lift Mount Kailash. Shiva pressed the mountain down with his toe, trapping Ravana's arms. Ravana sang praises of Shiva for a long time until he was released and named Ravana.",
+  "source": "Valmiki Ramayana, Uttara Kanda 16",
+  "hook_hi": "रावण का नाम 'रावण' किसने रखा?",
+  "hook_en": "Who gave Ravana his name?",
+  "value_hi": "अहंकार को एक अँगूठा भी दबा सकता है",
+  "value_en": "A single toe can press down the biggest ego"
+ },
+ {
+  "topic": "Why Rahu swallows the sun and moon",
+  "facts": "The asura Rahu disguised himself and sat among the gods to drink the nectar. The sun and moon recognized him, and Vishnu's chakra cut off his head, but the head had become immortal and still chases the sun and moon, causing eclipses.",
+  "source": "Bhagavata Purana, Canto 8, chapter 9",
+  "hook_hi": "ग्रहण क्यों लगता है? पुराणों का रहस्य",
+  "hook_en": "Why do eclipses happen? The Puranic secret",
+  "value_hi": "छल से अंदर घुस सकते हो, पर सच पकड़ ही लेता है",
+  "value_en": "Disguise can get you in, but truth catches up"
+ },
+ {
+  "topic": "Yashoda sees the universe in Krishna's mouth",
+  "facts": "Children complained that little Krishna ate mud. When Yashoda made him open his mouth, she saw the whole universe inside: stars, planets, mountains and oceans. Then she forgot it and held him as her child again.",
+  "source": "Bhagavata Purana, Canto 10, chapter 8",
+  "hook_hi": "माँ यशोदा ने कृष्ण के मुँह में क्या देखा?",
+  "hook_en": "What did Yashoda see inside Krishna's mouth?",
+  "value_hi": "अनंत भगवान सबसे सरल प्रेम में छुपे हैं",
+  "value_en": "The infinite hides in the simplest love"
+ },
+ {
+  "topic": "When Hanuman met Bhima",
+  "facts": "Bhima was searching for a flower when an old monkey blocked his path with its tail. Bhima could not lift the tail. The monkey was Hanuman, his elder brother as son of Vayu, who blessed him.",
+  "source": "Mahabharata, Vana Parva 146-150",
+  "hook_hi": "भीम एक बूढ़े बंदर की पूँछ तक क्यों नहीं हिला सके?",
+  "hook_en": "Why couldn't Bhima move an old monkey's tail?",
+  "value_hi": "विनम्रता के बिना ताकत कमज़ोरी है",
+  "value_en": "Strength without humility is weakness"
+ },
+ {
+  "topic": "Nachiketa questions Yama",
+  "facts": "Young Nachiketa went to Yama's abode and waited three days without food. Yama offered three boons; Nachiketa asked what happens after death and refused wealth and long life until Yama taught him the knowledge of the Self.",
+  "source": "Katha Upanishad",
+  "hook_hi": "एक बच्चे ने यमराज से मृत्यु का रहस्य पूछ लिया",
+  "hook_en": "A boy asked Yama the secret of death",
+  "value_hi": "धन से बड़ा ज्ञान है",
+  "value_en": "Choose wisdom over wealth"
+ },
+ {
+  "topic": "Vamana takes the three worlds in three steps",
+  "facts": "King Bali was generous and powerful. Vishnu came as a small brahmin boy, Vamana, and asked for three steps of land. He grew huge, covered earth and heaven in two steps, and Bali offered his own head for the third.",
+  "source": "Bhagavata Purana, Canto 8, chapters 18-22",
+  "hook_hi": "तीन कदम में तीनों लोक कैसे नाप लिए?",
+  "hook_en": "How were three worlds measured in three steps?",
+  "value_hi": "विनम्रता किसी भी साम्राज्य से बड़ी है",
+  "value_en": "Humility is bigger than any empire"
+ },
+ {
+  "topic": "Savitri brings her husband back from Yama",
+  "facts": "Savitri married Satyavan knowing he would die within a year. When Yama came for him, she followed Yama and impressed him with her wisdom. Yama granted boons, and through them Satyavan's life was returned.",
+  "source": "Mahabharata, Vana Parva (Pativrata Mahatmya)",
+  "hook_hi": "एक पत्नी, जिसके आगे यमराज भी हार गए",
+  "hook_en": "The wife who outwitted Yama",
+  "value_hi": "समझदारी और प्रेम भाग्य बदल सकते हैं",
+  "value_en": "Wisdom and love can change destiny"
+ },
+ {
+  "topic": "Parashurama's curse on Karna",
+  "facts": "Karna learned weapons from Parashurama by saying he was a brahmin. When an insect bit Karna's thigh and he bore the pain silently, Parashurama realized he was a warrior and cursed him to forget his knowledge when he needed it most.",
+  "source": "Mahabharata, Shanti Parva 2-3",
+  "hook_hi": "कर्ण अपना सबसे बड़ा ज्ञान ठीक युद्ध में क्यों भूल गए?",
+  "hook_en": "Why did Karna forget his greatest skill in battle?",
+  "value_hi": "शुरुआत का एक झूठ अंत में भारी पड़ता है",
+  "value_en": "A lie at the start costs you at the end"
+ },
+ {
+  "topic": "How Ganga came down to earth",
+  "facts": "King Bhagiratha did severe penance to bring the river Ganga from heaven to purify his ancestors. Ganga's force would have shattered the earth, so Shiva caught her in his matted hair and released her gently.",
+  "source": "Valmiki Ramayana, Bala Kanda 42-44",
+  "hook_hi": "गंगा महादेव की जटाओं में क्यों हैं?",
+  "hook_en": "Why is Ganga in Shiva's hair?",
+  "value_hi": "बड़ी शक्ति को बड़े संयम की ज़रूरत होती है",
+  "value_en": "Great power needs great restraint"
+ },
+ {
+  "topic": "Gajendra the elephant calls Vishnu",
+  "facts": "Gajendra, king of elephants, was caught by a crocodile in a lake and struggled for a long time. When his strength ran out he prayed to Vishnu with a lotus in his trunk, and Vishnu came on Garuda and freed him.",
+  "source": "Bhagavata Purana, Canto 8, chapters 2-4",
+  "hook_hi": "जब एक हाथी की पुकार पर विष्णु स्वयं आए",
+  "hook_en": "When Vishnu came for an elephant's call",
+  "value_hi": "जब अपनी ताकत खत्म हो, तब समर्पण शुरू होता है",
+  "value_en": "When your strength ends, surrender begins"
+ },
+ {
+  "topic": "Trishanku's own heaven",
+  "facts": "King Trishanku wanted to go to heaven in his body. Vishwamitra sent him up, but Indra pushed him back. Vishwamitra created a new heaven and stars for him, and Trishanku stayed suspended in the sky.",
+  "source": "Valmiki Ramayana, Bala Kanda 57-60",
+  "hook_hi": "आसमान में लटका एक राजा: त्रिशंकु का रहस्य",
+  "hook_en": "A king hanging in the sky: the mystery of Trishanku",
+  "value_hi": "स्वर्ग का शॉर्टकट बीच में अटका देता है",
+  "value_en": "Shortcuts to heaven leave you stuck"
+ },
+ {
+  "topic": "Who built golden Lanka",
+  "facts": "Lanka was built by the divine architect Vishwakarma. It was first ruled by Kubera, the god of wealth, until his half-brother Ravana took it from him.",
+  "source": "Valmiki Ramayana, Uttara Kanda 3-5 and 11",
+  "hook_hi": "सोने की लंका असल में रावण की नहीं थी",
+  "hook_en": "Golden Lanka never belonged to Ravana",
+  "value_hi": "छीनी हुई चीज़ कभी टिकती नहीं",
+  "value_en": "What is taken by force never stays"
+ },
+ {
+  "topic": "Abhimanyu in the Chakravyuha",
+  "facts": "Young Abhimanyu knew how to break into the Chakravyuha formation but not how to come out. On the thirteenth day of war he entered alone and fought bravely against many great warriors until he fell.",
+  "source": "Mahabharata, Drona Parva (Abhimanyu Vadha)",
+  "hook_hi": "एक किशोर योद्धा, अकेला चक्रव्यूह में",
+  "hook_en": "A teenage warrior, alone in the Chakravyuha",
+  "value_hi": "खतरा जानकर भी आगे बढ़ना ही साहस है",
+  "value_en": "Courage is going in even when you know the risk"
+ },
+ {
+  "topic": "Hanuman sets Lanka on fire",
+  "facts": "Captured in Lanka, Hanuman's tail was wrapped in cloth and set on fire by Ravana's guards. He escaped his bonds, leapt across rooftops and set Lanka ablaze, while the fire did not burn him, and Sita stayed safe.",
+  "source": "Valmiki Ramayana, Sundara Kanda 53-54",
+  "hook_hi": "पूँछ में आग लगी, पर हनुमान जी खुद क्यों नहीं जले?",
+  "hook_en": "His tail was on fire, so why didn't Hanuman burn?",
+  "value_hi": "जो दूसरे आपके खिलाफ इस्तेमाल करें, वही आपकी ताकत बन सकता है",
+  "value_en": "What others use against you can become your power"
+ },
+ {
+  "topic": "Why Shiva burned Kamadeva",
+  "facts": "The gods sent Kamadeva to disturb Shiva's meditation. When his arrow struck, Shiva opened his third eye and Kamadeva was burned to ashes. Later, at Rati's plea, he was allowed to live without a body.",
+  "source": "Shiva Purana, Rudra Samhita",
+  "hook_hi": "महादेव की तीसरी आँख खुली तो क्या हुआ?",
+  "hook_en": "What happened when Shiva opened his third eye?",
+  "value_hi": "इच्छा को काबू करो, वरना वो तुम्हें काबू करेगी",
+  "value_en": "Control desire, or it controls you"
+ },
+ {
+  "topic": "Shabari waits all her life for Rama",
+  "facts": "Shabari, a disciple of sage Matanga, waited for years in her ashram by Lake Pampa for Rama. When Rama and Lakshmana arrived she welcomed them with fruits she had gathered; Rama honoured her devotion and she ascended to the heavenly worlds.",
+  "source": "Valmiki Ramayana, Aranya Kanda 73-74"
+ },
+ {
+  "topic": "How the stone bridge to Lanka was built",
+  "facts": "The ocean god advised Rama that Nala, son of Vishwakarma, could build a bridge. The vanara army brought trees and rocks, and the bridge to Lanka was built in five days.",
+  "source": "Valmiki Ramayana, Yuddha Kanda 22"
+ },
+ {
+  "topic": "Hanuman carries a whole mountain to save Lakshmana",
+  "facts": "When Lakshmana fell in battle, Hanuman flew to the Himalayas to bring healing herbs. Unable to identify them, he lifted the whole mountain peak and carried it back, and Lakshmana was healed.",
+  "source": "Valmiki Ramayana, Yuddha Kanda 74 and 101 (Sanjeevani)"
+ },
+ {
+  "topic": "Hanuman gives Rama's ring to Sita in Ashok Vatika",
+  "facts": "Hanuman found Sita in Ravana's Ashoka grove, sad and guarded. He gave her Rama's signet ring as proof he was Rama's messenger, and she gave him her jewel to take back to Rama.",
+  "source": "Valmiki Ramayana, Sundara Kanda 36 and 38"
+ },
+ {
+  "topic": "Ahalya freed by Rama",
+  "facts": "Ahalya, wife of sage Gautama, had been cursed to live unseen, doing penance in the ashram. When young Rama visited the ashram with Vishwamitra, the curse ended and Ahalya was restored and honoured.",
+  "source": "Valmiki Ramayana, Bala Kanda 48-49"
+ },
+ {
+  "topic": "Bharata rules with Rama's sandals on the throne",
+  "facts": "Bharata refused the throne and went to the forest to bring Rama back. Rama would not break his father's word, so Bharata carried Rama's sandals, placed them on the throne and ruled for 14 years as their servant from Nandigram.",
+  "source": "Valmiki Ramayana, Ayodhya Kanda 112-115"
+ },
+ {
+  "topic": "Vibhishana leaves Ravana and joins Rama",
+  "facts": "Vibhishana advised Ravana to return Sita, but Ravana insulted him. Vibhishana left Lanka and sought refuge with Rama, who accepted him despite warnings, saying he protects anyone who comes to him for shelter.",
+  "source": "Valmiki Ramayana, Yuddha Kanda 16-18"
+ },
+ {
+  "topic": "Matsya, the fish that saved the world",
+  "facts": "King Satyavrata (Manu) found a tiny fish that kept growing. It was Vishnu as Matsya, who warned of a great flood and guided a boat with the seeds of life and the sages to safety.",
+  "source": "Bhagavata Purana, Canto 8, chapter 24"
+ },
+ {
+  "topic": "Ajamila saved by one name",
+  "facts": "Ajamila had lived a sinful life. At the moment of death he called out for his youngest son named Narayana, and messengers of Vishnu stopped Yama's messengers. Ajamila changed his life afterwards.",
+  "source": "Bhagavata Purana, Canto 6, chapters 1-2"
+ },
+ {
+  "topic": "Krishna dances on the serpent Kaliya",
+  "facts": "The serpent Kaliya poisoned a part of the Yamuna river. Young Krishna jumped into the water, defeated Kaliya and danced on his hoods, then let him leave the river for the ocean when his wives pleaded.",
+  "source": "Bhagavata Purana, Canto 10, chapters 16-17"
+ },
+ {
+  "topic": "Why Krishna is called Damodar",
+  "facts": "Yashoda tried to tie naughty little Krishna to a grinding mortar, but every rope was two fingers short until he let himself be tied. He crawled between two trees, pulled them down, and freed two cursed sons of Kubera.",
+  "source": "Bhagavata Purana, Canto 10, chapters 9-10"
+ },
+ {
+  "topic": "The Yaksha's questions to Yudhishthira",
+  "facts": "In the forest, four Pandava brothers drank from a lake without answering a Yaksha's questions and fell lifeless. Yudhishthira answered every question wisely and asked for Nakula's life; pleased, the Yaksha, who was Dharma, revived all.",
+  "source": "Mahabharata, Vana Parva (Yaksha Prashna)"
+ },
+ {
+  "topic": "Arjuna fights a hunter who was Shiva",
+  "facts": "Arjuna did penance for divine weapons. A boar attacked, and Arjuna and a forest hunter shot it together and fought. The hunter was Shiva, who was pleased with Arjuna's courage and gave him the Pashupata weapon.",
+  "source": "Mahabharata, Vana Parva 39-41"
+ },
+ {
+  "topic": "Sati and Daksha's yagna",
+  "facts": "Daksha held a great sacrifice and insulted Shiva by not inviting him. His daughter Sati went anyway and, unable to bear the insult to her husband, gave up her body. Shiva's fury, through Virabhadra, destroyed the sacrifice.",
+  "source": "Bhagavata Purana, Canto 4, chapters 4-5; Shiva Purana"
+ },
+ {
+  "topic": "Parvati's penance to win Shiva",
+  "facts": "Parvati, reborn as daughter of Himavan, did severe penance in the mountains to marry Shiva. Shiva came disguised as a young ascetic and criticized Shiva to test her; she defended Shiva, and he revealed himself.",
+  "source": "Shiva Purana, Rudra Samhita, Parvati Khanda"
+ },
+ {
+  "topic": "Ganesha and Kartikeya's race around the world",
+  "facts": "Shiva and Parvati asked their sons to go around the world. Kartikeya flew off on his peacock; Ganesha walked around his parents, saying they were his whole world. (Puranic tradition.)",
+  "source": "Puranic tradition (Shiva Purana versions)"
+ },
+ {
+  "topic": "Garuda brings the nectar to free his mother",
+  "facts": "Garuda's mother Vinata was enslaved by Kadru and the serpents. Garuda flew to heaven, overcame the guards, took the nectar and brought it to free her, and Vishnu made him his vehicle.",
+  "source": "Mahabharata, Adi Parva (Astika Parva)"
+ },
+ {
+  "topic": "The story of Raja Harishchandra's truth",
+  "facts": "King Harishchandra gave away his kingdom to sage Vishwamitra to keep his word and suffered greatly, even working at a cremation ground. He never abandoned truth, and the gods restored everything to him.",
+  "source": "Markandeya Purana, chapters 7-8"
+ },
+ {
+  "topic": "Why Vishwamitra fought Vasishtha for a cow",
+  "facts": "King Vishwamitra wanted sage Vasishtha's wish-fulfilling cow and tried to take it by force, but Vasishtha's spiritual power defeated his army. Vishwamitra then renounced his kingdom and did penance to become a brahmarishi.",
+  "source": "Valmiki Ramayana, Bala Kanda 51-56"
+ },
+ {
+  "topic": "How Durga defeated Mahishasura",
+  "facts": "The buffalo demon Mahishasura defeated the gods. The gods' combined energy became goddess Durga, who received their weapons, rode a lion and slew Mahishasura after a great battle.",
+  "source": "Devi Mahatmya (Markandeya Purana 81-93)"
+ },
+ {
+  "topic": "Shishupala's hundred insults",
+  "facts": "Krishna promised Shishupala's mother that he would forgive her son a hundred offences. At Yudhishthira's Rajasuya, Shishupala insulted Krishna beyond a hundred times, and Krishna ended him with the Sudarshana Chakra.",
+  "source": "Mahabharata, Sabha Parva (Shishupala Vadha)"
+ },
+ {
+  "topic": "The Gita on the battlefield",
+  "facts": "At Kurukshetra, Arjuna saw his relatives and teachers in the opposing army and put down his bow. Krishna, his charioteer, taught him about duty, the eternal soul and devotion, and showed him his universal form.",
+  "source": "Mahabharata, Bhishma Parva 25-42 (Bhagavad Gita)"
+ },
+ {
+  "topic": "Mohini distributes the nectar",
+  "facts": "After the churning of the ocean, the asuras seized the pot of nectar. Vishnu took the form of the enchanting Mohini, who charmed them and gave the nectar to the gods.",
+  "source": "Bhagavata Purana, Canto 8, chapters 8-9"
+ },
+ {
+  "topic": "Kunti's mantra and Karna's birth",
+  "facts": "Sage Durvasa gave young Kunti a mantra to call any god. Curious, she called Surya and received a son born with armour and earrings. Afraid, she placed the baby in a basket on the river, and he was raised by a charioteer.",
+  "source": "Mahabharata, Adi Parva and Vana Parva"
+ },
+ {
+  "topic": "Bhishma's birth and the eight Vasus",
+  "facts": "Eight Vasus were cursed to be born as humans. Ganga became their mother as Shantanu's wife and released seven at birth. Shantanu stopped her at the eighth child, who stayed on earth and became Bhishma.",
+  "source": "Mahabharata, Adi Parva"
+ },
+ {
+  "topic": "Lava and Kusha meet their father",
+  "facts": "Sita's twin sons Lava and Kusha grew up in Valmiki's ashram and learned the Ramayana. They sang it in Rama's court, and Rama came to know they were his sons.",
+  "source": "Valmiki Ramayana, Uttara Kanda"
+ },
+ {
+  "topic": "Dasharatha's arrow and the old parents' curse",
+  "facts": "Young King Dasharatha, hunting by sound at night, accidentally shot a young ascetic filling water for his blind parents. The grieving father cursed Dasharatha that he too would die grieving for his son. (The boy is popularly called Shravan Kumar.)",
+  "source": "Valmiki Ramayana, Ayodhya Kanda 63-64"
+ },
+ {
+  "topic": "Narada's pride and the monkey face",
+  "facts": "Narada grew proud after conquering desire and wished to marry a princess. Vishnu gave him a monkey's face; he was mocked at the bride-choosing, and later understood his pride. (Ramcharitmanas tradition.)",
+  "source": "Tulsidas, Ramcharitmanas, Bal Kand"
+ },
+ {
+  "topic": "Bhasmasura and Mohini",
+  "facts": "The demon Bhasmasura received a boon that anyone whose head he touched would turn to ash, and tried it on Shiva. Vishnu as Mohini made him dance and copy her, and he touched his own head. (Puranic tradition.)",
+  "source": "Puranic tradition"
+ },
+ {
+  "topic": "Why Ganesha cursed the moon",
+  "facts": "On Ganesha's festival night the moon laughed at Ganesha's round belly when he fell from his mouse. Ganesha cursed the moon, then softened the curse into waxing and waning; it is said not to look at the moon on Ganesh Chaturthi. (Puranic tradition.)",
+  "source": "Puranic tradition"
+ },
+ {
+  "topic": "Shiva destroys the three flying cities",
+  "facts": "Three asura brothers ruled three flying cities that could be destroyed only by one arrow when they aligned. Shiva, with the earth as chariot and Mount Meru as bow, shot one arrow and burned Tripura.",
+  "source": "Mahabharata, Karna Parva; Shiva Purana"
+ },
+ {
+  "topic": "Kurma, the tortoise who held the mountain",
+  "facts": "During the churning of the ocean, Mount Mandara began sinking. Vishnu became a giant tortoise, Kurma, and held the mountain on his back so the churning could continue.",
+  "source": "Bhagavata Purana, Canto 8, chapter 7"
+ },
+ {
+  "topic": "Narasimha's anger calmed by Prahlad",
+  "facts": "After slaying Hiranyakashipu, Narasimha's fury frightened even the gods. Little Prahlad approached him without fear and prayed, and Narasimha became calm and blessed him.",
+  "source": "Bhagavata Purana, Canto 7, chapters 9-10"
+ },
+ {
+  "topic": "Bhima's promise and Duryodhana's thigh",
+  "facts": "After Draupadi was insulted in the dice hall, Bhima vowed to break Duryodhana's thigh. On the last day of the war, in a mace fight, Bhima struck Duryodhana's thigh and fulfilled his vow.",
+  "source": "Mahabharata, Sabha Parva and Shalya Parva"
+ },
+ {
+  "topic": "Draupadi's never-empty vessel",
+  "facts": "In exile, Yudhishthira prayed to the sun god Surya to feed the many brahmins who followed them. Surya gave a vessel that provided food every day until Draupadi had eaten.",
+  "source": "Mahabharata, Vana Parva 3"
+ },
+ {
+  "topic": "Why Hanuman is called Sankat Mochan",
+  "facts": "Again and again Hanuman removed Rama's troubles: finding Sita, carrying the healing mountain for Lakshmana, and bringing news to Bharata. Devotees call him Sankat Mochan, the remover of troubles.",
+  "source": "Valmiki Ramayana (Sundara and Yuddha Kanda); devotional tradition"
+ }
 ]

@@ -9,7 +9,9 @@ RULES = """You write scripts for 45-55 second vertical devotional reels about Hi
 Write in the style of the EXAMPLE. Output ONLY one JSON object with exactly these keys:
 id, title_hi, title_en, lines_hi, lines_en, shots, prompts, tags_hi, tags_en, sources.
 Rules:
-- 9 lines. Line 1 is a curiosity hook (a question or surprising fact). Last line is a call to action (comment / tag / share).
+- 9 lines in this shape: line 1 = MYSTERY HOOK (a 'why' question, a contradiction or a hidden fact; never 'today I will tell you');
+  line 2 = deepen the mystery (promise a surprising answer); lines 3-7 = the story, fast, one scene per line;
+  line 8 = the reveal plus a VALUE lesson for today's life; line 9 = a question that makes people comment or tag someone.
 - lines_hi: natural spoken Hindi in Devanagari (not a word-for-word translation). lines_en: the same lines in simple English. Same count.
 - Each line max 22 words. Respectful tone. No gore, no fear-mongering, no invented quotes, no claims beyond the facts given.
 - If a detail is a popular tradition rather than scripture, say so ("लोक कथा कहती है" / "Popular tradition says").
@@ -65,6 +67,9 @@ def new_story(root, used_ids, example, models=('gemini-3.6-flash', 'gemini-2.5-f
     seed = next((t for t in topics if t['topic'] not in used_topics), None)
     if seed:
         brief = f"STORY: {seed['topic']}\nFACTS (use only these): {seed['facts']}\nSOURCE: {seed['source']}"
+        if seed.get('hook_hi'):
+            brief += (f"\nLINE 1 must be: {seed['hook_hi']} / {seed['hook_en']}"
+                      f"\nLINE 8 lesson must be: {seed['value_hi']} / {seed['value_en']}")
     else:
         brief = ("STORY: choose ONE well-known story from the Ramayana, Mahabharata, Bhagavata Purana or Shiva Purana that is NOT "
                  f"one of these already told: {', '.join(sorted(used_ids))}. Use only details you are sure of and name its exact source.")

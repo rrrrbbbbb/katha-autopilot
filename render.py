@@ -4,7 +4,7 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFont, ImageFilter, features
 
 W, H, FPS, XF = 1080, 1920, 24, 0.35
-CAP_Y = 300
+CAP_Y = 1360   # lower third: keeps faces in the painting clear (above Instagram's bottom buttons)
 
 
 def ease(k): k = min(1, max(0, k)); return k * k * (3 - 2 * k)
@@ -67,7 +67,7 @@ def render(images, shots, times, dur, lines_text, lang, font_dir, audio, out, ha
     small = ImageFont.truetype(f'{font_dir}/Inter-ExtraBold.otf', 34)
     clean = (lambda w: re.sub(r'[,:;।?!"\'‘’“”]', '', w)) if lang == 'hi' else (lambda w: w)
     chunks = []
-    maxw = 5 if lang == 'hi' else 6
+    maxw = 6
     for li, text in enumerate(lines_text):
         ws = text.split(); s0, e0 = times[li]; total = sum(len(w) + 1 for w in ws); acc = 0; cur = []
         for j, w in enumerate(ws):
@@ -116,7 +116,7 @@ def render(images, shots, times, dur, lines_text, lang, font_dir, audio, out, ha
             if c['s'] <= t < c['e']:
                 k = min(1, (t - c['s']) / 0.15); h, w = c['img'].shape[:2]
                 paste(f, c['img'], (W - w) // 2, CAP_Y - h // 2 + int((1 - k) * 14), k * min(1, (c['e'] - t) / 0.12)); break
-        if tag is not None: paste(f, tag, (W - 600) // 2, H - 330)
+        if tag is not None: paste(f, tag, (W - 600) // 2, 150)
         f *= min(1, t / 0.4, (dur - t) / 0.6)
         ff.stdin.write(np.clip(f, 0, 255).astype(np.uint8).tobytes())
         if n % 240 == 0: log(f'  render {n}/{N}')
