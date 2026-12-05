@@ -67,6 +67,13 @@ def main():
     video = f'{work}/{story["id"]}-{lang}.mp4'
     render.render(imgs, story['shots'], times, dur, lines, lang, ROOT, mix, video, cfg.get('handle', ''), log)
     log(f'   video ready: {video} ({os.path.getsize(video) / 1e6:.1f} MB, {dur:.1f}s)')
+    try:  # a preview sheet of the scenes, saved in the repository so it can be checked without downloading the video
+        import subprocess
+        os.makedirs(f'{ROOT}/previews', exist_ok=True)
+        subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', video, '-vf', f'fps=10/{dur:.2f},scale=216:-1,tile=5x2', '-frames:v', '1', '-q:v', '4',
+                        f"{ROOT}/previews/{story['id']}.jpg"], check=True)
+    except Exception as e:
+        log(f'   preview skipped: {e}')
 
     # 5 · post
     title = story[f'title_{lang}']; tags = story[f'tags_{lang}']

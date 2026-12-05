@@ -77,4 +77,5 @@ jobs:
           git add posted.json
           [ -f topics_used.json ] && git add topics_used.json || true
           [ -d auto_stories ] && git add auto_stories || true
+          [ -d previews ] && git add previews || true
           git diff --cached --quiet || (git commit -m "posted: next story" && git push)
