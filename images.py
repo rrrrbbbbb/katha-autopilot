@@ -30,27 +30,30 @@ def _get(full, seed, model, token):
     return None, last
 
 
-# how each divine character must look, added to any prompt that names them (stops e.g. Hanuman getting a human face)
+# how each divine character must look. Put FIRST in the prompt (image models follow the start of a prompt most),
+# so e.g. Hanuman never comes out as a bearded man.
 LOOKS = {
-    'hanuman': 'Hanuman is a vanara monkey god: monkey face with a muzzle, golden-brown fur on his whole body, long curling monkey tail, golden crown, red dhoti, holding a golden gada mace, never a human face, no trident, no sword',
-    'vanar': 'the vanaras are monkeys with monkey faces, fur and tails',
-    'monkey': 'the monkeys have monkey faces, fur and tails',
-    'jambavan': 'Jambavan is a giant old bear with white fur, bear face and snout, royal robes',
-    'ganesha': 'Ganesha has an elephant head with a trunk, one broken tusk, four arms, pot belly',
-    'narasimha': 'Narasimha has a lion head with a golden mane and a human body',
-    'jatayu': 'Jatayu is a giant vulture bird with a golden crown, not a human',
-    'garuda': 'Garuda is a giant eagle-man with golden wings and a beak',
-    'krishna': 'Krishna has blue skin and a peacock feather crown',
-    'shiva': 'Shiva has blue-grey skin, matted hair with a crescent moon, a snake around his neck',
-    'rama': 'Rama has blue-green skin and carries a bow',
+    'hanuman': 'anthropomorphic monkey god Hanuman with a real monkey face and muzzle, golden-brown fur, long monkey tail, golden crown, red dhoti, golden gada mace',
+    'vanar': 'anthropomorphic monkey warriors with real monkey faces, fur and tails',
+    'monkey': 'anthropomorphic monkeys with real monkey faces, fur and tails',
+    'jambavan': 'Jambavan, an anthropomorphic old white bear king with a real bear face and snout, white fur, royal purple robes',
+    'ganesha': 'Ganesha with an elephant head and trunk, one broken tusk, four arms, pot belly',
+    'narasimha': 'Narasimha with a real lion head and golden mane on a human body',
+    'jatayu': 'Jatayu, a giant vulture bird with a golden crown, a real bird',
+    'garuda': 'Garuda, a giant eagle-headed being with golden wings and a beak',
+    'krishna': 'Krishna with blue skin and a peacock feather crown',
+    'shiva': 'Shiva with blue-grey skin, matted hair with a crescent moon, a snake around his neck',
+    'rama': 'Rama with blue-green skin carrying a bow',
 }
+RENAME = [(r'\bLord Hanuman\b', 'Hanuman'), (r'\bbaby Hanuman\b', 'baby monkey god Hanuman'), (r'\byoung Lord Hanuman\b', 'young Hanuman')]
 
 
 def _with_looks(p):
     import re
+    for a, b in RENAME: p = re.sub(a, b, p)
     low = p.lower()
-    extra = [v for k, v in LOOKS.items() if re.search(r'\b' + k, low)]
-    return p + ('. ' + '. '.join(extra) if extra else '')
+    looks = [v for k, v in LOOKS.items() if re.search(r'\b' + k, low)]
+    return ('. '.join(looks) + '. Scene: ' + p) if looks else p
 
 
 def make(prompts, style, out_dir, seed, model='flux', log=print):
