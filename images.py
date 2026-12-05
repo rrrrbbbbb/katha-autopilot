@@ -33,7 +33,7 @@ def _get(full, seed, model, token):
 # how each divine character must look. Put FIRST in the prompt (image models follow the start of a prompt most),
 # so e.g. Hanuman never comes out as a bearded man.
 LOOKS = {
-    'hanuman': 'anthropomorphic monkey god Hanuman with a real monkey face and muzzle, golden-brown fur, long monkey tail, golden crown, red dhoti, holding a gada (a big round golden mace ball on a short handle, not a trident)',
+    'hanuman': 'anthropomorphic monkey god Hanuman with a real monkey face and muzzle, golden-brown fur, long monkey tail, golden crown, red dhoti, holding a heavy golden gada mace with a big round ball head on his shoulder',
     'rishi': 'the rishis are elderly HUMAN sages with human faces, white beards and saffron robes',
     'sage': 'the sages are elderly HUMAN men with human faces and white beards',
     'vanar': 'anthropomorphic monkey warriors with real monkey faces, fur and tails',
