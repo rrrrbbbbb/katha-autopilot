@@ -6,7 +6,7 @@ import json, os, re, time
 import requests
 
 RULES = """
-Image prompts: never use similes that name an object (like 'like an umbrella'): the image model will draw that object. Always name every character in each image prompt, and say clearly who does what (who kneels, who blesses) and each one's skin colour.
+Image prompts: never use similes that name an object (like 'like an umbrella'): the image model will draw that object. Each image prompt shows ONE main divine figure (two gods in one picture get mixed up); start the prompt with that figure's name. Name every character, and say clearly who does what (who kneels, who blesses) and each one's skin colour.
 You write scripts for 45-55 second vertical devotional reels about Hindu scriptures for an Indian audience.
 Write in the style of the EXAMPLE. Output ONLY one JSON object with exactly these keys:
 id, title_hi, title_en, lines_hi, lines_en, shots, prompts, tags_hi, tags_en, sources.

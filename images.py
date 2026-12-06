@@ -72,7 +72,8 @@ def _with_looks(p):
     import re
     for a, b in RENAME: p = re.sub(a, b, p)
     low = p.lower()
-    looks = [v for k, v in LOOKS.items() if re.search(r'\b' + k, low)]
+    hits = [(m.start(), v) for k, v in LOOKS.items() for m in [re.search(r'\b' + k, low)] if m]
+    looks = [v for _, v in sorted(hits)]  # the figure named first leads the prompt
     if len(looks) > 1: looks.append('they are clearly different beings, each with their own look')
     return ('. '.join(looks) + '. Scene: ' + p) if looks else p
 
