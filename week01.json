@@ -25,7 +25,17 @@
    "He grew as big as a mountain and crossed the sea in one leap.",
    "Who is your Jambavan? Tag them below."
   ],
-  "shots": [0, 1, 2, 3, 4, 5, 6, 7, 7],
+  "shots": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   7
+  ],
   "prompts": [
    "Lord Hanuman flying across a vast ocean carrying a green mountain on one palm, sunrise, dramatic clouds",
    "the monkey god Hanuman sitting alone on a rock at the seashore at dusk, his monkey face in profile looking at the ocean, his tail curled on the rock, quiet and thoughtful",
@@ -38,7 +48,10 @@
   ],
   "tags_hi": "#हनुमान #HanumanJi #JaiShriRam #रामायण #Jambavan #BajrangBali #अनकहीकथा #Shorts",
   "tags_en": "#Hanuman #Ramayana #Jambavan #JaiShriRam #HinduMythology #Shorts",
-  "sources": ["Valmiki Ramayana, Uttara Kanda 35-36", "Valmiki Ramayana, Kishkindha Kanda 65-66"]
+  "sources": [
+   "Valmiki Ramayana, Uttara Kanda 35-36",
+   "Valmiki Ramayana, Kishkindha Kanda 65-66"
+  ]
  },
  {
   "id": "002-hanuman-name",
@@ -66,7 +79,17 @@
    "That is why Hanuman is so mighty, and is said to be immortal.",
    "Jai Bajrangbali! Comment 'Jai Hanuman' below."
   ],
-  "shots": [0, 1, 2, 3, 3, 4, 5, 6, 7],
+  "shots": [
+   0,
+   1,
+   2,
+   3,
+   3,
+   4,
+   5,
+   6,
+   7
+  ],
   "prompts": [
    "Lord Hanuman standing tall and smiling, golden crown, red dhoti, golden gada, divine glow, temple background",
    "baby Hanuman flying into the sky toward a huge glowing sun, joyful, arms outstretched",
@@ -79,7 +102,10 @@
   ],
   "tags_hi": "#हनुमान #HanumanJi #बजरंगबली #JaiHanuman #रामायण #अनकहीकथा #Shorts",
   "tags_en": "#Hanuman #Ramayana #HinduMythology #JaiHanuman #Shorts",
-  "sources": ["Valmiki Ramayana, Uttara Kanda 35-36", "Valmiki Ramayana, Kishkindha Kanda 66"]
+  "sources": [
+   "Valmiki Ramayana, Uttara Kanda 35-36",
+   "Valmiki Ramayana, Kishkindha Kanda 66"
+  ]
  },
  {
   "id": "003-neelkanth",
@@ -107,7 +133,17 @@
    "Since then he is Neelkanth, the one who swallows poison for others.",
    "Har Har Mahadev! Comment 'Om Namah Shivaya' below."
   ],
-  "shots": [0, 1, 2, 3, 4, 5, 6, 7, 7],
+  "shots": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   7
+  ],
   "prompts": [
    "Lord Shiva meditating on Mount Kailash, blue throat, crescent moon in matted hair, snake around neck, trident, snowy peaks",
    "devas and asuras on both sides pulling a giant serpent wrapped around a mountain in a cosmic milky ocean",
@@ -120,7 +156,9 @@
   ],
   "tags_hi": "#महादेव #नीलकंठ #HarHarMahadev #समुद्रमंथन #ShivJi #OmNamahShivaya #Shorts",
   "tags_en": "#Shiva #Neelkanth #SamudraManthan #HarHarMahadev #HinduMythology #Shorts",
-  "sources": ["Bhagavata Purana, Canto 8, chapters 7-8"]
+  "sources": [
+   "Bhagavata Purana, Canto 8, chapters 7-8"
+  ]
  },
  {
   "id": "004-ganesha-head",
@@ -148,7 +186,17 @@
    "Shiva made him leader of his ganas, and said he would be worshipped first in every prayer.",
    "Ganpati Bappa Morya! Comment 'Morya' below."
   ],
-  "shots": [0, 1, 2, 3, 4, 5, 6, 7, 7],
+  "shots": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   7
+  ],
   "prompts": [
    "Lord Ganesha with elephant head seated on a lotus throne, modak sweets, mouse vahana, gold jewellery, divine glow",
    "Goddess Parvati lovingly shaping a small boy from golden turmeric paste, the boy coming to life with light",
@@ -161,7 +209,9 @@
   ],
   "tags_hi": "#गणेश #GanpatiBappaMorya #गणेशजी #शिवपार्वती #अनकहीकथा #Shorts",
   "tags_en": "#Ganesha #Ganpati #ShivaParvati #HinduMythology #Shorts",
-  "sources": ["Shiva Purana, Rudra Samhita, Kumara Khanda (Ganesha's birth)"]
+  "sources": [
+   "Shiva Purana, Rudra Samhita, Kumara Khanda (Ganesha's birth)"
+  ]
  },
  {
   "id": "005-karna-kavach",
@@ -189,7 +239,17 @@
    "That is why he is remembered as Daanveer Karna, the great giver.",
    "Would you have given it away? Comment below."
   ],
-  "shots": [0, 0, 1, 2, 3, 4, 5, 6, 7],
+  "shots": [
+   0,
+   0,
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7
+  ],
   "prompts": [
    "Karna, the mighty warrior of the Mahabharata, glowing golden armour on his chest and golden earrings, bow in hand, sunrise behind",
    "Surya the sun god appearing in a radiant dream to the sleeping Karna, golden light filling the room",
@@ -202,7 +262,9 @@
   ],
   "tags_hi": "#कर्ण #महाभारत #दानवीरकर्ण #Mahabharat #Karna #अनकहीकथा #Shorts",
   "tags_en": "#Karna #Mahabharata #HinduMythology #DaanveerKarna #Shorts",
-  "sources": ["Mahabharata, Vana Parva (Kundala-harana Parva)"]
+  "sources": [
+   "Mahabharata, Vana Parva (Kundala-harana Parva)"
+  ]
  },
  {
   "id": "006-ekalavya",
@@ -230,7 +292,17 @@
    "His devotion to his teacher is remembered to this day.",
    "Was Drona right? Tell us in the comments."
   ],
-  "shots": [0, 0, 1, 2, 3, 4, 5, 6, 7],
+  "shots": [
+   0,
+   0,
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7
+  ],
   "prompts": [
    "young tribal archer Ekalavya drawing a bow in a deep forest, focused eyes, sunbeams through trees",
    "guru Dronacharya, an elderly sage warrior with white beard, turning away a young tribal boy at an ashram gate",
@@ -243,7 +315,9 @@
   ],
   "tags_hi": "#एकलव्य #महाभारत #गुरुभक्ति #Ekalavya #Mahabharat #अनकहीकथा #Shorts",
   "tags_en": "#Ekalavya #Mahabharata #GuruBhakti #HinduMythology #Shorts",
-  "sources": ["Mahabharata, Adi Parva (the story of Ekalavya)"]
+  "sources": [
+   "Mahabharata, Adi Parva (the story of Ekalavya)"
+  ]
  },
  {
   "id": "007-govardhan",
@@ -271,7 +345,17 @@
    "At last Indra's pride broke, and he asked Krishna for forgiveness.",
    "Jai Shri Krishna! Comment 'Radhe Radhe' below."
   ],
-  "shots": [0, 1, 2, 3, 4, 5, 6, 7, 7],
+  "shots": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   7
+  ],
   "prompts": [
    "young Krishna with blue skin, peacock feather crown and yellow dhoti, smiling, lifting a mountain on his little finger",
    "villagers of Braj preparing a grand offering with sweets and flowers for Indra, cows, village huts",
@@ -280,11 +364,13 @@
    "Indra on his white elephant in dark storm clouds sending lightning and heavy rain over a village",
    "young Krishna lifting Govardhan hill on his little finger like an umbrella, heavy rain falling around",
    "villagers, cows and calves sheltering safely under the lifted mountain, warm lamplight, Krishna smiling",
-   "Indra bowing with folded hands before young Krishna after the storm, rainbow, sunshine"
+   "Indra the fair-skinned bearded king of heaven kneeling on the ground in apology with folded hands, his white elephant behind him, before the small blue-skinned boy Krishna who stands calmly blessing him with a raised palm, rainbow, sunshine after the storm"
   ],
   "tags_hi": "#कृष्ण #गोवर्धन #JaiShriKrishna #RadheRadhe #श्रीनाथजी #अनकहीकथा #Shorts",
   "tags_en": "#Krishna #Govardhan #JaiShriKrishna #HinduMythology #Shorts",
-  "sources": ["Bhagavata Purana, Canto 10, chapters 24-27"]
+  "sources": [
+   "Bhagavata Purana, Canto 10, chapters 24-27"
+  ]
  },
  {
   "id": "008-dhruva",
@@ -312,7 +398,17 @@
    "That is the pole star, the symbol of unshakable devotion.",
    "Next time you see the pole star, remember this story. Share it."
   ],
-  "shots": [0, 1, 2, 3, 4, 5, 6, 7, 7],
+  "shots": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   7
+  ],
   "prompts": [
    "a bright glowing pole star in a deep blue night sky above a forest, a small boy silhouette looking up",
    "little prince Dhruva, five years old, reaching toward his father the king on a royal throne, palace hall",
@@ -325,7 +421,9 @@
   ],
   "tags_hi": "#ध्रुव #ध्रुवतारा #भक्ति #विष्णु #NarayanNarayan #अनकहीकथा #Shorts",
   "tags_en": "#Dhruva #PoleStar #Vishnu #Bhakti #HinduMythology #Shorts",
-  "sources": ["Bhagavata Purana, Canto 4, chapters 8-9"]
+  "sources": [
+   "Bhagavata Purana, Canto 4, chapters 8-9"
+  ]
  },
  {
   "id": "009-narasimha",
@@ -353,7 +451,17 @@
    "To protect a devotee, God will come in any form.",
    "Jai Narasimha! Comment 'Jai Shri Hari' below."
   ],
-  "shots": [0, 1, 1, 2, 3, 4, 5, 6, 7],
+  "shots": [
+   0,
+   1,
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7
+  ],
   "prompts": [
    "Lord Narasimha with a majestic lion head and human body, golden mane, crown, fierce but divine, fiery glow",
    "demon king Hiranyakashipu on a dark golden throne, arrogant, palace with torches, red and gold tones",
@@ -366,7 +474,9 @@
   ],
   "tags_hi": "#नरसिंह #प्रह्लाद #विष्णु #JaiShriHari #होली #अनकहीकथा #Shorts",
   "tags_en": "#Narasimha #Prahlad #Vishnu #Dashavatar #HinduMythology #Shorts",
-  "sources": ["Bhagavata Purana, Canto 7, chapters 3-10"]
+  "sources": [
+   "Bhagavata Purana, Canto 7, chapters 3-10"
+  ]
  },
  {
   "id": "010-jatayu",
@@ -394,7 +504,17 @@
    "Rama himself performed Jatayu's last rites, as he would for his own father.",
    "There's no age limit for standing up for what is right. Share this."
   ],
-  "shots": [0, 1, 2, 3, 4, 5, 6, 7, 7],
+  "shots": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   7
+  ],
   "prompts": [
    "Jatayu, a giant majestic old vulture king with golden crown and white feathers, flying fiercely through clouds",
    "Ravana with ten heads flying away in a golden aerial chariot Pushpaka with Sita crying out, forest below",
@@ -407,7 +527,9 @@
   ],
   "tags_hi": "#जटायु #रामायण #JaiShriRam #सीता #रावण #अनकहीकथा #Shorts",
   "tags_en": "#Jatayu #Ramayana #Rama #HinduMythology #Shorts",
-  "sources": ["Valmiki Ramayana, Aranya Kanda 50-51 and 67-68"]
+  "sources": [
+   "Valmiki Ramayana, Aranya Kanda 50-51 and 67-68"
+  ]
  },
  {
   "id": "011-sudama",
@@ -435,7 +557,17 @@
    "God looks at the love, not the gift.",
    "Tag your true friend."
   ],
-  "shots": [0, 1, 2, 3, 4, 5, 6, 7, 7],
+  "shots": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   7
+  ],
   "prompts": [
    "a small cloth bundle of rice flakes held in humble hands, golden divine light, temple background",
    "poor brahmin Sudama in a torn dhoti outside a tiny broken hut, thin and humble, village at dawn",
@@ -448,7 +580,9 @@
   ],
   "tags_hi": "#सुदामा #कृष्णसुदामा #दोस्ती #JaiShriKrishna #RadheRadhe #अनकहीकथा #Shorts",
   "tags_en": "#Sudama #Krishna #Friendship #JaiShriKrishna #HinduMythology #Shorts",
-  "sources": ["Bhagavata Purana, Canto 10, chapters 80-81"]
+  "sources": [
+   "Bhagavata Purana, Canto 10, chapters 80-81"
+  ]
  },
  {
   "id": "012-markandeya",
@@ -476,7 +610,17 @@
    "Shiva blessed Markandeya to live forever.",
    "Om Tryambakam Yajamahe! Comment 'Har Har Mahadev' below."
   ],
-  "shots": [0, 1, 2, 3, 4, 5, 6, 7, 7],
+  "shots": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   7
+  ],
   "prompts": [
    "a young teenage sage hugging a glowing Shiva lingam in a stone temple, divine blue light, oil lamps",
    "sage Mrikandu and his wife praying with joy and worry, holding a newborn baby, forest ashram",
@@ -489,7 +633,9 @@
   ],
   "tags_hi": "#मार्कंडेय #महादेव #महामृत्युंजय #HarHarMahadev #यमराज #अनकहीकथा #Shorts",
   "tags_en": "#Markandeya #Shiva #Mahamrityunjaya #HarHarMahadev #HinduMythology #Shorts",
-  "sources": ["Puranic tradition (Markandeya and Shiva as Kalantaka; told in the Shiva Purana and other Puranas)"]
+  "sources": [
+   "Puranic tradition (Markandeya and Shiva as Kalantaka; told in the Shiva Purana and other Puranas)"
+  ]
  },
  {
   "id": "013-bhishma",
@@ -517,7 +663,17 @@
    "Only when Uttarayana came did he leave his body, by his own will.",
    "That is why an unbreakable vow is called Bhishma's vow. Share this."
   ],
-  "shots": [0, 1, 2, 3, 4, 5, 6, 7, 7],
+  "shots": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   7
+  ],
   "prompts": [
    "old warrior Bhishma with long white beard lying peacefully on a bed of arrows on a battlefield at sunset, no blood",
    "young prince Devavrata raising his hand taking a solemn vow before the gods, divine light, flowers raining",
@@ -530,7 +686,10 @@
   ],
   "tags_hi": "#भीष्म #महाभारत #भीष्मप्रतिज्ञा #उत्तरायण #Mahabharat #अनकहीकथा #Shorts",
   "tags_en": "#Bhishma #Mahabharata #Uttarayana #HinduMythology #Shorts",
-  "sources": ["Mahabharata, Adi Parva (Bhishma's vow)", "Mahabharata, Bhishma Parva and Anushasana Parva"]
+  "sources": [
+   "Mahabharata, Adi Parva (Bhishma's vow)",
+   "Mahabharata, Bhishma Parva and Anushasana Parva"
+  ]
  },
  {
   "id": "014-ganesha-mahabharata",
@@ -558,7 +717,17 @@
    "That is why Ganesha is also called Ekadanta, the one-tusked.",
    "Ganpati Bappa Morya! Share this with your family."
   ],
-  "shots": [0, 1, 2, 3, 4, 5, 6, 7, 7],
+  "shots": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   7
+  ],
   "prompts": [
    "Lord Ganesha writing on palm leaf manuscripts with a stylus, divine glow, stacks of manuscripts, cave temple",
    "sage Vyasa with long white beard meditating in a Himalayan cave, visions of epic battle scenes in the mist above",
@@ -571,6 +740,9 @@
   ],
   "tags_hi": "#गणेश #महाभारत #एकदंत #वेदव्यास #GanpatiBappaMorya #अनकहीकथा #Shorts",
   "tags_en": "#Ganesha #Mahabharata #Vyasa #Ekadanta #HinduMythology #Shorts",
-  "sources": ["Mahabharata, Adi Parva (Vyasa and Ganesha, in some recensions)", "Broken-tusk pen: popular tradition"]
+  "sources": [
+   "Mahabharata, Adi Parva (Vyasa and Ganesha, in some recensions)",
+   "Broken-tusk pen: popular tradition"
+  ]
  }
 ]
