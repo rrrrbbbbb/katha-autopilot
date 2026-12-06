@@ -54,11 +54,11 @@ def _cf_account():
     _acc.append(acc); return acc
 
 
-def _cloudflare(full, seed):
+def _cloudflare(full, seed, w=1088, h=1920):
     """Cloudflare Workers AI free tier: 10,000 neurons a day; one 1088x1920 image is about 310 (16 a day is about 5,000)."""
     acc, tok = _cf_account(), _cf_clean()[1]
     url = f'https://api.cloudflare.com/client/v4/accounts/{acc}/ai/run/{CF_MODEL}'
-    form = {'prompt': (None, full[:2000]), 'width': (None, '1088'), 'height': (None, '1920'), 'seed': (None, str(seed % 2**31))}
+    form = {'prompt': (None, full[:2000]), 'width': (None, str(w)), 'height': (None, str(h)), 'seed': (None, str(seed % 2**31))}
     r = requests.post(url, headers={'Authorization': f'Bearer {tok}'}, files=form, timeout=180)
     if r.headers.get('content-type', '').startswith('image'):
         return r.content

@@ -29,6 +29,8 @@ def main():
     if cfg.get('instagram_user_id') and not os.environ.get('IG_USER_ID'): os.environ['IG_USER_ID'] = str(cfg['instagram_user_id'])
     state_path = f'{ROOT}/posted.json'; state = json.load(open(state_path))
     stories = load_stories(); done = {p['id'] for p in state['posted']}
+    if a.story == '__branding__':
+        import branding; branding.make(log); return
     if a.story:
         story = next(s for s in stories if s['id'] == a.story)
     else:
