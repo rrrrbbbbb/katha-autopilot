@@ -1,5 +1,6 @@
 """ONE CLICK: pick the next story -> paintings -> voice -> music -> video -> post to YouTube + Instagram.
 python pipeline/run.py [--story ID] [--dry-run] [--offline IMG_DIR]"""
+import os
 import argparse, glob, json, os, sys, datetime, traceback
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import images, voice, audio, render, youtube, instagram, writer
@@ -83,6 +84,11 @@ def main():
     rec = {'id': story['id'], 'lang': lang, 'date': datetime.datetime.now(datetime.timezone.utc).isoformat(timespec='minutes')}
     ok = False
     if a.dry_run or a.offline:
+        if os.environ.get('GEMINI_API_KEY'):   # quick check that the story writer's key works
+            try:
+                import writer; log('  gemini check: ' + writer._gemini('Reply with the single word OK.', (cfg.get('writer_models') or ['gemini-2.5-flash'])[0])[:40].strip())
+            except Exception as e:
+                log(f'  gemini check failed: {str(e)[:200]}')
         log('5/5 dry run: not posting'); return
     if cfg.get('post_youtube') and youtube.configured():
         try:
