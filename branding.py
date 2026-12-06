@@ -6,17 +6,15 @@ import images
 
 STYLE = 'hyper-realistic cinematic devotional digital painting, rich warm gold, saffron and deep maroon tones, soft glowing light, highly detailed, no text, no letters, no watermark'
 ART = {
-    'dp_hanuman': (1024, 1024, 'portrait of the monkey god Hanuman with a real monkey face and muzzle, golden-brown fur, golden crown, eyes closed in peaceful meditation, hands folded in namaste, glowing golden divine aura behind his head, deep maroon background, centered head and shoulders'),
-    'dp_om': (1024, 1024, 'a large glowing golden Om symbol carved in shining gold, floating above a small brass diya flame, golden light rays and sparkles, deep maroon background, centered composition'),
-    'dp_flute': (1024, 1024, 'a golden bansuri flute with a single bright peacock feather resting on a dark maroon silk cloth, warm golden glow and bokeh, centered composition, close-up'),
-    'dp_trishul': (1024, 1024, 'a golden ornate kalash pot with mango leaves and a coconut, marigold flowers, brass diya flames around it, deep maroon background with golden glow, centered composition'),
+    'dp_all': (1024, 1024, 'a large glowing golden Om symbol in the center, arranged around it in a balanced circle: a golden gada mace with a round head, a golden bansuri flute with a peacock feather, a golden trishul trident with a small damru drum tied to it, and a small golden plate of modak sweets, soft golden light rays, deep maroon background, symmetrical centered emblem composition'),
+    'dp_all2': (1024, 1024, 'a round golden devotional emblem medallion: a glowing Om symbol at the center, surrounded by four small golden symbols at the four sides: a mace, a flute with a peacock feather, a trishul trident, and a lotus, ornate golden filigree ring, deep maroon background, centered, symmetrical'),
 }
 
 
 def make(log=print):
     os.makedirs('branding/raw', exist_ok=True)
     for name, (w, h, p) in ART.items():
-        for seed in (7, 41):
+        for seed in (3, 17, 55):
             try:
                 data = images._cloudflare(f'{p}. {STYLE}', seed, w, h)
                 Image.open(io.BytesIO(data)).convert('RGB').save(f'branding/raw/{name}_{seed}.jpg', quality=93)
