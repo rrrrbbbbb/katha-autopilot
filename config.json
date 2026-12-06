@@ -16,8 +16,7 @@
  "description_footer_en": "Chitra Puran: 2 untold stories from our scriptures, painted, every day. Follow 🙏",
  "auto_write": true,
  "writer_models": [
-  "gemini-3.6-flash",
-  "gemini-2.5-flash"
+  "gemini-3.6-flash"
  ],
  "voice_speed_hi": 1.12,
  "voice_speed_en": 1.0,
