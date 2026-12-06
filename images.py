@@ -15,9 +15,30 @@ _logged = set()
 CF_MODEL = '@cf/black-forest-labs/flux-2-klein-4b'
 
 
+_acc = []
+
+
+def _cf_account():
+    """The account id from the secret; if Cloudflare says it is wrong, ask Cloudflare which accounts the token belongs to."""
+    if _acc: return _acc[0]
+    acc = os.environ.get('CF_ACCOUNT_ID', '').strip().strip('/').split('/')[-1]   # also accepts a pasted dashboard link
+    tok = os.environ.get('CF_API_TOKEN', '').strip()
+    try:
+        h = {'Authorization': f'Bearer {tok}'}
+        v = requests.get('https://api.cloudflare.com/client/v4/user/tokens/verify', headers=h, timeout=30).json()
+        print(f"  (cloudflare token check: {v.get('success')} {(v.get('result') or {}).get('status')} {v.get('errors') or ''})", flush=True)
+        j = requests.get('https://api.cloudflare.com/client/v4/accounts', headers=h, timeout=30).json()
+        ids = [a['id'] for a in (j.get('result') or [])]
+        print(f"  (cloudflare: token sees {len(ids)} account(s); secret id {'matches' if acc in ids else 'does NOT match'} {'' if ids else j.get('errors')})", flush=True)
+        if ids and acc not in ids: acc = ids[0]
+    except Exception as e:
+        print(f'  (cloudflare account lookup failed: {str(e)[:150]})', flush=True)
+    _acc.append(acc); return acc
+
+
 def _cloudflare(full, seed):
     """Cloudflare Workers AI free tier: 10,000 neurons a day; one 1088x1920 image is about 310 (16 a day is about 5,000)."""
-    acc, tok = os.environ.get('CF_ACCOUNT_ID', '').strip(), os.environ.get('CF_API_TOKEN', '').strip()
+    acc, tok = _cf_account(), os.environ.get('CF_API_TOKEN', '').strip()
     url = f'https://api.cloudflare.com/client/v4/accounts/{acc}/ai/run/{CF_MODEL}'
     form = {'prompt': (None, full[:2000]), 'width': (None, '1088'), 'height': (None, '1920'), 'seed': (None, str(seed % 2**31))}
     r = requests.post(url, headers={'Authorization': f'Bearer {tok}'}, files=form, timeout=180)

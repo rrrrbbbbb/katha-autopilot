@@ -86,7 +86,10 @@ def main():
     if a.dry_run or a.offline:
         if os.environ.get('GEMINI_API_KEY'):   # quick check that the story writer's key works
             try:
-                import writer; log('  gemini check: ' + writer._gemini('Reply with the single word OK.', (cfg.get('writer_models') or ['gemini-2.5-flash'])[0])[:40].strip())
+                import writer
+                for m in (cfg.get('writer_models') or ['gemini-2.5-flash']):
+                    try: log(f'  gemini check {m}: ' + writer._gemini('Reply with JSON {"ok": true}.', m)[:40].strip())
+                    except Exception as e: log(f'  gemini check {m} failed: {str(e)[:120]}')
             except Exception as e:
                 log(f'  gemini check failed: {str(e)[:200]}')
         log('5/5 dry run: not posting'); return
