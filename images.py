@@ -35,6 +35,12 @@ def _cf_account():
     """The account id from the secret; if Cloudflare says it is wrong, ask Cloudflare which accounts the token belongs to."""
     if _acc: return _acc[0]
     acc, tok = _cf_clean()
+    import re
+    for nm, raw in (('CF_ACCOUNT_ID', os.environ.get('CF_ACCOUNT_ID', '')), ('CF_API_TOKEN', os.environ.get('CF_API_TOKEN', ''))):
+        print(f"  ({nm}: {len(raw)} chars, {len(raw.split())} word(s), letters/digits {sum(c.isalnum() and c.isascii() for c in raw)}, "
+              f"non-ASCII {sum(not c.isascii() for c in raw)}, spaces/newlines {sum(c.isspace() for c in raw)}, "
+              f"has 32-hex id: {bool(re.search(r'[0-9a-f]{32}', raw))}, longest token-like run: {max([len(x) for x in re.findall(r'[A-Za-z0-9_-]+', raw)] or [0])})", flush=True)
+    print(f"  (cleaned token: {len(tok)} chars)", flush=True)
     try:
         h = {'Authorization': f'Bearer {tok}'}
         v = requests.get('https://api.cloudflare.com/client/v4/user/tokens/verify', headers=h, timeout=30).json()
