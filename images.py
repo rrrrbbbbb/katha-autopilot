@@ -24,12 +24,14 @@ def _get(full, seed, model, token, paid_model='black-forest-labs/flux.1-schnell'
         try:
             r = requests.get(url, headers=h, timeout=180)
             if r.status_code == 200 and r.headers.get('content-type', '').startswith('image'):
-                return Image.open(io.BytesIO(r.content)).convert('RGB'), ''
+                return Image.open(io.BytesIO(r.content)).convert('RGB'), name
             last = f'{name} HTTP {r.status_code}'
-            if name == 'gen' and r.status_code not in _logged:   # show why the paid route refused, once per error code
-                _logged.add(r.status_code); print(f'  (pollinations key route refused: HTTP {r.status_code} {r.text[:200]!r})', flush=True)
+            if name == 'gen' and r.status_code not in _logged or (name == 'gen' and r.status_code == 200):   # show why the paid route refused, once per error code
+                _logged.add(r.status_code); print(f'  (pollinations key route refused: HTTP {r.status_code} {r.headers.get("content-type")} {r.text[:200]!r})', flush=True)
         except Exception as e:
             last = f'{name} {str(e)[:80]}'
+            if name == 'gen' and 'exc' not in _logged:
+                _logged.add('exc'); print(f'  (pollinations key route error: {str(e)[:200]})', flush=True)
     return None, last
 
 
@@ -75,7 +77,7 @@ def make(prompts, style, out_dir, seed, model='flux', log=print, paid_model='bla
         for attempt in range(8):
             im, err = _get(full, seed + i + attempt * 1000, model, token, paid_model)
             if im is not None:
-                im.save(path, quality=95); log(f'  image {i + 1}/{len(prompts)} ok ({im.width}x{im.height})'); break
+                im.save(path, quality=95); log(f'  image {i + 1}/{len(prompts)} ok ({im.width}x{im.height}, {err} route)'); break
             log(f'  image {i + 1}: {err}, retrying'); time.sleep(2 if token else 47)
         else:
             prev = next((paths[j] for j in range(i - 1, -1, -1) if os.path.exists(paths[j])), None)
