@@ -93,6 +93,9 @@ def main():
                     except Exception as e: log(f'  gemini check {m} failed: {str(e)[:120]}')
             except Exception as e:
                 log(f'  gemini check failed: {str(e)[:200]}')
+        if youtube.configured():
+            try: log(f'  youtube check: {youtube.check()}')
+            except Exception as e: log(f'  youtube check failed: {str(e)[:200]}')
         if instagram.configured():
             try: log(f'  instagram check: would post to @{instagram.check()}')
             except Exception as e: log(f'  instagram check failed: {str(e)[:200]}')
