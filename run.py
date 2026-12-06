@@ -53,7 +53,7 @@ def main():
     else:
         log('1/5 paintings (Pollinations)')
         import zlib; seed = zlib.crc32(story['id'].encode()) % 100000
-        imgs = images.make(story['prompts'], cfg['style_prompt'], f'{work}/img', seed, cfg.get('image_model', 'flux'), log)
+        imgs = images.make(story['prompts'], cfg['style_prompt'], f'{work}/img', seed, cfg.get('image_model', 'flux'), log, cfg.get('image_model_paid', 'black-forest-labs/flux.1-schnell'))
     # 2 · voice
     log('2/5 voice')
     lines = story[f'lines_{lang}']

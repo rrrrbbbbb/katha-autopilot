@@ -9,24 +9,27 @@ LEGACY = 'https://image.pollinations.ai/prompt/'
 GEN = 'https://gen.pollinations.ai/image/'
 
 
-def _get(full, seed, model, token):
-    q = {'width': 1080, 'height': 1920, 'model': model, 'seed': seed, 'nologo': 'true', 'enhance': 'false'}
+_logged = set()
+
+
+def _get(full, seed, model, token, paid_model='black-forest-labs/flux.1-schnell'):
+    q = {'width': 1080, 'height': 1920, 'seed': seed, 'nologo': 'true', 'enhance': 'false'}
     enc = urllib.parse.quote(full, safe='')
     urls = []
     if token:
-        urls.append((GEN + enc + '?' + urllib.parse.urlencode(q), {'Authorization': f'Bearer {token}'}))
-        urls.append((LEGACY + enc + '?' + urllib.parse.urlencode({**q, 'token': token}), {'Authorization': f'Bearer {token}'}))
-    else:
-        urls.append((LEGACY + enc + '?' + urllib.parse.urlencode(q), {}))
+        urls.append(('gen', GEN + enc + '?' + urllib.parse.urlencode({**q, 'model': paid_model, 'key': token}), {'Authorization': f'Bearer {token}'}))
+    urls.append(('free', LEGACY + enc + '?' + urllib.parse.urlencode({**q, 'model': model}), {}))
     last = ''
-    for url, h in urls:
+    for name, url, h in urls:
         try:
-            r = requests.get(url, headers=h, timeout=150)
+            r = requests.get(url, headers=h, timeout=180)
             if r.status_code == 200 and r.headers.get('content-type', '').startswith('image'):
                 return Image.open(io.BytesIO(r.content)).convert('RGB'), ''
-            last = f'HTTP {r.status_code}'
+            last = f'{name} HTTP {r.status_code}'
+            if name == 'gen' and r.status_code not in _logged:   # show why the paid route refused, once per error code
+                _logged.add(r.status_code); print(f'  (pollinations key route refused: HTTP {r.status_code} {r.text[:200]!r})', flush=True)
         except Exception as e:
-            last = str(e)[:80]
+            last = f'{name} {str(e)[:80]}'
     return None, last
 
 
@@ -58,7 +61,7 @@ def _with_looks(p):
     return ('. '.join(looks) + '. Scene: ' + p) if looks else p
 
 
-def make(prompts, style, out_dir, seed, model='flux', log=print):
+def make(prompts, style, out_dir, seed, model='flux', log=print, paid_model='black-forest-labs/flux.1-schnell'):
     os.makedirs(out_dir, exist_ok=True)
     token = os.environ.get('POLLINATIONS_TOKEN', '').strip()
     gap = 2 if token else 47  # anonymous: 1 image every 45 s
@@ -70,7 +73,7 @@ def make(prompts, style, out_dir, seed, model='flux', log=print):
         if os.path.exists(path): continue
         full = f'{_with_looks(p)}. {style}'
         for attempt in range(8):
-            im, err = _get(full, seed + i + attempt * 1000, model, token)
+            im, err = _get(full, seed + i + attempt * 1000, model, token, paid_model)
             if im is not None:
                 im.save(path, quality=95); log(f'  image {i + 1}/{len(prompts)} ok ({im.width}x{im.height})'); break
             log(f'  image {i + 1}: {err}, retrying'); time.sleep(2 if token else 47)
