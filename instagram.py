@@ -6,12 +6,33 @@ import requests
 
 
 def configured():
-    return all(os.environ.get(k) for k in ('IG_USER_ID', 'IG_ACCESS_TOKEN'))
+    return bool(os.environ.get('IG_ACCESS_TOKEN', '').strip())
+
+
+def _account(version):
+    """Works with both kinds of token: an Instagram Login token (starts with IG, no Facebook Page needed) uses
+    graph.instagram.com, a Facebook Login token uses graph.facebook.com. IG_USER_ID is optional: it is looked up."""
+    tok = os.environ['IG_ACCESS_TOKEN'].strip().split()[-1]
+    if tok.startswith('IG'):
+        g = f'https://graph.instagram.com/{version}'
+        ig = os.environ.get('IG_USER_ID', '').strip()
+        if not ig:
+            me = requests.get(f'{g}/me', params={'fields': 'user_id,username', 'access_token': tok}, timeout=60).json()
+            if 'error' in me: raise RuntimeError(f"instagram token problem: {me['error'].get('message')}")
+            ig = str(me.get('user_id') or me.get('id'))
+        return g, ig, tok
+    return f'https://graph.facebook.com/{version}', os.environ['IG_USER_ID'].strip(), tok
+
+
+def check(version='v25.0'):
+    """For dry runs: say which Instagram account the token posts to, without posting."""
+    g, ig, tok = _account(version)
+    me = requests.get(f'{g}/{ig}', params={'fields': 'username', 'access_token': tok}, timeout=60).json()
+    return me.get('username') or me
 
 
 def upload(video, caption, version='v25.0', ai=True, log=print):
-    ig, tok = os.environ['IG_USER_ID'], os.environ['IG_ACCESS_TOKEN']
-    g = f'https://graph.facebook.com/{version}'
+    g, ig, tok = _account(version)
     data = {'media_type': 'REELS', 'upload_type': 'resumable', 'caption': caption[:2150], 'share_to_feed': 'true', 'access_token': tok}
     if ai: data['is_ai_generated'] = 'true'
     r = requests.post(f'{g}/{ig}/media', data=data, timeout=60)

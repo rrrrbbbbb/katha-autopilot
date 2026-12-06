@@ -56,25 +56,16 @@ You can also start it any time with the **Run workflow** button. Setup takes abo
    - Until you're approved, set `"post_youtube": false` in `config.json`.
    - In the meantime, upload to YouTube from your phone using the video from each run's Artifacts. Instagram keeps posting automatically.
 
-## Part D · Instagram (30 min)
+## Part D · Instagram (15 min, no Facebook Page needed)
 
-1. In the Instagram app, go to **Settings → Account type and tools → Switch to professional account** (Creator is fine).
-2. Create a Facebook Page at https://www.facebook.com/pages/create. Then link it to your Instagram: **Page settings → Linked accounts → Instagram → Connect**.
-3. Go to https://developers.facebook.com → **My Apps → Create app**.
-   - Choose the **Business** type.
-   - Add the **Instagram** product and choose the setup with **Facebook Login**.
-   - The app can stay in Development mode. It works for your own accounts.
-4. Open the **Graph API Explorer**: https://developers.facebook.com/tools/explorer
-   - Select your app and choose **User token**.
-   - Add these permissions: `instagram_basic`, `instagram_content_publish`, `pages_show_list`, `pages_read_engagement`, `business_management`.
-   - Click **Generate Access Token** and pick your Page and Instagram account.
-5. Make the token permanent:
-   - Click the ⓘ next to the token → **Open in Access Token Tool → Extend Access Token**, and copy the long token.
-   - Back in the Explorer, paste that long token and run `me/accounts?fields=name,access_token,instagram_business_account`.
-6. From the result:
-   - Copy `instagram_business_account.id` and save it as the secret `IG_USER_ID`.
-   - Copy that Page's `access_token` and save it as the secret `IG_ACCESS_TOKEN`.
-   - Optional: check the token in the Access Token Debugger. It should say **Expires: Never**.
+1. In the Instagram app: **Settings → Account type and tools → Switch to professional account** (Creator is fine).
+2. Go to https://developers.facebook.com → **My Apps → Create app**. Name it "Chitra Puran Autopilot". For the use case, pick **Manage messaging & content on Instagram**. Finish creating the app.
+3. In the app's left menu open **Instagram → API setup with Instagram login**.
+4. Under **Generate access tokens**, tap **Add account** and log in to your Instagram account. (If it says the account has no role: **App roles → Roles → Add People → Instagram Tester**, then accept the invite in Instagram under **Settings → Website permissions → Apps and websites → Tester invites**, and try again.)
+5. Tap **Generate token** next to your account, tick the box, and copy the long token (it starts with `IG`).
+6. In GitHub, add the secret `IG_ACCESS_TOKEN` with that token. `IG_USER_ID` is not needed.
+
+The token lasts about 60 days; the workflow log will say when it stops working, and you generate a new one the same way.
 
 ## Part E · Go live
 
