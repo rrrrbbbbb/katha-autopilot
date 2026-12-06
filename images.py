@@ -51,7 +51,7 @@ LOOKS = {
     'krishna': 'Krishna with blue skin and a peacock feather crown',
     'shiva': 'Shiva with blue-grey skin, matted hair with a crescent moon, a snake around his neck',
     'rama': 'Rama with blue-green skin carrying a bow',
-    'indra': 'Indra, king of the heavens, a fair-skinned bearded man with a tall golden crown, a short double-ended golden vajra held in his fist, riding the white elephant Airavata',
+    'indra': 'Indra, king of the heavens, a HUMAN man with a human face, fair skin, a black beard, a tall golden crown and golden armour',
     'vishnu': 'Vishnu with blue skin and four arms holding a conch, discus, mace and lotus',
     'brahma': 'Brahma, an elderly god with four bearded faces and four arms, seated on a lotus',
     'ravana': 'Ravana, a powerful demon king with ten crowned heads in a row and twenty arms',
