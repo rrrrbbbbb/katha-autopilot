@@ -51,8 +51,21 @@ LOOKS = {
     'krishna': 'Krishna with blue skin and a peacock feather crown',
     'shiva': 'Shiva with blue-grey skin, matted hair with a crescent moon, a snake around his neck',
     'rama': 'Rama with blue-green skin carrying a bow',
+    'indra': 'Indra, king of the heavens, a fair-skinned bearded man with a tall golden crown, holding a golden thunderbolt vajra, riding the white elephant Airavata',
+    'vishnu': 'Vishnu with blue skin and four arms holding a conch, discus, mace and lotus',
+    'brahma': 'Brahma, an elderly god with four bearded faces and four arms, seated on a lotus',
+    'ravana': 'Ravana, a powerful demon king with ten crowned heads in a row and twenty arms',
+    'kumbhakarna': 'Kumbhakarna, a colossal giant demon with a huge crown, sleeping or towering over people',
+    'parvati': 'Parvati, a graceful goddess in a red sari with golden jewellery',
+    'lakshmi': 'Lakshmi, a goddess in a red sari seated on a pink lotus, gold coins falling from her hand',
+    'yama': 'Yama, god of death, a dark-skinned king with a crown, holding a noose, riding a black buffalo',
+    'surya': 'Surya, the sun god, radiant golden skin, riding a chariot pulled by seven white horses',
+    'karna': 'Karna, a noble warrior with shining golden armour and golden earrings fused to his body',
+    'bhima': 'Bhima, a huge muscular human warrior with a big mace',
+    'vamana': 'Vamana, a small boy priest with a shaved head, a tuft of hair, an umbrella and a water pot',
 }
-RENAME = [(r'\bLord Hanuman\b', 'Hanuman'), (r'\bbaby Hanuman\b', 'baby monkey god Hanuman'), (r'\byoung Lord Hanuman\b', 'young Hanuman')]
+RENAME = [(r'\s*like an? (umbrella|roof|canopy)', ' high above his head as a giant rocky roof'),
+          (r'lifting Govardhan hill', 'lifting the whole green Govardhan mountain'), (r'\bLord Hanuman\b', 'Hanuman'), (r'\bbaby Hanuman\b', 'baby monkey god Hanuman'), (r'\byoung Lord Hanuman\b', 'young Hanuman')]
 
 
 def _with_looks(p):
@@ -60,6 +73,7 @@ def _with_looks(p):
     for a, b in RENAME: p = re.sub(a, b, p)
     low = p.lower()
     looks = [v for k, v in LOOKS.items() if re.search(r'\b' + k, low)]
+    if len(looks) > 1: looks.append('they are clearly different beings, each with their own look')
     return ('. '.join(looks) + '. Scene: ' + p) if looks else p
 
 
