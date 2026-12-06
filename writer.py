@@ -42,11 +42,7 @@ def _gemini(prompt, model):
 def _pollinations(prompt):
     key = os.environ.get('POLLINATIONS_TOKEN', '').strip()
     msgs = [{'role': 'user', 'content': prompt}]
-    if key:
-        r = requests.post('https://gen.pollinations.ai/v1/chat/completions', headers={'Authorization': f'Bearer {key}'},
-                          json={'model': 'openai', 'messages': msgs, 'response_format': {'type': 'json_object'}}, timeout=240)
-    else:
-        r = requests.post('https://text.pollinations.ai/openai', json={'model': 'openai', 'messages': msgs, 'jsonMode': True}, timeout=240)
+    r = requests.post('https://text.pollinations.ai/openai', json={'model': 'openai', 'messages': msgs, 'jsonMode': True}, timeout=240)
     r.raise_for_status()
     return r.json()['choices'][0]['message']['content']
 

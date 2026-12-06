@@ -21,5 +21,6 @@
  ],
  "voice_speed_hi": 1.12,
  "voice_speed_en": 1.0,
- "image_model_paid": "tongyi-mai/z-image-turbo"
+ "image_model_paid": "tongyi-mai/z-image-turbo",
+ "pollinations_paid": false
 }

@@ -1,7 +1,7 @@
-"""Paintings from Pollinations. Free without a key, but anonymous use is slow, small (576x1024) and often refused
+"""Paintings, free: Cloudflare Workers AI free tier when CF_ACCOUNT_ID/CF_API_TOKEN are set, else Pollinations. Free without a key, but anonymous use is slow, small (576x1024) and often refused
 (HTTP 402/429/503). With the free POLLINATIONS_TOKEN secret (enter.pollinations.ai) it is faster and full size.
 A painting that still fails after all retries is replaced by the previous one, so one bad image never stops the video."""
-import os, time, io, shutil, urllib.parse
+import os, time, io, shutil, base64, urllib.parse
 import requests
 from PIL import Image
 
@@ -12,27 +12,59 @@ GEN = 'https://gen.pollinations.ai/image/'
 _logged = set()
 
 
-def _get(full, seed, model, token, paid_model='black-forest-labs/flux.1-schnell'):
+CF_MODEL = '@cf/black-forest-labs/flux-2-klein-4b'
+
+
+def _cloudflare(full, seed):
+    """Cloudflare Workers AI free tier: 10,000 neurons a day; one 1088x1920 image is about 310 (16 a day is about 5,000)."""
+    acc, tok = os.environ.get('CF_ACCOUNT_ID', '').strip(), os.environ.get('CF_API_TOKEN', '').strip()
+    url = f'https://api.cloudflare.com/client/v4/accounts/{acc}/ai/run/{CF_MODEL}'
+    form = {'prompt': (None, full[:2000]), 'width': (None, '1088'), 'height': (None, '1920'), 'seed': (None, str(seed % 2**31))}
+    r = requests.post(url, headers={'Authorization': f'Bearer {tok}'}, files=form, timeout=180)
+    if r.headers.get('content-type', '').startswith('image'):
+        return r.content
+    j = r.json() if 'json' in r.headers.get('content-type', '') else {}
+    img = (j.get('result') or {}).get('image') if isinstance(j.get('result'), dict) else None
+    if r.status_code == 200 and img:
+        if img.startswith('http'): return requests.get(img, timeout=120).content
+        return base64.b64decode(img.split(',')[-1])
+    raise RuntimeError(f'HTTP {r.status_code} {str(j.get("errors") or r.text)[:200]}')
+
+
+def _get(full, seed, model, token, paid_model=''):
+    """Free routes only by default: Cloudflare (if its secrets are set), then anonymous Pollinations.
+    The paid Pollinations key route is used only when config.json has "pollinations_paid": true."""
     q = {'width': 1080, 'height': 1920, 'seed': seed, 'nologo': 'true', 'enhance': 'false'}
     enc = urllib.parse.quote(full, safe='')
-    urls = []
-    if token:
-        urls.append(('gen', GEN + enc + '?' + urllib.parse.urlencode({**q, 'model': paid_model, 'key': token}), {'Authorization': f'Bearer {token}'}))
-    urls.append(('free', LEGACY + enc + '?' + urllib.parse.urlencode({**q, 'model': model}), {}))
+    routes = []
+    if os.environ.get('CF_ACCOUNT_ID') and os.environ.get('CF_API_TOKEN') and 'cf' not in _off:
+        routes.append(('cloudflare', lambda: _cloudflare(full, seed)))
+    if token and paid_model and 'gen' not in _off:
+        u = GEN + enc + '?' + urllib.parse.urlencode({**q, 'model': paid_model, 'key': token})
+        routes.append(('gen', lambda: _http(u, {'Authorization': f'Bearer {token}'})))
+    u2 = LEGACY + enc + '?' + urllib.parse.urlencode({**q, 'model': model})
+    routes.append(('free', lambda: _http(u2, {})))
     last = ''
-    for name, url, h in urls:
+    for name, fn in routes:
         try:
-            r = requests.get(url, headers=h, timeout=180)
-            if r.status_code == 200 and r.headers.get('content-type', '').startswith('image'):
-                return Image.open(io.BytesIO(r.content)).convert('RGB'), name
-            last = f'{name} HTTP {r.status_code}'
-            if name == 'gen' and r.status_code not in _logged or (name == 'gen' and r.status_code == 200):   # show why the paid route refused, once per error code
-                _logged.add(r.status_code); print(f'  (pollinations key route refused: HTTP {r.status_code} {r.headers.get("content-type")} {r.text[:200]!r})', flush=True)
+            return Image.open(io.BytesIO(fn())).convert('RGB'), name
         except Exception as e:
-            last = f'{name} {str(e)[:80]}'
-            if name == 'gen' and 'exc' not in _logged:
-                _logged.add('exc'); print(f'  (pollinations key route error: {str(e)[:200]})', flush=True)
+            last = f'{name} {str(e)[:120]}'
+            if name != 'free' and name not in _logged:
+                _logged.add(name); print(f'  ({name} route failed: {str(e)[:220]})', flush=True)
+            if name == 'gen' and '402' in str(e): _off.add('gen')          # no balance left: stop asking today
+            if name == 'cloudflare' and ('429' in str(e) or '3036' in str(e) or 'neurons' in str(e).lower()): _off.add('cf')  # daily free limit used up
     return None, last
+
+
+_off = set()
+
+
+def _http(url, headers):
+    r = requests.get(url, headers=headers, timeout=180)
+    if r.status_code == 200 and r.headers.get('content-type', '').startswith('image'):
+        return r.content
+    raise RuntimeError(f'HTTP {r.status_code} {r.text[:200]!r}')
 
 
 # how each divine character must look. Put FIRST in the prompt (image models follow the start of a prompt most),
@@ -81,9 +113,10 @@ def _with_looks(p):
 def make(prompts, style, out_dir, seed, model='flux', log=print, paid_model='black-forest-labs/flux.1-schnell'):
     os.makedirs(out_dir, exist_ok=True)
     token = os.environ.get('POLLINATIONS_TOKEN', '').strip()
-    gap = 2 if token else 47  # anonymous: 1 image every 45 s
-    if not token:
-        log('  (no POLLINATIONS_TOKEN secret: using the slow anonymous service; add the free token for faster, sharper images)')
+    cf = bool(os.environ.get('CF_ACCOUNT_ID') and os.environ.get('CF_API_TOKEN'))
+    if not paid_model: token = ''   # free only
+    gap = 2 if (cf or token) else 47  # anonymous Pollinations: 1 image every 45 s
+    log('  images: ' + ('Cloudflare free tier (full size)' if cf else 'anonymous Pollinations (free, small, slow): add CF_ACCOUNT_ID and CF_API_TOKEN for full size'))
     paths = []
     for i, p in enumerate(prompts):
         path = os.path.join(out_dir, f'{i:02d}.jpg'); paths.append(path)
@@ -93,7 +126,7 @@ def make(prompts, style, out_dir, seed, model='flux', log=print, paid_model='bla
             im, err = _get(full, seed + i + attempt * 1000, model, token, paid_model)
             if im is not None:
                 im.save(path, quality=95); log(f'  image {i + 1}/{len(prompts)} ok ({im.width}x{im.height}, {err} route)'); break
-            log(f'  image {i + 1}: {err}, retrying'); time.sleep(2 if token else 47)
+            log(f'  image {i + 1}: {err}, retrying'); time.sleep(2 if (cf or token) else 47)
         else:
             prev = next((paths[j] for j in range(i - 1, -1, -1) if os.path.exists(paths[j])), None)
             if not prev: raise RuntimeError('Pollinations refused every request. Add the POLLINATIONS_TOKEN secret (free).')
