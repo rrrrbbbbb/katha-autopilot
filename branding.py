@@ -6,17 +6,17 @@ import images
 
 STYLE = 'hyper-realistic cinematic devotional digital painting, rich warm gold, saffron and deep maroon tones, soft glowing light, highly detailed, no text, no letters, no watermark'
 ART = {
-    'avatar': (1024, 1024, 'a single glowing brass oil lamp diya with a bright flame resting on an open ancient palm-leaf manuscript, scattered pink lotus petals, deep maroon background with soft golden bokeh, centered composition, close-up'),
-    'avatar2': (1024, 1024, 'a golden lotus flower with a bright divine glow rising from dark water, a small brass diya flame at its heart, deep maroon background with golden light rays, centered composition'),
-    'banner': (1920, 1088, 'wide panoramic view of an ancient Indian stone temple on a river ghat at golden sunrise, hundreds of small diyas floating on the calm river, soft mist, distant hills, the middle of the sky is calm and empty'),
-    'banner2': (1920, 1088, 'wide panoramic view of a mystical forest ashram at dawn, a giant banyan tree, golden sun rays through the mist, a calm river with lotus flowers, the middle of the image is calm and open'),
+    'dp_hanuman': (1024, 1024, 'portrait of the monkey god Hanuman with a real monkey face and muzzle, golden-brown fur, golden crown, eyes closed in peaceful meditation, hands folded in namaste, glowing golden divine aura behind his head, deep maroon background, centered head and shoulders'),
+    'dp_om': (1024, 1024, 'a large glowing golden Om symbol carved in shining gold, floating above a small brass diya flame, golden light rays and sparkles, deep maroon background, centered composition'),
+    'dp_flute': (1024, 1024, 'a golden bansuri flute with a single bright peacock feather resting on a dark maroon silk cloth, warm golden glow and bokeh, centered composition, close-up'),
+    'dp_trishul': (1024, 1024, 'a golden ornate kalash pot with mango leaves and a coconut, marigold flowers, brass diya flames around it, deep maroon background with golden glow, centered composition'),
 }
 
 
 def make(log=print):
     os.makedirs('branding/raw', exist_ok=True)
     for name, (w, h, p) in ART.items():
-        for seed in (11, 29):
+        for seed in (7, 41):
             try:
                 data = images._cloudflare(f'{p}. {STYLE}', seed, w, h)
                 Image.open(io.BytesIO(data)).convert('RGB').save(f'branding/raw/{name}_{seed}.jpg', quality=93)
