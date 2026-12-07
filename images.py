@@ -186,3 +186,17 @@ def make(prompts, style, out_dir, seed, model='flux', log=print, paid_model='bla
             shutil.copy(prev, path); log(f'  image {i + 1}: gave up, reusing image {paths.index(prev) + 1}')
         time.sleep(gap)
     return paths
+
+
+def fit_manual(files, out_dir):
+    """Pictures made by hand (e.g. in ChatGPT): crop the centre to 9:16 and scale to 1080x1920."""
+    os.makedirs(out_dir, exist_ok=True)
+    out = []
+    for i, f in enumerate(files):
+        im = Image.open(f).convert('RGB'); w, h = im.size
+        if w / h > 9 / 16:
+            nw = int(h * 9 / 16); im = im.crop(((w - nw) // 2, 0, (w - nw) // 2 + nw, h))
+        else:
+            nh = int(w * 16 / 9); im = im.crop((0, (h - nh) // 2, w, (h - nh) // 2 + nh))
+        p = os.path.join(out_dir, f'{i:02d}.jpg'); im.resize((1080, 1920), Image.LANCZOS).save(p, quality=95); out.append(p)
+    return out

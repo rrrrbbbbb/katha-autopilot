@@ -56,8 +56,12 @@ def main():
     work = f'{ROOT}/out/{story["id"]}-{lang}'; os.makedirs(work, exist_ok=True)
 
     # 1 · paintings
+    manual = sorted(f for f in glob.glob(f'{ROOT}/manual_images/{story["id"]}/*') if f.lower().endswith(('.jpg', '.jpeg', '.png', '.webp')))
     if a.offline:
         imgs = sorted(glob.glob(f'{a.offline}/*'))[:len(story['prompts'])]
+    elif len(manual) >= len(story['prompts']):
+        log(f'1/5 paintings: using your {len(manual)} uploaded pictures from manual_images/{story["id"]}')
+        imgs = images.fit_manual(manual[:len(story['prompts'])], f'{work}/img')
     else:
         log('1/5 paintings (Pollinations)')
         import zlib; seed = zlib.crc32(story['id'].encode()) % 100000
