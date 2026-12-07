@@ -28,9 +28,9 @@
   {
    "id": "001-hanuman-powers",
    "lang": "hi",
-   "date": "2026-12-07T17:08+00:00",
+   "date": "2026-12-07T17:16+00:00",
    "youtube": "vX4uwtjJLCQ",
-   "instagram_error": "400 Client Error: Bad Request for url: https://graph.facebook.com/v25.0/17841477477323347/media"
+   "instagram_error": "instagram create failed: HTTP 400 {\"error\":{\"message\":\"API access blocked.\",\"code\":200,\"type\":\"OAuthException\",\"error_subcode\":5258005,\"fbtrace_id\":\"AggoAjIV7mQdSK3jTix3Rk7\"}}"
   }
  ]
 }
