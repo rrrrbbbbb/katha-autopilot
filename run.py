@@ -119,7 +119,10 @@ def main():
             try: log(f'  instagram check: would post to @{instagram.check()}')
             except Exception as e: log(f'  instagram check failed: {str(e)[:200]}')
         log('5/5 dry run: not posting'); return
-    if cfg.get('post_youtube') and youtube.configured():
+    prev = next((p for p in reversed(state['posted']) if p['id'] == story['id']), {})
+    if prev.get('youtube'):   # a retry for a platform that failed: don't upload to YouTube twice
+        rec['youtube'] = prev['youtube']; ok = True; log(f"   youtube: already uploaded ({prev['youtube']})")
+    elif cfg.get('post_youtube') and youtube.configured():
         try:
             yt_title = title if '#shorts' in title.lower() else f'{title} #Shorts'
             rec['youtube'] = youtube.upload(video, yt_title, desc, [t.lstrip('#') for t in tags.split()], cfg.get('youtube_privacy', 'public'),
@@ -128,7 +131,9 @@ def main():
             rec['youtube_error'] = str(e)[:300]; traceback.print_exc()
     else:
         log('   youtube: skipped (secrets not set)')
-    if cfg.get('post_instagram') and instagram.configured():
+    if prev.get('instagram'):
+        rec['instagram'] = prev['instagram']; log('   instagram: already posted')
+    elif cfg.get('post_instagram') and instagram.configured():
         try:
             rec['instagram'] = instagram.upload(video, caption, cfg.get('instagram_api_version', 'v25.0'), cfg.get('ai_disclosure', True), log); ok = True
         except Exception as e:
@@ -136,7 +141,7 @@ def main():
     else:
         log('   instagram: skipped (secrets not set)')
     if ok or not (youtube.configured() or instagram.configured()):
-        state['posted'].append(rec); json.dump(state, open(state_path, 'w'), indent=1, ensure_ascii=False)
+        state['posted'] = [p for p in state['posted'] if p is not prev] + [rec]; json.dump(state, open(state_path, 'w'), indent=1, ensure_ascii=False)
     log(json.dumps(rec, ensure_ascii=False))
     if not ok and (youtube.configured() or instagram.configured()):
         sys.exit('Posting failed on every platform (see errors above). The story will be retried next run.')

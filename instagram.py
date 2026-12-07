@@ -38,12 +38,14 @@ def upload(video, caption, version='v25.0', ai=True, log=print):
     r = requests.post(f'{g}/{ig}/media', data=data, timeout=60)
     if r.status_code != 200 and ai:  # older API versions may not know is_ai_generated
         data.pop('is_ai_generated'); r = requests.post(f'{g}/{ig}/media', data=data, timeout=60)
-    r.raise_for_status(); cid = r.json()['id']
+    if r.status_code != 200: raise RuntimeError(f'instagram create failed: HTTP {r.status_code} {r.text[:400]}')
+    cid = r.json()['id']
     uri = r.json().get('uri') or f'https://rupload.facebook.com/ig-api-upload/{version}/{cid}'
     size = os.path.getsize(video)
     with open(video, 'rb') as fh:
         u = requests.post(uri, headers={'Authorization': f'OAuth {tok}', 'offset': '0', 'file_size': str(size)}, data=fh, timeout=600)
-    u.raise_for_status(); log('  instagram: video uploaded, processing...')
+    if u.status_code != 200: raise RuntimeError(f'instagram upload failed: HTTP {u.status_code} {u.text[:400]}')
+    log('  instagram: video uploaded, processing...')
     for _ in range(60):
         s = requests.get(f'{g}/{cid}', params={'fields': 'status_code,status', 'access_token': tok}, timeout=60).json()
         code = s.get('status_code')
@@ -53,6 +55,7 @@ def upload(video, caption, version='v25.0', ai=True, log=print):
     else:
         raise RuntimeError('instagram processing timed out')
     p = requests.post(f'{g}/{ig}/media_publish', data={'creation_id': cid, 'access_token': tok}, timeout=120)
-    p.raise_for_status(); mid = p.json()['id']
+    if p.status_code != 200: raise RuntimeError(f'instagram publish failed: HTTP {p.status_code} {p.text[:400]}')
+    mid = p.json()['id']
     log(f'  instagram: published media {mid}')
     return mid
