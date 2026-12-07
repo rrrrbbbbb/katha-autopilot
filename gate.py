@@ -11,7 +11,8 @@ try:
     posted = json.load(open('posted.json')).get('posted', [])
 except Exception:
     posted = []
-done = any(datetime.fromisoformat(p['date']) >= slot for p in posted if p.get('date'))
-print(f'slot {slot:%Y-%m-%d %H:%M} UTC already posted: {done}')
+paused = json.load(open('config.json')).get('paused', False)
+done = paused or any(datetime.fromisoformat(p['date']) >= slot for p in posted if p.get('date'))
+print(f'slot {slot:%Y-%m-%d %H:%M} UTC  paused: {paused}  skip: {done}')
 with open(os.environ.get('GITHUB_OUTPUT', '/dev/null'), 'a') as f:
     f.write(f"skip={'true' if done else 'false'}\n")
