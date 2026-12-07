@@ -93,6 +93,11 @@ def main():
     rec = {'id': story['id'], 'lang': lang, 'date': datetime.datetime.now(datetime.timezone.utc).isoformat(timespec='minutes')}
     ok = False
     if a.dry_run or a.offline:
+        if a.dry_run and os.environ.get('GITHUB_ACTIONS'):   # keep the finished reel in the repo so it can be reviewed before posting
+            try:
+                import shutil; os.makedirs(f'{ROOT}/previews', exist_ok=True); shutil.copy(video, f'{ROOT}/previews/{story["id"]}.mp4')
+            except Exception as e:
+                log(f'   review copy skipped: {e}')
         if os.environ.get('GEMINI_API_KEY'):   # quick check that the story writer's key works
             try:
                 import writer
