@@ -57,7 +57,11 @@ def main():
     else:
         log('1/5 paintings (Pollinations)')
         import zlib; seed = zlib.crc32(story['id'].encode()) % 100000
-        imgs = images.make(story['prompts'], cfg['style_prompt'], f'{work}/img', seed, cfg.get('image_model', 'flux'), log, (cfg.get('image_model_paid', '') if cfg.get('pollinations_paid') else ''))
+        try:
+            imgs = images.make(story['prompts'], cfg['style_prompt'], f'{work}/img', seed, cfg.get('image_model', 'flux'), log,
+                               (cfg.get('image_model_paid', '') if cfg.get('pollinations_paid') else ''), strict=not (a.dry_run or a.offline))
+        except images.QualityUnavailable as e:
+            log(f'  STOP: {e}. Nothing posted; the next scheduled check will try again.'); return
     # 2 · voice
     log('2/5 voice')
     lines = story[f'lines_{lang}']

@@ -149,7 +149,11 @@ def _with_looks(p):
     return ('. '.join(looks) + '. Scene: ' + p) if looks else p
 
 
-def make(prompts, style, out_dir, seed, model='flux', log=print, paid_model='black-forest-labs/flux.1-schnell'):
+class QualityUnavailable(RuntimeError):
+    pass
+
+
+def make(prompts, style, out_dir, seed, model='flux', log=print, paid_model='black-forest-labs/flux.1-schnell', strict=False):
     os.makedirs(out_dir, exist_ok=True)
     token = os.environ.get('POLLINATIONS_TOKEN', '').strip()
     cf = bool(os.environ.get('CF_ACCOUNT_ID') and os.environ.get('CF_API_TOKEN'))
@@ -162,11 +166,21 @@ def make(prompts, style, out_dir, seed, model='flux', log=print, paid_model='bla
         if os.path.exists(path): continue
         full = f'{_with_looks(p)}. {style}'
         for attempt in range(8):
-            im, err = _get(full, seed + i + attempt * 1000, model, token, paid_model)
+            if strict:   # full quality only: Cloudflare or nothing
+                if 'cf' in _off or not cf:
+                    raise QualityUnavailable('Cloudflare free allowance used up or not set: not posting low-quality pictures')
+                try:
+                    im, err = Image.open(io.BytesIO(_cloudflare(full, seed + i + attempt * 1000, 768, 1344))).convert('RGB').resize((1080, 1920), Image.LANCZOS), 'cloudflare'
+                except Exception as e:
+                    im, err = None, f'cloudflare {str(e)[:150]}'
+                    if '429' in str(e) or '3036' in str(e) or 'neurons' in str(e).lower(): _off.add('cf')
+            else:
+                im, err = _get(full, seed + i + attempt * 1000, model, token, paid_model)
             if im is not None:
                 im.save(path, quality=95); log(f'  image {i + 1}/{len(prompts)} ok ({im.width}x{im.height}, {err} route)'); break
             log(f'  image {i + 1}: {err}, retrying'); time.sleep(2 if (cf or token) else 47)
         else:
+            if strict: raise QualityUnavailable(f'image {i + 1} failed 8 times: {err}')
             prev = next((paths[j] for j in range(i - 1, -1, -1) if os.path.exists(paths[j])), None)
             if not prev: raise RuntimeError('Pollinations refused every request. Add the POLLINATIONS_TOKEN secret (free).')
             shutil.copy(prev, path); log(f'  image {i + 1}: gave up, reusing image {paths.index(prev) + 1}')
