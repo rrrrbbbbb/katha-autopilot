@@ -31,6 +31,13 @@
    "date": "2026-12-07T17:16+00:00",
    "youtube": "vX4uwtjJLCQ",
    "instagram_error": "instagram create failed: HTTP 400 {\"error\":{\"message\":\"API access blocked.\",\"code\":200,\"type\":\"OAuthException\",\"error_subcode\":5258005,\"fbtrace_id\":\"AggoAjIV7mQdSK3jTix3Rk7\"}}"
+  },
+  {
+   "id": "007-govardhan",
+   "lang": "hi",
+   "date": "2026-12-08T03:10+00:00",
+   "youtube": "u4TsGDt4teg",
+   "instagram_error": "instagram create failed: HTTP 400 {\"error\":{\"message\":\"API access blocked.\",\"code\":200,\"type\":\"OAuthException\",\"error_subcode\":5258005,\"fbtrace_id\":\"A8JsYTHPBTXiOk-Jmd_4rV5\"}}"
   }
  ]
 }
