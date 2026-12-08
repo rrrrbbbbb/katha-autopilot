@@ -39,7 +39,11 @@ def main():
         story = next(s for s in stories if s['id'] == a.story)
     else:
         left = [s for s in stories if s['id'] not in done]
-        if left:
+        retry = [p['id'] for p in state['posted'] if p.get('instagram_error') and not p.get('instagram') and p.get('youtube')]
+        retry = [s for s in stories if s['id'] in retry]
+        if retry:   # a reel that reached YouTube but not Instagram goes to Instagram first
+            story = retry[0]; log(f"Retrying Instagram for {story['id']}")
+        elif left:
             story = left[0]
         elif cfg.get('auto_write', True):
             log('Story bank empty: writing a new story automatically')
