@@ -100,7 +100,8 @@ def render(images, shots, times, dur, lines_text, lang, font_dir, audio, out, ha
 
     # big hook title for the first seconds: it is what people see while scrolling and in the Shorts grid
     hook_img = None
-    hook = re.sub(r'[^\u0000-\uFFFF]|#\w+', '', hook).strip()
+    hook = re.sub(r'[^\u0000-\uFFFF]|[\uFE00-\uFE0F\u200d]|#\w+', '', hook).strip()
+    if lang == 'hi': hook = re.sub(r'[?!,:;\'"]', '', hook).strip()   # the Devanagari font has no Latin punctuation
     if hook:
         hf = ImageFont.truetype(f'{font_dir}/' + ('NotoDeva.ttf' if lang == 'hi' else 'Inter-ExtraBold.otf'), 92 if lang == 'hi' else 84, layout_engine=lay)
         dr = ImageDraw.Draw(Image.new('RGBA', (10, 10))); hl, cur = [], ''
