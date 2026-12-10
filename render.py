@@ -21,7 +21,7 @@ def _glow(r):
     return (a[..., None] * np.array([255, 205, 120])).astype(np.float32)
 
 
-def render(images, shots, times, dur, lines_text, lang, font_dir, audio, out, handle='', log=print):
+def render(images, shots, times, dur, lines_text, lang, font_dir, audio, out, handle='', log=print, hook=''):
     """images: paths; shots: image index per line; times: (start, end) per line"""
     imgs = {k: _cover(images[k]) for k in sorted(set(shots))}
     # one shot per run of lines with the same image
@@ -98,6 +98,27 @@ def render(images, shots, times, dur, lines_text, lang, font_dir, audio, out, ha
         ti = Image.new('RGBA', (600, 60), (0, 0, 0, 0)); ImageDraw.Draw(ti).text((300, 30), handle, font=small, fill=(255, 255, 255, 150), anchor='mm')
         tag = np.asarray(ti, dtype=np.float32)
 
+    # big hook title for the first seconds: it is what people see while scrolling and in the Shorts grid
+    hook_img = None
+    hook = re.sub(r'[^\u0000-\uFFFF]|#\w+', '', hook).strip()
+    if hook:
+        hf = ImageFont.truetype(f'{font_dir}/' + ('NotoDeva.ttf' if lang == 'hi' else 'Inter-ExtraBold.otf'), 92 if lang == 'hi' else 84, layout_engine=lay)
+        dr = ImageDraw.Draw(Image.new('RGBA', (10, 10))); hl, cur = [], ''
+        for w in hook.split():
+            t2 = (cur + ' ' + w).strip()
+            if dr.textlength(t2, font=hf) > 900 and cur: hl.append(cur); cur = w
+            else: cur = t2
+        hl.append(cur); lh = int(hf.size * 1.4); bh = lh * len(hl) + 120
+        hi_ = Image.new('RGBA', (W, bh), (0, 0, 0, 0)); g = Image.new('L', (W, bh), 0); gd = ImageDraw.Draw(g)
+        for y in range(bh): gd.line((0, y, W, y), fill=int(175 * math.sin(math.pi * y / bh)))
+        hi_.paste(Image.new('RGBA', (W, bh), (12, 6, 4, 255)), (0, 0), g); d3 = ImageDraw.Draw(hi_)
+        for i, l in enumerate(hl):
+            y = 60 + lh * i + lh / 2
+            d3.text((W / 2, y + 4), l, font=hf, fill=(0, 0, 0, 200), anchor='mm', stroke_width=6, stroke_fill=(0, 0, 0, 200))
+            d3.text((W / 2, y), l, font=hf, fill=(255, 226, 150, 255) if i == len(hl) - 1 else (255, 255, 255, 255), anchor='mm', stroke_width=3, stroke_fill=(40, 15, 5, 255))
+        hook_img = np.asarray(hi_, dtype=np.float32)
+    HOOK_T = min(2.8, times[0][1] if times else 2.8)
+
     def paste(f, im, x0, y0, a=1.0):
         h, w = im.shape[:2]; al = im[..., 3:4] / 255 * a
         f[y0:y0 + h, x0:x0 + w] = f[y0:y0 + h, x0:x0 + w] * (1 - al) + im[..., :3] * al
@@ -112,12 +133,16 @@ def render(images, shots, times, dur, lines_text, lang, font_dir, audio, out, ha
         if j + 1 < len(segs) and t > segs[j + 1]['t0'] - XF:
             a = ease((t - (segs[j + 1]['t0'] - XF)) / XF); f = f * (1 - a) + frame(segs[j + 1], t) * a
         f *= vig; dust(f, t)
+        hooking = hook_img is not None and t < HOOK_T
+        if hooking:
+            paste(f, hook_img, 0, 330, min(1, (HOOK_T - t) / 0.3))
         for c in chunks:
+            if hooking: break
             if c['s'] <= t < c['e']:
                 k = min(1, (t - c['s']) / 0.15); h, w = c['img'].shape[:2]
                 paste(f, c['img'], (W - w) // 2, CAP_Y - h // 2 + int((1 - k) * 14), k * min(1, (c['e'] - t) / 0.12)); break
         if tag is not None: paste(f, tag, (W - 600) // 2, 150)
-        f *= min(1, t / 0.4, (dur - t) / 0.6)
+        f *= min(1, (dur - t) / 0.6)   # no fade-in: the very first frame is the thumbnail
         ff.stdin.write(np.clip(f, 0, 255).astype(np.uint8).tobytes())
         if n % 240 == 0: log(f'  render {n}/{N}')
     ff.stdin.close(); ff.wait()
