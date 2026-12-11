@@ -31,6 +31,8 @@ def main():
     stories = load_stories(); done = {p['id'] for p in state['posted']}
     if a.story == '__delete__':
         import cleanup; cleanup.run(log); return
+    if a.story == '__cftest__':
+        import cftest; cftest.run(log); return
     if a.story == '__gemtest__':
         import gemimg; gemimg.test(log); return
     if a.story == '__branding__':
