@@ -72,7 +72,7 @@ def chatgpt_text(s):
         for a, b in images.RENAME: p = re.sub(a, b, p)
         scenes.append(p)
     low = ' '.join(scenes).lower()
-    chars = [v for k, v in images.LOOKS.items() if re.search(r'\b' + k, low)]
+    chars = [v for k, v in images.LOOKS.items() if re.search(r'\b' + k + r"(?![’']s\b)", low)]
     setup = ("I'm making a vertical devotional reel. Please create " + str(len(scenes)) + " images, one at a time, when I send each scene.\n"
              "Style for ALL images: hyper-realistic cinematic devotional painting, warm golden light, rich colours, vertical 9:16 portrait, "
              "main figures in the upper and middle part of the picture, NO text or letters anywhere.\n"
