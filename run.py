@@ -118,7 +118,7 @@ def main():
                 log(f'   review copy skipped: {e}')
         if os.environ.get('GEMINI_API_KEY'):   # quick check that the story writer's key works
             try:
-                import writer
+                pass
                 for m in (cfg.get('writer_models') or ['gemini-2.5-flash']):
                     try: log(f'  gemini check {m}: ' + writer._gemini('Reply with JSON {"ok": true}.', m)[:40].strip())
                     except Exception as e: log(f'  gemini check {m} failed: {str(e)[:120]}')
