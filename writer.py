@@ -59,10 +59,26 @@ def _valid(s):
         return False
 
 
+def _today():
+    from datetime import datetime, timedelta, timezone
+    return (datetime.now(timezone.utc) + timedelta(hours=5, minutes=30)).date().isoformat()
+
+
+def due_topic(root, today=None):
+    """A festival topic dated for today (or the day before, in case a slot was missed) that is not used yet."""
+    today = today or _today()
+    from datetime import date, timedelta
+    y = (date.fromisoformat(today) - timedelta(days=1)).isoformat()
+    topics = json.load(open(f'{root}/topics.json', encoding='utf-8'))
+    used = {u.get('topic') for u in json.load(open(f'{root}/topics_used.json'))} if os.path.exists(f'{root}/topics_used.json') else set()
+    return next((t for t in topics if t.get('post_on') in (today, y) and t['topic'] not in used), None)
+
+
 def new_story(root, used_ids, example, models=('gemini-3.6-flash', 'gemini-2.5-flash'), log=print):
     topics = json.load(open(f'{root}/topics.json', encoding='utf-8'))
     used_topics = {u.get('topic') for u in json.load(open(f'{root}/topics_used.json'))} if os.path.exists(f'{root}/topics_used.json') else set()
-    seed = next((t for t in topics if t['topic'] not in used_topics), None)
+    today = _today()
+    seed = due_topic(root, today) or next((t for t in topics if t['topic'] not in used_topics and not t.get('post_on')), None)
     if seed:
         brief = f"STORY: {seed['topic']}\nFACTS (use only these): {seed['facts']}\nSOURCE: {seed['source']}"
         if seed.get('hook_hi'):

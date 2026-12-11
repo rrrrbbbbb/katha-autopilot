@@ -38,7 +38,13 @@ def main():
     if a.story:
         story = next(s for s in stories if s['id'] == a.story)
     else:
-        left = [s for s in stories if s['id'] not in done]
+        from datetime import datetime, timedelta, timezone
+        today = (datetime.now(timezone.utc) + timedelta(hours=5, minutes=30)).date().isoformat()   # IST
+        left = [s for s in stories if s['id'] not in done and s.get('post_on', '') <= today]
+        left.sort(key=lambda s: 0 if s.get('post_on') else 1)   # a story dated for today (or overdue) goes first
+        due_topic = writer.due_topic(ROOT, today)
+        if due_topic and not any(s.get('post_on') for s in left):
+            left = []   # a festival topic is due today: write it now
         retry = [p['id'] for p in state['posted'] if p.get('instagram_error') and not p.get('instagram') and p.get('youtube')]
         retry = [s for s in stories if s['id'] in retry]
         if retry:   # a reel that reached YouTube but not Instagram goes to Instagram first
