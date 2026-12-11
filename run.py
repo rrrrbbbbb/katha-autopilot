@@ -81,6 +81,9 @@ def main():
                                (cfg.get('image_model_paid', '') if cfg.get('pollinations_paid') else ''), strict=not (a.dry_run or a.offline))
         except images.QualityUnavailable as e:
             log(f'  STOP: {e}. Nothing posted; the next scheduled check will try again.'); return
+        if not a.dry_run:   # keep the finished pictures, so a retry after any later error never spends the free allowance again
+            import shutil; keep = f'{ROOT}/manual_images/{story["id"]}'; os.makedirs(keep, exist_ok=True)
+            for i, p in enumerate(imgs): shutil.copy(p, f'{keep}/{i + 1:02d}.jpg')
     # 2 · voice
     log('2/5 voice')
     lines = story[f'lines_{lang}']
