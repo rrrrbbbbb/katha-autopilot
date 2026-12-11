@@ -121,7 +121,9 @@ LOOKS = {
     'garuda': 'Garuda, a giant eagle-headed being with golden wings and a beak',
     'krishna': 'Krishna with blue skin and a peacock feather crown',
     'shiva': 'Shiva with blue-grey skin, matted hair with a crescent moon, a snake around his neck',
-    'rama': 'Rama with blue-green skin carrying a bow',
+    'rama': 'Rama, a grown young prince with soft blue skin, long black hair, ancient Indian royal dhoti and gold ornaments, carrying a bow',
+    'lakshman': 'Lakshmana, a grown young prince (not a child) with fair skin, ancient Indian dhoti and gold ornaments, carrying a bow',
+    'sita': 'Sita, a graceful young princess in a traditional red or yellow sari with gold jewellery',
     'indra': 'Indra, king of the heavens, a HUMAN man with a human face, fair skin, a black beard, a tall golden crown and golden armour',
     'vishnu': 'Vishnu with blue skin and four arms holding a conch, discus, mace and lotus',
     'brahma': 'Brahma, an elderly god with four bearded faces and four arms, seated on a lotus',
@@ -169,11 +171,17 @@ def make(prompts, style, out_dir, seed, model='flux', log=print, paid_model='bla
             if strict:   # full quality only: Cloudflare or nothing
                 if 'cf' in _off or not cf:
                     raise QualityUnavailable('Cloudflare free allowance used up or not set: not posting low-quality pictures')
+                # the first picture (the thumbnail) and the last one (the reveal) use the better 9B model; the rest use 4B,
+                # which keeps two videos a day inside Cloudflare's free 10,000-unit allowance
+                big = (i in (0, len(prompts) - 1)) and 'cf9' not in _off
+                m = '@cf/black-forest-labs/flux-2-klein-9b' if big else CF_MODEL
                 try:
-                    im, err = Image.open(io.BytesIO(_cloudflare(full, seed + i + attempt * 1000, 768, 1344))).convert('RGB').resize((1080, 1920), Image.LANCZOS), 'cloudflare'
+                    im, err = Image.open(io.BytesIO(_cloudflare(full, seed + i + attempt * 1000, 768, 1344, m))).convert('RGB').resize((1080, 1920), Image.LANCZOS), ('cloudflare-9b' if big else 'cloudflare')
                 except Exception as e:
                     im, err = None, f'cloudflare {str(e)[:150]}'
-                    if '429' in str(e) or '3036' in str(e) or 'neurons' in str(e).lower(): _off.add('cf')
+                    quota = '429' in str(e) or '3036' in str(e) or 'neurons' in str(e).lower()
+                    if big: _off.add('cf9')          # 9B unavailable: use 4B for the rest of this video
+                    elif quota: _off.add('cf')
             else:
                 im, err = _get(full, seed + i + attempt * 1000, model, token, paid_model)
             if im is not None:

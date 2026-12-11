@@ -3,7 +3,7 @@
  "voice_hi": "hm_omega",
  "voice_en": "bm_george",
  "voice_rate": "+4%",
- "style_prompt": "hyper-realistic cinematic digital art, photorealistic 3D render, lifelike detailed fur, skin and fabric textures, realistic faces and anatomy, epic golden-hour lighting, volumetric light rays, depth of field, Indian mythology epic, ornate gold jewellery with real metal reflections, 8k detail, vertical 9:16 composition, main subjects in the upper and middle part of the frame, calm open area of water, ground or clouds in the lower third, no text, no letters, no watermark, no cartoon, no anime",
+ "style_prompt": "hyper-realistic cinematic digital art, photorealistic 3D render, lifelike detailed fur, skin and fabric textures, realistic faces and anatomy, epic golden-hour lighting, volumetric light rays, depth of field, Indian mythology epic, ornate gold jewellery with real metal reflections, 8k detail, vertical 9:16 composition, main subjects in the upper and middle part of the frame, simple uncluttered earth ground or sky in the lower third, no water reflections unless the scene is at a river or sea, ancient Indian setting, no modern clothing, no text, no letters, no watermark, no cartoon, no anime",
  "image_model": "flux",
  "post_youtube": true,
  "post_instagram": true,
