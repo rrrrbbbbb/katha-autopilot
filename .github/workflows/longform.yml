@@ -58,7 +58,8 @@ jobs:
         run: |
           git config user.name "katha-autopilot"
           git config user.email "autopilot@users.noreply.github.com"
-          git add previews longform_posted.json 2>/dev/null || true
+          git add previews || true
+          [ -f longform_posted.json ] && git add longform_posted.json || true
           git diff --cached --quiet && exit 0
           git commit -q -m "long video: ${{ matrix.id }}"
           for i in 1 2 3 4 5; do git pull -q --rebase && git push -q && break; sleep $((RANDOM % 10 + 5)); done

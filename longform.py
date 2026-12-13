@@ -89,6 +89,7 @@ def expand(script, work):
                 if any(x['id'] == s['story'] for f in glob.glob(f'{ROOT}/week*.json') for x in json.load(open(f, encoding='utf-8'))) \
                 else json.load(open(f"{ROOT}/auto_stories/{s['story']}.json", encoding='utf-8'))
             pics = sorted(glob.glob(f"{ROOT}/manual_images/{s['story']}/*.jpg"))
+            for l in s.get('pre', []): lines.append(l); shots.append(img_index(pics[0]))
             keep = len(st['lines_hi']) - 1   # drop the story's own "comment below" line
             for l, sh in zip(st['lines_hi'][:keep], st['shots'][:keep]):
                 lines.append(l); shots.append(img_index(pics[min(sh, len(pics) - 1)]))
@@ -106,7 +107,7 @@ def main():
     work = f"{ROOT}/out/{sc['id']}"; shutil.rmtree(work, ignore_errors=True); os.makedirs(work)
     lines, shots, slides, chapters = expand(sc, work)
     print(f"{sc['id']}: {len(lines)} lines, {len(slides)} slides, {len(chapters)} chapters", flush=True)
-    vpath, times, dur = voice.make(lines, cfg['voice_hi'], cfg.get('voice_rate', '+0%'), f'{work}/voice', log=print, speed=cfg.get('voice_speed_hi', 1.0) * 0.95)
+    vpath, times, dur = voice.make(lines, cfg['voice_hi'], cfg.get('voice_rate', '+0%'), f'{work}/voice', log=print, speed=1.0)   # calmer than the Shorts
     cuts = [times[i][0] - 0.1 for i in range(1, len(shots)) if shots[i] != shots[i - 1]]
     mix = audio.mix(vpath, dur, cuts, [times[i][0] for i, _ in chapters], f'{work}/mix.wav')
     render.W, render.H, render.CAP_Y = W, H, 930
