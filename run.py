@@ -87,7 +87,7 @@ def main():
     # 2 · voice
     log('2/5 voice')
     lines = story[f'lines_{lang}']
-    vpath, times, dur = voice.make(lines, cfg[f'voice_{lang}'], cfg.get('voice_rate', '+0%'), f'{work}/voice', offline=bool(a.offline), log=log, speed=cfg.get(f'voice_speed_{lang}', 1.0))
+    vpath, times, dur = voice.make(lines, cfg[f'voice_{lang}'], cfg.get('voice_rate', '+0%'), f'{work}/voice', offline=bool(a.offline) and not os.environ.get('VOICE'), log=log, speed=cfg.get(f'voice_speed_{lang}', 1.0))
     # 3 · soundtrack (cuts = where the painting changes)
     log('3/5 soundtrack')
     cuts = [times[i][0] - 0.1 for i in range(1, len(story['shots'])) if story['shots'][i] != story['shots'][i - 1]]
