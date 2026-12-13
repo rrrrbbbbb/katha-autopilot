@@ -6,6 +6,7 @@ STYLE = json.load(open('config.json', encoding='utf-8'))['style_prompt']
 SCENES = {
  'jatayu': 'Jatayu, a giant old vulture king with a small golden crown, attacking Ravana in mid-air above a forest to rescue Sita, Ravana in his flying chariot',
  'ravana': 'Ravana, a powerful demon king with ten crowned heads in a row and twenty arms, standing proudly in his golden palace in Lanka',
+ 'sitaram': 'Rama breaking the giant bow of Shiva in King Janaka's court, Sita watching shyly with a flower garland, kings and sages amazed',
  'ramlakshman': 'Rama and Lakshmana, two young princes in ancient Indian dhotis with bows, standing sadly by a riverbank at dusk',
 }
 def run(log=print):
