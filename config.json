@@ -26,5 +26,6 @@
  "paused": false,
  "caption_y": 190,
  "caption_top": true,
- "dust": false
+ "dust": false,
+ "parallax": true
 }

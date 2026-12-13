@@ -95,7 +95,7 @@ def main():
     # 4 · video
     log('4/5 video')
     video = f'{work}/{story["id"]}-{lang}.mp4'
-    render.DUST = cfg.get('dust', True); render.TOP_CAPS = cfg.get('caption_top', False); render.CAP_Y = cfg.get('caption_y', render.CAP_Y)
+    render.DUST = cfg.get('dust', True); render.TOP_CAPS = cfg.get('caption_top', False); render.PARALLAX = cfg.get('parallax', False); render.CAP_Y = cfg.get('caption_y', render.CAP_Y)
     render.render(imgs, story['shots'], times, dur, lines, lang, ROOT, mix, video, cfg.get('handle', ''), log, story.get(f'title_{lang}', ''))
     log(f'   video ready: {video} ({os.path.getsize(video) / 1e6:.1f} MB, {dur:.1f}s)')
     try:  # a preview sheet of the scenes, saved in the repository so it can be checked without downloading the video

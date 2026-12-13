@@ -5,7 +5,8 @@ from PIL import Image, ImageDraw, ImageFont, ImageFilter, features
 
 W, H, FPS, XF = 1080, 1920, 24, 0.35
 DUST = True        # golden dust particles
-TOP_CAPS = False   # small caption pill near the top (storybook style) instead of the big lower-third box
+TOP_CAPS = False
+PARALLAX = False    # 2.5D 'living picture' motion from a depth map: near things move more than the background   # small caption pill near the top (storybook style) instead of the big lower-third box
 CAP_Y = 1360   # lower third: keeps faces in the painting clear (above Instagram's bottom buttons)
 
 
@@ -26,6 +27,14 @@ def _glow(r):
 def render(images, shots, times, dur, lines_text, lang, font_dir, audio, out, handle='', log=print, hook=''):
     """images: paths; shots: image index per line; times: (start, end) per line"""
     imgs = {k: _cover(images[k]) for k in sorted(set(shots))}
+    deps = {}
+    if PARALLAX:
+        try:
+            import depth, cv2
+            for k, im in imgs.items(): deps[k] = Image.fromarray(depth.depth(im), 'F')
+            gx, gy = np.meshgrid(np.arange(W, dtype=np.float32), np.arange(H, dtype=np.float32))
+        except Exception as e:
+            log(f'  parallax off: {e}'); deps = {}
     # one shot per run of lines with the same image
     segs = []
     for i, k in enumerate(shots):
@@ -36,8 +45,12 @@ def render(images, shots, times, dur, lines_text, lang, font_dir, audio, out, ha
     for j, s in enumerate(segs):
         s['t1'] = segs[j + 1]['t0'] if j + 1 < len(segs) else dur
         mode = j % 4  # alternate motions: in, out, pan right, pan left
+        s['dir'] = 1 if j % 2 == 0 else -1
         s['mv'] = [((0.5, 0.5, 1.0), (0.5, 0.48, 1.12)), ((0.5, 0.45, 1.14), (0.5, 0.5, 1.02)),
                    ((0.42, 0.5, 1.12), (0.58, 0.48, 1.12)), ((0.58, 0.48, 1.12), (0.42, 0.5, 1.12))][mode]
+
+    if deps:   # with depth parallax doing the work, keep the flat camera move gentle
+        for s in segs: (a, b) = s['mv']; s['mv'] = ((a[0], a[1], 1.04 + (a[2] - 1) * 0.4), (b[0], b[1], 1.04 + (b[2] - 1) * 0.4))
 
     def frame(s, t):
         (cx0, cy0, z0), (cx1, cy1, z1) = s['mv']; k = ease((t - s['t0'] + XF / 2) / (s['t1'] - s['t0'] + XF))
@@ -46,7 +59,14 @@ def render(images, shots, times, dur, lines_text, lang, font_dir, audio, out, ha
         # window that is z times smaller than the largest 9:16 window
         wh0 = min(Hs, Ws * H / W); wh = wh0 / z; ww = wh * W / H; sc = wh / H   # works for 9:16 and 16:9
         left = min(max(cx * Ws - ww / 2, 0), Ws - ww); top_ = min(max(cy * Hs - wh / 2, 0), Hs - wh)
-        return np.asarray(im.transform((W, H), Image.AFFINE, (sc, 0, left, 0, sc, top_), resample=Image.BILINEAR), dtype=np.float32)
+        f = np.asarray(im.transform((W, H), Image.AFFINE, (sc, 0, left, 0, sc, top_), resample=Image.BILINEAR), dtype=np.float32)
+        if s['img'] in deps:
+            dm = np.asarray(deps[s['img']].transform((W, H), Image.AFFINE, (sc, 0, left, 0, sc, top_), resample=Image.BILINEAR), dtype=np.float32)
+            # near parts drift sideways and come forward more than the far background, like a slow camera move through the scene
+            side = s['dir'] * 34 * (k - 0.5); push = 0.055 * k
+            mx = gx - dm * side - (gx - W / 2) * dm * push; my = gy - (gy - H * 0.55) * dm * push
+            f = cv2.remap(f, mx, my, cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT)
+        return f
 
     yy, xx = np.mgrid[0:H, 0:W]; d = np.sqrt(((xx - W / 2) / (W * 0.75)) ** 2 + ((yy - H * 0.52) / (H * 0.7)) ** 2)
     vig = (1 - 0.5 * np.clip(d - 0.35, 0, 1) ** 1.6)[..., None].astype(np.float32)
@@ -67,7 +87,7 @@ def render(images, shots, times, dur, lines_text, lang, font_dir, audio, out, ha
     lay = ImageFont.Layout.RAQM if raqm else ImageFont.Layout.BASIC
     font = ImageFont.truetype(f'{font_dir}/' + ('NotoDeva.ttf' if lang == 'hi' else 'Inter-ExtraBold.otf'), (46 if TOP_CAPS else 58) if lang == 'hi' else (44 if TOP_CAPS else 54), layout_engine=lay)
     small = ImageFont.truetype(f'{font_dir}/Inter-ExtraBold.otf', 34)
-    clean = (lambda w: re.sub(r'[,:;।?!"\'‘’“”]', '', w)) if lang == 'hi' else (lambda w: w)
+    clean = (lambda w: re.sub(r'[,:;।?!"\'‘’“”…]', '', re.sub(r'[—–]', ' ', w))) if lang == 'hi' else (lambda w: w)
     chunks = []
     maxw = 6
     for li, text in enumerate(lines_text):
@@ -104,7 +124,7 @@ def render(images, shots, times, dur, lines_text, lang, font_dir, audio, out, ha
     # big hook title for the first seconds: it is what people see while scrolling and in the Shorts grid
     hook_img = None
     hook = re.sub(r'[^\u0000-\uFFFF]|[\uFE00-\uFE0F\u200d]|#\w+', '', hook).strip()
-    if lang == 'hi': hook = re.sub(r'[?!,:;\'"]', '', hook).strip()   # the Devanagari font has no Latin punctuation
+    if lang == 'hi': hook = re.sub(r'[?!,:;\'"‘’“”…]', '', re.sub(r'[—–]', ' ', hook)).strip()   # the Devanagari font has no Latin punctuation
     if hook:
         hf = ImageFont.truetype(f'{font_dir}/' + ('NotoDeva.ttf' if lang == 'hi' else 'Inter-ExtraBold.otf'), 92 if lang == 'hi' else 84, layout_engine=lay)
         dr = ImageDraw.Draw(Image.new('RGBA', (10, 10))); hl, cur = [], ''
