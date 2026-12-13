@@ -42,7 +42,7 @@ def render(images, shots, times, dur, lines_text, lang, font_dir, audio, out, ha
         cx, cy, z = cx0 + (cx1 - cx0) * k, cy0 + (cy1 - cy0) * k, z0 + (z1 - z0) * k
         im = imgs[s['img']]; Ws, Hs = im.size
         # window that is z times smaller than the largest 9:16 window
-        wh0 = min(Hs, Ws * 16 / 9); wh = wh0 / z; ww = wh * 9 / 16; sc = wh / H
+        wh0 = min(Hs, Ws * H / W); wh = wh0 / z; ww = wh * W / H; sc = wh / H   # works for 9:16 and 16:9
         left = min(max(cx * Ws - ww / 2, 0), Ws - ww); top_ = min(max(cy * Hs - wh / 2, 0), Hs - wh)
         return np.asarray(im.transform((W, H), Image.AFFINE, (sc, 0, left, 0, sc, top_), resample=Image.BILINEAR), dtype=np.float32)
 

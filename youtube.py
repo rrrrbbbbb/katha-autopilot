@@ -35,3 +35,14 @@ def upload(video, title, description, tags, privacy='public', category='27', ai=
         if st: log(f'  youtube upload {int(st.progress() * 100)}%')
     log(f'  youtube: https://youtube.com/shorts/{resp["id"]}')
     return resp['id']
+
+
+def set_thumbnail(video_id, path):
+    from google.oauth2.credentials import Credentials
+    from googleapiclient.discovery import build
+    from googleapiclient.http import MediaFileUpload
+    creds = Credentials(None, refresh_token=os.environ['YT_REFRESH_TOKEN'].strip(), token_uri='https://oauth2.googleapis.com/token',
+                        client_id=os.environ['YT_CLIENT_ID'].strip(), client_secret=os.environ['YT_CLIENT_SECRET'].strip(),
+                        scopes=['https://www.googleapis.com/auth/youtube.upload'])
+    yt = build('youtube', 'v3', credentials=creds, cache_discovery=False)
+    yt.thumbnails().set(videoId=video_id, media_body=MediaFileUpload(path, mimetype='image/jpeg')).execute()
