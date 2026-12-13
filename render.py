@@ -4,6 +4,8 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFont, ImageFilter, features
 
 W, H, FPS, XF = 1080, 1920, 24, 0.35
+DUST = True        # golden dust particles
+TOP_CAPS = False   # small caption pill near the top (storybook style) instead of the big lower-third box
 CAP_Y = 1360   # lower third: keeps faces in the painting clear (above Instagram's bottom buttons)
 
 
@@ -63,7 +65,7 @@ def render(images, shots, times, dur, lines_text, lang, font_dir, audio, out, ha
     raqm = features.check('raqm')
     if lang == 'hi' and not raqm: log('WARNING: libraqm missing, Hindi letters may render incorrectly')
     lay = ImageFont.Layout.RAQM if raqm else ImageFont.Layout.BASIC
-    font = ImageFont.truetype(f'{font_dir}/' + ('NotoDeva.ttf' if lang == 'hi' else 'Inter-ExtraBold.otf'), 58 if lang == 'hi' else 54, layout_engine=lay)
+    font = ImageFont.truetype(f'{font_dir}/' + ('NotoDeva.ttf' if lang == 'hi' else 'Inter-ExtraBold.otf'), (46 if TOP_CAPS else 58) if lang == 'hi' else (44 if TOP_CAPS else 54), layout_engine=lay)
     small = ImageFont.truetype(f'{font_dir}/Inter-ExtraBold.otf', 34)
     clean = (lambda w: re.sub(r'[,:;।?!"\'‘’“”]', '', w)) if lang == 'hi' else (lambda w: w)
     chunks = []
@@ -87,10 +89,11 @@ def render(images, shots, times, dur, lines_text, lang, font_dir, audio, out, ha
             else: cur = t2
         lines_.append(cur)
         lh = int(font.size * 1.45); tw = max(dr.textlength(l, font=font) for l in lines_)
-        bw, bh = int(tw + 76), int(lh * len(lines_) + 44)
+        bw, bh = (int(tw + 56), int(lh * len(lines_) + 28)) if TOP_CAPS else (int(tw + 76), int(lh * len(lines_) + 44))
         im = Image.new('RGBA', (bw, bh), (0, 0, 0, 0)); d2 = ImageDraw.Draw(im)
-        d2.rounded_rectangle((0, 0, bw - 1, bh - 1), radius=30, fill=(18, 16, 38, 205), outline=(242, 194, 48, 110), width=2)
-        for i, l in enumerate(lines_): d2.text((bw / 2, 22 + lh * i + lh / 2), l, font=font, fill=(255, 255, 255, 255), anchor='mm')
+        if TOP_CAPS: d2.rounded_rectangle((0, 0, bw - 1, bh - 1), radius=16, fill=(26, 22, 34, 225))
+        else: d2.rounded_rectangle((0, 0, bw - 1, bh - 1), radius=30, fill=(18, 16, 38, 205), outline=(242, 194, 48, 110), width=2)
+        for i, l in enumerate(lines_): d2.text((bw / 2, (14 if TOP_CAPS else 22) + lh * i + lh / 2), l, font=font, fill=(255, 255, 255, 255), anchor='mm')
         return np.asarray(im, dtype=np.float32)
     for c in chunks: c['img'] = cap_img(c['text'])
     tag = None
@@ -133,16 +136,17 @@ def render(images, shots, times, dur, lines_text, lang, font_dir, audio, out, ha
         f = frame(s, t)
         if j + 1 < len(segs) and t > segs[j + 1]['t0'] - XF:
             a = ease((t - (segs[j + 1]['t0'] - XF)) / XF); f = f * (1 - a) + frame(segs[j + 1], t) * a
-        f *= vig; dust(f, t)
+        f *= vig
+        if DUST: dust(f, t)
         hooking = hook_img is not None and t < HOOK_T
         if hooking:
-            paste(f, hook_img, 0, 330, min(1, (HOOK_T - t) / 0.3))
+            paste(f, hook_img, 0, 330 if not TOP_CAPS else 260, min(1, (HOOK_T - t) / 0.3))
         for c in chunks:
             if hooking: break
             if c['s'] <= t < c['e']:
                 k = min(1, (t - c['s']) / 0.15); h, w = c['img'].shape[:2]
                 paste(f, c['img'], (W - w) // 2, CAP_Y - h // 2 + int((1 - k) * 14), k * min(1, (c['e'] - t) / 0.12)); break
-        if tag is not None: paste(f, tag, (W - 600) // 2, 150)
+        if tag is not None: paste(f, tag, (W - 600) // 2 if not TOP_CAPS else W - 640, 150 if not TOP_CAPS else 58)
         f *= min(1, (dur - t) / 0.6)   # no fade-in: the very first frame is the thumbnail
         ff.stdin.write(np.clip(f, 0, 255).astype(np.uint8).tobytes())
         if n % 240 == 0: log(f'  render {n}/{N}')

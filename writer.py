@@ -11,15 +11,15 @@ You write scripts for 45-55 second vertical devotional reels about Hindu scriptu
 Write in the style of the EXAMPLE. Output ONLY one JSON object with exactly these keys:
 id, title_hi, title_en, lines_hi, lines_en, shots, prompts, tags_hi, tags_en, sources.
 Rules:
-- 9 lines in this shape: line 1 = MYSTERY HOOK (a 'why' question, a contradiction or a hidden fact; never 'today I will tell you');
-  line 2 = deepen the mystery (promise a surprising answer); lines 3-7 = the story, fast, one scene per line;
-  line 8 = the reveal plus a VALUE lesson for today's life; line 9 = a question that makes people comment or tag someone.
+- 12 SHORT lines (max 12 words each, one new scene every 2-3 seconds) in this shape: line 1 = MYSTERY HOOK (a 'why' question, a contradiction or a hidden fact; never 'today I will tell you');
+  line 2 = deepen the mystery; lines 3-10 = the story, fast, one picture-worthy moment per line, with small surprising details;
+  line 11 = the reveal plus a VALUE lesson for today's life; line 12 = a question that makes people comment or tag someone.
 - lines_hi: natural spoken Hindi in Devanagari (not a word-for-word translation). lines_en: the same lines in simple English. Same count.
-- Each line max 22 words. Respectful tone. No gore, no fear-mongering, no invented quotes, no claims beyond the facts given.
+- Each line max 12 words. Respectful tone. No gore, no fear-mongering, no invented quotes, no claims beyond the facts given.
 - If a detail is a popular tradition rather than scripture, say so ("लोक कथा कहती है" / "Popular tradition says").
-- prompts: exactly 8 English image prompts, one per scene, describing characters, action, setting and mood; no text in images; no blood.
+- prompts: exactly 12 English image prompts, one per line, describing characters, action, setting and mood; no text in images; no blood.
   Describe recurring characters the same way in every prompt (e.g. "Lord Hanuman, golden-brown fur, golden crown, red dhoti").
-- shots: 9 integers (0-7), the prompt index shown during each line, in story order (usually 0,1,2,3,4,5,6,7,7).
+- shots: 12 integers 0,1,2,...,11 (one picture per line).
 - title_hi / title_en: short hook titles with one emoji. tags: 6-8 hashtags ending with #Shorts.
 - sources: list of the scripture references given (or the ones you are sure of)."""
 
@@ -49,8 +49,8 @@ def _pollinations(prompt):
 
 def _valid(s):
     try:
-        assert len(s['lines_hi']) == len(s['lines_en']) == len(s['shots']) and 7 <= len(s['lines_hi']) <= 11
-        assert len(s['prompts']) == 8 and all(isinstance(i, int) and 0 <= i < 8 for i in s['shots'])
+        assert len(s['lines_hi']) == len(s['lines_en']) == len(s['shots']) and 9 <= len(s['lines_hi']) <= 14
+        assert 8 <= len(s['prompts']) <= 14 and all(isinstance(i, int) and 0 <= i < len(s['prompts']) for i in s['shots'])
         assert all(re.search(r'[ऀ-ॿ]', l) for l in s['lines_hi'])
         assert all(len(l.split()) <= 30 for l in s['lines_hi'] + s['lines_en'])
         assert s['title_hi'] and s['title_en'] and s['tags_hi'] and s['tags_en'] and s['sources']

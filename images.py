@@ -173,7 +173,7 @@ def make(prompts, style, out_dir, seed, model='flux', log=print, paid_model='bla
                     raise QualityUnavailable('Cloudflare free allowance used up or not set: not posting low-quality pictures')
                 # the first picture (the thumbnail) and the last one (the reveal) use the better 9B model; the rest use 4B,
                 # which keeps two videos a day inside Cloudflare's free 10,000-unit allowance
-                big = (i in (0, len(prompts) - 1)) and 'cf9' not in _off
+                big = i == 0 and 'cf9' not in _off   # only the cover uses 9B: 12 pictures a reel must fit the free allowance
                 m = '@cf/black-forest-labs/flux-2-klein-9b' if big else CF_MODEL
                 try:
                     im, err = Image.open(io.BytesIO(_cloudflare(full, seed + i + attempt * 1000, 768, 1344, m))).convert('RGB').resize((1080, 1920), Image.LANCZOS), ('cloudflare-9b' if big else 'cloudflare')

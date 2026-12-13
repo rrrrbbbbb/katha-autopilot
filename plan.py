@@ -74,8 +74,8 @@ def chatgpt_text(s):
     low = ' '.join(scenes).lower()
     chars = [v for k, v in images.LOOKS.items() if re.search(r'\b' + k + r"(?![’']s\b)", low)]
     setup = ("I'm making a vertical devotional reel. Please create " + str(len(scenes)) + " images, one at a time, when I send each scene.\n"
-             "Style for ALL images: hyper-realistic cinematic devotional painting, warm golden light, rich colours, vertical 9:16 portrait, "
-             "main figures in the upper and middle part of the picture, NO text or letters anywhere.\n"
+             "Style for ALL images: warm Indian storybook illustration, hand-painted gouache, cute expressive characters, soft peach and terracotta colours, "
+             "detailed temple and village backgrounds, vertical 9:16, NO text or letters anywhere.\n"
              + ("Characters (keep them identical in every image):\n" + '\n'.join(f'- {c}' for c in chars) + '\n' if chars else '')
              + 'Reply "ready" and wait for scene 1.')
     body = ['**Step 1:** open a new ChatGPT chat and paste this:', '```', setup, '```',
