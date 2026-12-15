@@ -15,6 +15,10 @@ on:
         description: 'Only make the video, do not post'
         type: boolean
         default: false
+      timer:
+        description: 'Started by the outside 7:00/19:00 timer: post only if this slot is not done yet'
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -32,7 +36,7 @@ jobs:
 
       - name: Is this posting slot still open?
         id: gate
-        if: github.event_name == 'schedule'
+        if: github.event_name == 'schedule' || inputs.timer
         run: python3 gate.py
 
       - uses: actions/setup-python@v5
