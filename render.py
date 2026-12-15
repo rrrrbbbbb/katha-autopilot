@@ -25,6 +25,13 @@ def _glow(r):
     return (a[..., None] * np.array([255, 205, 120])).astype(np.float32)
 
 
+DEVA_DIGITS = str.maketrans('0123456789', '०१२३४५६७८९')
+
+
+def hindi_text(t):
+    return t.translate(DEVA_DIGITS).replace('%', ' प्रतिशत').replace('/', ' ')
+
+
 def render(images, shots, times, dur, lines_text, lang, font_dir, audio, out, handle='', log=print, hook=''):
     """images: paths; shots: image index per line; times: (start, end) per line"""
     imgs = {k: _cover(images[k]) for k in sorted(set(shots))}
@@ -88,7 +95,7 @@ def render(images, shots, times, dur, lines_text, lang, font_dir, audio, out, ha
     lay = ImageFont.Layout.RAQM if raqm else ImageFont.Layout.BASIC
     font = ImageFont.truetype(f'{font_dir}/' + ('NotoDeva.ttf' if lang == 'hi' else 'Inter-ExtraBold.otf'), (46 if TOP_CAPS else 58) if lang == 'hi' else (44 if TOP_CAPS else 54), layout_engine=lay)
     small = ImageFont.truetype(f'{font_dir}/Inter-ExtraBold.otf', 34)
-    clean = (lambda w: re.sub(r'[,:;।?!"\'‘’“”…]', '', re.sub(r'[—–]', ' ', w))) if lang == 'hi' else (lambda w: w)
+    clean = (lambda w: re.sub(r'[,:;।?!"\'‘’“”…]', '', re.sub(r'[—–]', ' ', hindi_text(w)))) if lang == 'hi' else (lambda w: w)
     chunks = []
     maxw = 6
     for li, text in enumerate(lines_text):
@@ -126,9 +133,9 @@ def render(images, shots, times, dur, lines_text, lang, font_dir, audio, out, ha
     hook_img = None
     hook = re.sub(r'[^\u0000-\uFFFF]|[\uFE00-\uFE0F\u200d]|#\w+', '', hook).strip()
     import unicodedata; hook = ''.join(ch for ch in hook if unicodedata.category(ch) != 'So').strip()   # symbols/emoji the font cannot draw
-    if lang == 'hi': hook = re.sub(r'[?!,:;\'"‘’“”…]', '', re.sub(r'[—–]', ' ', hook)).strip()   # the Devanagari font has no Latin punctuation
+    hook = re.sub(r'^(भाग|Part)\s*\d+\s*:?\s*', '', hook).strip()   # the part number goes in its own badge
+    if lang == 'hi': hook = re.sub(r'[?!,:;\'"‘’“”…]', '', re.sub(r'[—–]', ' ', hindi_text(hook))).strip()   # the Devanagari font has no Latin punctuation
     if hook:
-        hook = re.sub(r'^(भाग|Part)\s*\d+\s*', '', hook).strip()   # the part number goes in its own badge
         hf = ImageFont.truetype(f'{font_dir}/' + ('NotoDeva.ttf' if lang == 'hi' else 'Inter-ExtraBold.otf'), 104 if lang == 'hi' else 92, layout_engine=lay)
         dr = ImageDraw.Draw(Image.new('RGBA', (10, 10))); hl, cur = [], ''
         for w in hook.split():
@@ -146,11 +153,12 @@ def render(images, shots, times, dur, lines_text, lang, font_dir, audio, out, ha
         if PART:   # saffron 'भाग 1/3' badge above the title, like series covers
             bf = ImageFont.truetype(f'{font_dir}/' + ('NotoDeva.ttf' if lang == 'hi' else 'Inter-ExtraBold.otf'), 54, layout_engine=lay)
             nf = ImageFont.truetype(f'{font_dir}/Inter-ExtraBold.otf', 48)   # the Devanagari font has no Latin digits or '/'
-            w1 = 'भाग ' if lang == 'hi' else 'PART '; w2 = f'{PART[0]}' + (f'/{PART[1]}' if PART[1] else '')
-            f1 = bf if lang == 'hi' else nf; l1, l2 = d3.textlength(w1, font=f1), d3.textlength(w2, font=nf)
-            bw_ = int(l1 + l2) + 70; x = (W - bw_) // 2 + 35
+            parts_ = [(f'भाग {PART[0]}'.translate(DEVA_DIGITS), bf)] if lang == 'hi' else [(f'PART {PART[0]}', nf)]
+            if PART[1]: parts_ += [('/', nf), (f'{PART[1]}'.translate(DEVA_DIGITS), bf)] if lang == 'hi' else [(f'/{PART[1]}', nf)]
+            lens = [d3.textlength(t_, font=f_) for t_, f_ in parts_]
+            bw_ = int(sum(lens)) + 76; x = (W - bw_) // 2 + 38
             d3.rounded_rectangle(((W - bw_) // 2, 30, (W + bw_) // 2, 112), radius=41, fill=(226, 92, 30, 255), outline=(255, 226, 150, 255), width=3)
-            d3.text((x, 71), w1, font=f1, fill=(255, 255, 255, 255), anchor='lm'); d3.text((x + l1, 73), w2, font=nf, fill=(255, 255, 255, 255), anchor='lm')
+            for (t_, f_), l_ in zip(parts_, lens): d3.text((x, 71), t_, font=f_, fill=(255, 255, 255, 255), anchor='lm'); x += l_
         hook_img = np.asarray(hi_, dtype=np.float32)
     HOOK_T = max(2.8, min(3.6, times[0][1] if times else 2.8))
 
