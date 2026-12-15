@@ -6,7 +6,8 @@ from PIL import Image, ImageDraw, ImageFont, ImageFilter, features
 W, H, FPS, XF = 1080, 1920, 24, 0.35
 DUST = True        # golden dust particles
 TOP_CAPS = False
-PARALLAX = False    # 2.5D 'living picture' motion from a depth map: near things move more than the background   # small caption pill near the top (storybook style) instead of the big lower-third box
+PARALLAX = False
+PART = None        # (part, parts) for a series: shows a 'भाग N' badge on the cover title    # 2.5D 'living picture' motion from a depth map: near things move more than the background   # small caption pill near the top (storybook style) instead of the big lower-third box
 CAP_Y = 1360   # lower third: keeps faces in the painting clear (above Instagram's bottom buttons)
 
 
@@ -124,24 +125,34 @@ def render(images, shots, times, dur, lines_text, lang, font_dir, audio, out, ha
     # big hook title for the first seconds: it is what people see while scrolling and in the Shorts grid
     hook_img = None
     hook = re.sub(r'[^\u0000-\uFFFF]|[\uFE00-\uFE0F\u200d]|#\w+', '', hook).strip()
+    import unicodedata; hook = ''.join(ch for ch in hook if unicodedata.category(ch) != 'So').strip()   # symbols/emoji the font cannot draw
     if lang == 'hi': hook = re.sub(r'[?!,:;\'"‘’“”…]', '', re.sub(r'[—–]', ' ', hook)).strip()   # the Devanagari font has no Latin punctuation
     if hook:
-        hf = ImageFont.truetype(f'{font_dir}/' + ('NotoDeva.ttf' if lang == 'hi' else 'Inter-ExtraBold.otf'), 92 if lang == 'hi' else 84, layout_engine=lay)
+        hook = re.sub(r'^(भाग|Part)\s*\d+\s*', '', hook).strip()   # the part number goes in its own badge
+        hf = ImageFont.truetype(f'{font_dir}/' + ('NotoDeva.ttf' if lang == 'hi' else 'Inter-ExtraBold.otf'), 104 if lang == 'hi' else 92, layout_engine=lay)
         dr = ImageDraw.Draw(Image.new('RGBA', (10, 10))); hl, cur = [], ''
         for w in hook.split():
             t2 = (cur + ' ' + w).strip()
             if dr.textlength(t2, font=hf) > 900 and cur: hl.append(cur); cur = w
             else: cur = t2
-        hl.append(cur); lh = int(hf.size * 1.4); bh = lh * len(hl) + 120
+        hl.append(cur); lh = int(hf.size * 1.4); top = 130 if PART else 60; bh = lh * len(hl) + top + 60
         hi_ = Image.new('RGBA', (W, bh), (0, 0, 0, 0)); g = Image.new('L', (W, bh), 0); gd = ImageDraw.Draw(g)
         for y in range(bh): gd.line((0, y, W, y), fill=int(175 * math.sin(math.pi * y / bh)))
         hi_.paste(Image.new('RGBA', (W, bh), (12, 6, 4, 255)), (0, 0), g); d3 = ImageDraw.Draw(hi_)
         for i, l in enumerate(hl):
-            y = 60 + lh * i + lh / 2
+            y = top + lh * i + lh / 2
             d3.text((W / 2, y + 4), l, font=hf, fill=(0, 0, 0, 200), anchor='mm', stroke_width=6, stroke_fill=(0, 0, 0, 200))
             d3.text((W / 2, y), l, font=hf, fill=(255, 226, 150, 255) if i == len(hl) - 1 else (255, 255, 255, 255), anchor='mm', stroke_width=3, stroke_fill=(40, 15, 5, 255))
+        if PART:   # saffron 'भाग 1/3' badge above the title, like series covers
+            bf = ImageFont.truetype(f'{font_dir}/' + ('NotoDeva.ttf' if lang == 'hi' else 'Inter-ExtraBold.otf'), 54, layout_engine=lay)
+            nf = ImageFont.truetype(f'{font_dir}/Inter-ExtraBold.otf', 48)   # the Devanagari font has no Latin digits or '/'
+            w1 = 'भाग ' if lang == 'hi' else 'PART '; w2 = f'{PART[0]}' + (f'/{PART[1]}' if PART[1] else '')
+            f1 = bf if lang == 'hi' else nf; l1, l2 = d3.textlength(w1, font=f1), d3.textlength(w2, font=nf)
+            bw_ = int(l1 + l2) + 70; x = (W - bw_) // 2 + 35
+            d3.rounded_rectangle(((W - bw_) // 2, 30, (W + bw_) // 2, 112), radius=41, fill=(226, 92, 30, 255), outline=(255, 226, 150, 255), width=3)
+            d3.text((x, 71), w1, font=f1, fill=(255, 255, 255, 255), anchor='lm'); d3.text((x + l1, 73), w2, font=nf, fill=(255, 255, 255, 255), anchor='lm')
         hook_img = np.asarray(hi_, dtype=np.float32)
-    HOOK_T = min(2.8, times[0][1] if times else 2.8)
+    HOOK_T = max(2.8, min(3.6, times[0][1] if times else 2.8))
 
     def paste(f, im, x0, y0, a=1.0):
         h, w = im.shape[:2]; al = im[..., 3:4] / 255 * a

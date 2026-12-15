@@ -83,7 +83,19 @@ def new_story(root, used_ids, example, models=('gemini-3.6-flash', 'gemini-2.5-f
         brief = f"STORY: {seed['topic']}\nFACTS (use only these): {seed['facts']}\nSOURCE: {seed['source']}"
         if seed.get('hook_hi'):
             brief += (f"\nLINE 1 must be: {seed['hook_hi']} / {seed['hook_en']}"
-                      f"\nLINE 8 lesson must be: {seed['value_hi']} / {seed['value_en']}")
+                      f"\nThe second-last line's lesson must be: {seed['value_hi']} / {seed['value_en']}")
+        if seed.get('part'):
+            p, n = seed['part'], seed['parts']
+            brief += (f"\nSERIES: this is part {p} of {n} of the series '{seed['series_hi']}' / '{seed['series_en']}'. Tell ONLY this part's facts."
+                      f"\ntitle_hi must start with 'भाग {p}: ' and title_en with 'Part {p}: '.")
+            if p < n:
+                brief += (f"\nCLIFFHANGER: the LAST line must stop at the most exciting moment and tease part {p + 1} without telling it, e.g. "
+                          f"'आगे क्या हुआ? भाग {p + 1} में… फॉलो करें ताकि छूटे नहीं' / 'What happened next? Part {p + 1}… follow so you don't miss it'.")
+            else:
+                brief += "\nThis is the FINAL part: end with the reveal and a question that makes people comment."
+            if p > 1:
+                brief += "\nLINE 1 must hook a brand-new viewer on its own (they may not have seen the earlier parts)."
+
     else:
         brief = ("STORY: choose ONE well-known story from the Ramayana, Mahabharata, Bhagavata Purana or Shiva Purana that is NOT "
                  f"one of these already told: {', '.join(sorted(used_ids))}. Use only details you are sure of and name its exact source.")
@@ -99,6 +111,7 @@ def new_story(root, used_ids, example, models=('gemini-3.6-flash', 'gemini-2.5-f
                     slug = re.sub(r'[^a-z0-9]+', '-', s['title_en'].lower()).strip('-')[:40] or 'katha'
                     s['id'] = f'{n:03d}-auto-{slug}'
                     if seed: s['sources'] = [seed['source']]; s['topic'] = seed['topic']
+                    if seed and seed.get('part'): s['part'], s['parts'], s['series_hi'] = seed['part'], seed['parts'], seed['series_hi']
                     log(f'   new story written by {name}: {s["title_en"]}')
                     return s, seed
                 log(f'   {name}: answer did not pass the checks, retrying')
