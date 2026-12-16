@@ -34,13 +34,15 @@ def check(version='v25.0'):
 def upload(video, caption, version='v25.0', ai=True, log=print):
     """Instagram's upload server sometimes answers ProcessingFailedError on the first try; a fresh attempt usually works."""
     last = None
-    for attempt in range(3):
+    waits = [60, 180, 420]   # Instagram's upload server often recovers after a few minutes
+    for attempt in range(4):
         try:
             return _upload_once(video, caption, version, ai, log)
         except RuntimeError as e:
             last = e
             if 'ProcessingFailedError' not in str(e) and 'upload failed' not in str(e): raise
-            log(f'  instagram: attempt {attempt + 1} failed ({str(e)[:80]}), retrying in 30 s'); time.sleep(30)
+            if attempt == 3: break
+            log(f'  instagram: attempt {attempt + 1} failed ({str(e)[:80]}), retrying in {waits[attempt]} s'); time.sleep(waits[attempt])
     raise last
 
 
