@@ -15,6 +15,10 @@ on:
         description: 'Only make the video, do not post'
         type: boolean
         default: false
+      voice:
+        description: 'Test another Hindi voice (e.g. hi-IN-MadhurNeural); empty = the normal voice'
+        type: string
+        default: ''
       timer:
         description: 'Started by the outside 7:00/19:00 timer: post only if this slot is not done yet'
         type: boolean
@@ -70,6 +74,7 @@ jobs:
           YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
           IG_USER_ID: ${{ secrets.IG_USER_ID }}
           IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+          VOICE_HI: ${{ inputs.voice }}
         run: |
           ARGS=""
           if [ -n "${{ inputs.story }}" ]; then ARGS="$ARGS --story ${{ inputs.story }}"; fi
