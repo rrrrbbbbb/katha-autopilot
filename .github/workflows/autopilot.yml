@@ -90,6 +90,13 @@ jobs:
           retention-days: 7
           if-no-files-found: ignore
 
+      - name: Small preview of a dry run (kept in previews/)
+        if: always() && steps.gate.outputs.skip != 'true' && inputs.dry_run
+        run: |
+          mkdir -p previews
+          for f in out/*/*.mp4; do [ -f "$f" ] && ffmpeg -v error -y -i "$f" -vf scale=540:-2 -c:v libx264 -preset veryfast -crf 28 -c:a aac -b:a 96k "previews/$(basename "$f" .mp4)-small.mp4"; done
+          true
+
       - name: Remember what was posted
         if: always() && steps.gate.outputs.skip != 'true'
         run: |
@@ -98,6 +105,7 @@ jobs:
           git add posted.json
           [ -f topics_used.json ] && git add topics_used.json || true
           [ -d auto_stories ] && git add auto_stories || true
+          ls previews/*-small.mp4 >/dev/null 2>&1 && git add previews/*-small.mp4 || true
           [ -d previews ] && git add previews || true
           [ -d branding ] && git add branding || true
           [ -d manual_images ] && git add manual_images || true
