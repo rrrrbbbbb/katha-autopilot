@@ -57,7 +57,9 @@ def make(lines, voice, rate, out_dir, offline=False, log=print, speed=1.0):
         if offline:
             clip = np.zeros(int(max(1.6, len(text) / 13) * SR), np.float32)
         elif voice.endswith('Neural'):
-            clip = _say_edge(text, voice, rate, os.path.join(out_dir, f'line{i:02d}.mp3'))
+            try: clip = _say_edge(text, voice, rate, os.path.join(out_dir, f'line{i:02d}.mp3'))
+            except Exception as e:   # Edge voice unreachable: use the offline voice so the reel still goes out
+                log(f'  edge voice failed ({str(e)[:60]}), using offline voice'); clip = _say_kokoro(text, 'hm_omega', 1.2)
         else:
             clip = _say_kokoro(text, voice, speed)
         if not offline:

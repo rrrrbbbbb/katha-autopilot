@@ -1,8 +1,8 @@
 {
  "language": "hi",
- "voice_hi": "hm_omega",
+ "voice_hi": "hi-IN-MadhurNeural",
  "voice_en": "bm_george",
- "voice_rate": "+4%",
+ "voice_rate": "+8%",
  "style_prompt": "warm Indian storybook illustration, hand-painted gouache and soft watercolour, cute expressive characters with big friendly eyes and rounded shapes (demons, Ravana and villains look stern, dark and menacing, not cute), soft peach, terracotta, saffron and dusty rose colour palette, gentle warm evening light, detailed ornate Indian temple and village backgrounds, flat painterly texture like a premium children's picture book, vertical 9:16 composition, full scene with the main characters in the middle, ancient Indian setting, no modern clothing, no text, no letters, no watermark, not photorealistic, not 3D, no blood",
  "image_model": "flux",
  "post_youtube": true,
