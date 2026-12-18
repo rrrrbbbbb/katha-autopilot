@@ -47,10 +47,11 @@ def main():
         due_topic = writer.due_topic(ROOT, today)
         if due_topic and not any(s.get('post_on') for s in left):
             left = []   # a festival topic is due today: write it now
-        retry = [p['id'] for p in state['posted'] if p.get('instagram_error') and not p.get('instagram') and p.get('youtube')]
+        retry = [p['id'] for p in state['posted'] if (p.get('instagram_error') and not p.get('instagram') and p.get('youtube'))
+                 or (p.get('youtube_error') and not p.get('youtube') and p.get('instagram'))]
         retry = [s for s in stories if s['id'] in retry]
         if retry:   # a reel that reached YouTube but not Instagram goes to Instagram first
-            story = retry[0]; log(f"Retrying Instagram for {story['id']}")
+            story = retry[0]; log(f"Retrying the platform that failed for {story['id']}")
         elif left:
             story = left[0]
         elif cfg.get('auto_write', True):
@@ -109,6 +110,7 @@ def main():
 
     # 5 · post
     title = story[f'title_{lang}']; tags = story[f'tags_{lang}']
+    if isinstance(tags, list): tags = ' '.join('#' + str(t).lstrip('#').replace(' ', '') for t in tags)   # the writer sometimes returns a list
     src = ' · '.join(story.get('sources', []))
     desc = f"{title}\n\n{' '.join(lines)}\n\n{cfg.get('description_footer_' + lang, '')}\n\n{'स्रोत' if lang == 'hi' else 'Source'}: {src}\n\n{tags}"
     caption = f"{title}\n\n{cfg.get('description_footer_' + lang, '')}\n\n{tags}"
