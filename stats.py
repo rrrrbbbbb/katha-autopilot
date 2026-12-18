@@ -4,6 +4,8 @@ out = {'youtube': [], 'instagram': [], 'errors': []}
 # Instagram: every reel with likes/comments, plus reel insights where the token allows them
 try:
     import instagram
+    cfg = json.load(open('config.json', encoding='utf-8'))
+    if cfg.get('instagram_user_id') and not os.environ.get('IG_USER_ID', '').strip(): os.environ['IG_USER_ID'] = str(cfg['instagram_user_id'])
     base, uid, tok = instagram._account('v25.0')
     r = requests.get(f'{base}/{uid}/media', params={'fields': 'id,caption,timestamp,like_count,comments_count,permalink', 'limit': 50, 'access_token': tok}, timeout=60).json()
     for m in r.get('data', []):
