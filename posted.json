@@ -145,6 +145,13 @@
    "date": "2026-12-17T13:36+00:00",
    "youtube": "gTl2mUjE-aM",
    "instagram": "17984214674917128"
+  },
+  {
+   "id": "029-auto-why-no-weddings-in-kharmas",
+   "lang": "hi",
+   "date": "2026-12-18T01:54+00:00",
+   "youtube_error": "'list' object has no attribute 'split'",
+   "instagram": "17905940460609717"
   }
  ]
 }
