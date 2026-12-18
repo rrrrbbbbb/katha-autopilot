@@ -1,0 +1,8 @@
+{
+ "youtube": [],
+ "instagram": [],
+ "errors": [
+  "instagram: {'message': \"Unsupported get request. Object with ID 'media' does not exist, cannot be loaded due to missing permissions, or does not support this operation. Please read the Graph API documentation at",
+  "youtube: <HttpError 403 when requesting https://youtube.googleapis.com/youtube/v3/channels?part=contentDetails%2Cstatistics&mine=true&alt=json returned \"Request had insufficient authentication scopes.\". Details: \"[{'message': 'Insufficient Permission', 'domain': 'global', 'reason': 'insufficientPermissions'}"
+ ]
+}
