@@ -7,7 +7,8 @@ W, H, FPS, XF = 1080, 1920, 24, 0.35
 DUST = True        # golden dust particles
 TOP_CAPS = False
 PARALLAX = False
-PART = None        # (part, parts) for a series: shows a 'भाग N' badge on the cover title    # 2.5D 'living picture' motion from a depth map: near things move more than the background   # small caption pill near the top (storybook style) instead of the big lower-third box
+PART = None
+COVER_TITLE = True   # big title card over the first seconds (PART adds a 'भाग N' badge)
 CAP_Y = 1360   # lower third: keeps faces in the painting clear (above Instagram's bottom buttons)
 
 
@@ -135,7 +136,7 @@ def render(images, shots, times, dur, lines_text, lang, font_dir, audio, out, ha
     import unicodedata; hook = ''.join(ch for ch in hook if unicodedata.category(ch) != 'So').strip()   # symbols/emoji the font cannot draw
     hook = re.sub(r'^(भाग|Part)\s*\d+\s*:?\s*', '', hook).strip()   # the part number goes in its own badge
     if lang == 'hi': hook = re.sub(r'[?!,:;\'"‘’“”…]', '', re.sub(r'[—–]', ' ', hindi_text(hook))).strip()   # the Devanagari font has no Latin punctuation
-    if hook:
+    if hook and COVER_TITLE:
         hf = ImageFont.truetype(f'{font_dir}/' + ('NotoDeva.ttf' if lang == 'hi' else 'Inter-ExtraBold.otf'), 104 if lang == 'hi' else 92, layout_engine=lay)
         dr = ImageDraw.Draw(Image.new('RGBA', (10, 10))); hl, cur = [], ''
         for w in hook.split():

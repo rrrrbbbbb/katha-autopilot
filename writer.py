@@ -17,7 +17,7 @@ Rules:
 - lines_hi: natural spoken Hindi in Devanagari (not a word-for-word translation). lines_en: the same lines in simple English. Same count.
 - Each line max 10 words. Spoken Hindi like a storyteller talking to a friend, not textbook Hindi. Respectful tone. No gore, no fear-mongering, no invented quotes, no claims beyond the facts given.
 - If a detail is a popular tradition rather than scripture, say so ("लोक कथा कहती है" / "Popular tradition says").
-- prompts: exactly 12 English image prompts, one per line, describing characters, action, setting and mood; no text in images; no blood.
+- prompts: exactly 12 English image prompts, one per line. Every prompt is a DRAMATIC MOMENT with action or strong emotion (leaping, fighting, falling, crying, roaring, shock on a face, a weapon flying, a god appearing in light); never characters just standing or posing. Prompt 1 must be the most dramatic, eye-catching image of the whole story. Describe the characters, the action, setting and mood; no text in images; no blood.
   Describe recurring characters the same way in every prompt (e.g. "Lord Hanuman, golden-brown fur, golden crown, red dhoti").
 - shots: 12 integers 0,1,2,...,11 (one picture per line).
 - title_hi / title_en: short hook titles with one emoji. tags: 6-8 hashtags ending with #Shorts.
