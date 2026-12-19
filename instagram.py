@@ -46,9 +46,10 @@ def upload(video, caption, version='v25.0', ai=True, log=print):
     raise last
 
 
-def _upload_once(video, caption, version='v25.0', ai=True, log=print):
+def _upload_once(video, caption, version='v25.0', ai=True, log=print, kind='REELS'):
     g, ig, tok = _account(version)
-    data = {'media_type': 'REELS', 'upload_type': 'resumable', 'caption': caption[:2150], 'share_to_feed': 'true', 'access_token': tok}
+    data = {'media_type': kind, 'upload_type': 'resumable', 'access_token': tok}
+    if kind == 'REELS': data.update(caption=caption[:2150], share_to_feed='true')
     if ai: data['is_ai_generated'] = 'true'
     r = requests.post(f'{g}/{ig}/media', data=data, timeout=60)
     if r.status_code != 200 and ai:  # older API versions may not know is_ai_generated
@@ -60,7 +61,7 @@ def _upload_once(video, caption, version='v25.0', ai=True, log=print):
     with open(video, 'rb') as fh:
         u = requests.post(uri, headers={'Authorization': f'OAuth {tok}', 'offset': '0', 'file_size': str(size)}, data=fh, timeout=600)
     if u.status_code != 200: raise RuntimeError(f'instagram upload failed: HTTP {u.status_code} {u.text[:400]}')
-    log('  instagram: video uploaded, processing...')
+    log(f'  instagram: {kind.lower()} uploaded, processing...')
     for _ in range(60):
         s = requests.get(f'{g}/{cid}', params={'fields': 'status_code,status', 'access_token': tok}, timeout=60).json()
         code = s.get('status_code')
@@ -72,5 +73,18 @@ def _upload_once(video, caption, version='v25.0', ai=True, log=print):
     p = requests.post(f'{g}/{ig}/media_publish', data={'creation_id': cid, 'access_token': tok}, timeout=120)
     if p.status_code != 200: raise RuntimeError(f'instagram publish failed: HTTP {p.status_code} {p.text[:400]}')
     mid = p.json()['id']
-    log(f'  instagram: published media {mid}')
+    log(f'  instagram: published {kind.lower()} {mid}')
     return mid
+
+
+def story(video, version='v25.0', ai=True, log=print):
+    """Share the reel to the account's Story too: followers see it at the top of their app."""
+    return _upload_once(video, '', version, ai, log, kind='STORIES')
+
+
+def comment(media_id, text, version='v25.0'):
+    """First comment under the reel (a question), which invites people to answer."""
+    g, ig, tok = _account(version)
+    r = requests.post(f'{g}/{media_id}/comments', data={'message': text[:300], 'access_token': tok}, timeout=60)
+    if r.status_code != 200: raise RuntimeError(f'instagram comment failed: HTTP {r.status_code} {r.text[:200]}')
+    return r.json().get('id')

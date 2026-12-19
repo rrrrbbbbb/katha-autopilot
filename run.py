@@ -154,6 +154,12 @@ def main():
     elif cfg.get('post_instagram') and instagram.configured():
         try:
             rec['instagram'] = instagram.upload(video, caption, cfg.get('instagram_api_version', 'v25.0'), cfg.get('ai_disclosure', True), log); ok = True
+            if cfg.get('instagram_comment', True):   # extras: never stop the post if they fail
+                try: instagram.comment(rec['instagram'], '👇 ' + story[f'lines_{lang}'][-1] + ' कमेंट में बताइए 🙏', cfg.get('instagram_api_version', 'v25.0')); log('   instagram: question comment added')
+                except Exception as e: log(f'   instagram comment skipped: {str(e)[:120]}')
+            if cfg.get('instagram_story', True):
+                try: rec['instagram_story'] = instagram.story(video, cfg.get('instagram_api_version', 'v25.0'), cfg.get('ai_disclosure', True), log)
+                except Exception as e: log(f'   instagram story skipped: {str(e)[:120]}')
         except Exception as e:
             rec['instagram_error'] = str(e)[:300]; traceback.print_exc()
     else:
