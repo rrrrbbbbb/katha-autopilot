@@ -51,6 +51,12 @@ def _pollinations(prompt):
     return r.json()['choices'][0]['message']['content']
 
 
+def _why(s):
+    if not s: return 'no JSON'
+    try: return f"lines {len(s.get('lines_hi', []))}/{len(s.get('lines_en', []))}, shots {len(s.get('shots', []))}, prompts {len(s.get('prompts', []))}, longest line {max(len(l.split()) for l in s['lines_hi'] + s['lines_en'])} words"
+    except Exception as e: return str(e)[:80]
+
+
 def _valid(s):
     try:
         assert len(s['lines_hi']) == len(s['lines_en']) == len(s['shots']) and 9 <= len(s['lines_hi']) <= 14
@@ -118,7 +124,7 @@ def new_story(root, used_ids, example, models=('gemini-3.6-flash', 'gemini-2.5-f
                     if seed and seed.get('part'): s['part'], s['parts'], s['series_hi'] = seed['part'], seed['parts'], seed['series_hi']
                     log(f'   new story written by {name}: {s["title_en"]}')
                     return s, seed
-                log(f'   {name}: answer did not pass the checks, retrying')
+                log(f'   {name}: answer did not pass the checks, retrying ({_why(s)})')
             except Exception as e:
                 log(f'   {name}: {str(e)[:120]}')
         time.sleep(20)

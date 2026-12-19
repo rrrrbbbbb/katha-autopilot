@@ -34,6 +34,9 @@ def main():
         import cleanup; cleanup.run(log); return
     if a.story == '__cftest__':
         import cftest; cftest.run(log); return
+    if a.story == '__writetest__':   # write the next story without saving it, to check the writer
+        s, sd = writer.new_story(ROOT, {s['id'] for s in stories}, next((s for s in stories if s['id'] == '012-markandeya'), stories[0]), tuple(cfg.get('writer_models', ['gemini-3.6-flash'])), log)
+        log(json.dumps(s, ensure_ascii=False, indent=1)); return
     if a.story == '__gemtest__':
         import gemimg; gemimg.test(log); return
     if a.story == '__branding__':
