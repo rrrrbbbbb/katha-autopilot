@@ -43,7 +43,7 @@ def write_ahead(today):
     cfg = json.load(open(f'{ROOT}/config.json', encoding='utf-8'))
     for seed in seeds:
         all_s = stories()
-        s, sd = writer.new_story(ROOT, {x['id'] for x in all_s}, all_s[0], tuple(cfg.get('writer_models', ['gemini-3.6-flash'])), print, seed=seed)
+        s, sd = writer.new_story(ROOT, {x['id'] for x in all_s}, next((x for x in all_s if x['id'] == '012-markandeya'), all_s[0]), tuple(cfg.get('writer_models', ['gemini-3.6-flash'])), print, seed=seed)
         if sd and sd.get('post_on'): s['post_on'] = sd['post_on']
         os.makedirs(f'{ROOT}/auto_stories', exist_ok=True)
         json.dump(s, open(f"{ROOT}/auto_stories/{s['id']}.json", 'w', encoding='utf-8'), indent=1, ensure_ascii=False)

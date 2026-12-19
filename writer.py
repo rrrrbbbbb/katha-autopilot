@@ -7,20 +7,24 @@ import requests
 
 RULES = """
 Image prompts: never use similes that name an object (like 'like an umbrella'): the image model will draw that object. Each image prompt shows ONE main divine figure (two gods in one picture get mixed up); start the prompt with that figure's name. Name every character, and say clearly who does what (who kneels, who blesses) and each one's skin colour.
-You write scripts for 45-55 second vertical devotional reels about Hindu scriptures for an Indian audience.
+You write scripts for 35-45 second vertical devotional reels about Hindu scriptures for an Indian audience.
+This follows the channel's best reel (992 views): "एक 16 साल का बालक, जिसने स्वयं मृत्यु को हरा दिया।" — an unlikely hero, an impossible feat, God's miracle, a chant to comment.
 Write in the style of the EXAMPLE. Output ONLY one JSON object with exactly these keys:
 id, title_hi, title_en, lines_hi, lines_en, shots, prompts, tags_hi, tags_en, sources.
 Rules:
-- 12 SHORT lines (max 10 words each, one new scene every 2-3 seconds) in this shape: line 1 = MYSTERY HOOK, max 8 words, with the most shocking fact of the story up front (a 'why' question, a contradiction or a hidden fact; never 'today I will tell you');
-  line 2 = deepen the mystery; lines 3-10 = the story, fast, one picture-worthy moment per line, with small surprising details;
-  line 11 = the reveal plus a VALUE lesson for today's life; line 12 = a question that makes people comment or tag someone.
+- EXACTLY 9 lines, about 95 Hindi words in total, in this shape:
+  line 1 = HOOK as a statement, not a question: "एक [unlikely hero], जिसने [impossible feat]" style, max 10 words (e.g. "एक बूढ़ा पक्षी, जिसने अकेले रावण से युद्ध किया।");
+  line 2 = the stakes: a deadline, a curse, a danger or a terrible choice;
+  lines 3-7 = the story, fast, rising tension, one strong picture per line, building to the miracle or twist;
+  line 8 = the miracle / reveal, with the lesson in a few words inside it (never start a line with 'सीख:');
+  line 9 = a devotional call that is easy to comment: a short chant or jaikara plus 'कमेंट में लिखिए ...' (e.g. "कमेंट में लिखिए 'हर हर महादेव'"). No long reflective questions.
 - lines_hi: natural spoken Hindi in Devanagari (not a word-for-word translation). lines_en: the same lines in simple English. Same count.
 - Each line max 10 words. Spoken Hindi like a storyteller talking to a friend, not textbook Hindi. Respectful tone. No gore, no fear-mongering, no invented quotes, no claims beyond the facts given.
 - If a detail is a popular tradition rather than scripture, say so ("लोक कथा कहती है" / "Popular tradition says").
-- prompts: exactly 12 English image prompts, one per line. Every prompt is a DRAMATIC MOMENT with action or strong emotion (leaping, fighting, falling, crying, roaring, shock on a face, a weapon flying, a god appearing in light); never characters just standing or posing. Prompt 1 must be the most dramatic, eye-catching image of the whole story. Describe the characters, the action, setting and mood; no text in images; no blood.
+- prompts: exactly 9 English image prompts, one per line. Every prompt is a DRAMATIC MOMENT with action or strong emotion (leaping, fighting, falling, crying, roaring, shock on a face, a weapon flying, a god appearing in light); never characters just standing or posing. Prompt 1 must be the most dramatic, eye-catching image of the whole story. Describe the characters, the action, setting and mood; no text in images; no blood.
   Describe recurring characters the same way in every prompt (e.g. "Lord Hanuman, golden-brown fur, golden crown, red dhoti").
-- shots: 12 integers 0,1,2,...,11 (one picture per line).
-- title_hi / title_en: short hook titles with one emoji. tags: 6-8 hashtags ending with #Shorts.
+- shots: 9 integers 0,1,2,...,8 (one picture per line).
+- title_hi / title_en: short hook titles with one emoji, built like '16 साल के बालक ने यमराज को कैसे हराया?': a number or an unlikely hero + a mighty opponent or impossible feat. tags: 6-8 hashtags ending with #Shorts.
 - sources: list of the scripture references given (or the ones you are sure of)."""
 
 
@@ -83,7 +87,7 @@ def new_story(root, used_ids, example, models=('gemini-3.6-flash', 'gemini-2.5-f
         brief = f"STORY: {seed['topic']}\nFACTS (use only these): {seed['facts']}\nSOURCE: {seed['source']}"
         if seed.get('hook_hi'):
             brief += (f"\nLINE 1 must be: {seed['hook_hi']} / {seed['hook_en']}"
-                      f"\nThe second-last line's lesson must be: {seed['value_hi']} / {seed['value_en']}")
+                      f"\nLine 8 should carry this lesson in a few words: {seed['value_hi']} / {seed['value_en']}")
         if seed.get('part'):
             p, n = seed['part'], seed['parts']
             brief += (f"\nSERIES: this is part {p} of {n} of the series '{seed['series_hi']}' / '{seed['series_en']}'. Tell ONLY this part's facts."

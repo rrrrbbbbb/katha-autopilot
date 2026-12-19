@@ -56,7 +56,7 @@ def main():
             story = left[0]
         elif cfg.get('auto_write', True):
             log('Story bank empty: writing a new story automatically')
-            story, seed = writer.new_story(ROOT, {s['id'] for s in stories}, stories[0], tuple(cfg.get('writer_models', ['gemini-3.6-flash', 'gemini-2.5-flash'])), log)
+            story, seed = writer.new_story(ROOT, {s['id'] for s in stories}, next((s for s in stories if s['id'] == '012-markandeya'), stories[0]), tuple(cfg.get('writer_models', ['gemini-3.6-flash', 'gemini-2.5-flash'])), log)
             os.makedirs(f'{ROOT}/auto_stories', exist_ok=True)
             json.dump(story, open(f"{ROOT}/auto_stories/{story['id']}.json", 'w', encoding='utf-8'), indent=1, ensure_ascii=False)
             if seed:
