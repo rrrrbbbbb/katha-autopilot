@@ -17,7 +17,7 @@ Rules:
   line 2 = the stakes: a deadline, a curse, a danger or a terrible choice;
   lines 3-7 = the story, fast, rising tension, one strong picture per line, building to the miracle or twist;
   line 8 = the miracle / reveal, with the lesson in a few words inside it (never start a line with 'सीख:');
-  line 9 = a devotional call that is easy to comment: a short chant or jaikara plus 'कमेंट में लिखिए ...' (e.g. "कमेंट में लिखिए 'हर हर महादेव'"). No long reflective questions.
+  line 9 = a devotional call that is easy to comment: a short chant or jaikara plus 'कमेंट में लिखिए ...' (e.g. "कमेंट में लिखिए 'हर हर महादेव'"); the chant must fit the story's deity or hero (जय श्री राम, जय बजरंगबली, राधे राधे, जय श्री कृष्ण, हर हर महादेव, जय माता दी, गणपति बप्पा मोरया). No long reflective questions.
 - lines_hi: natural spoken Hindi in Devanagari (not a word-for-word translation). lines_en: the same lines in simple English. Same count.
 - Each line max 10 words. Spoken Hindi like a storyteller talking to a friend, not textbook Hindi. Respectful tone. No gore, no fear-mongering, no invented quotes, no claims beyond the facts given.
 - If a detail is a popular tradition rather than scripture, say so ("लोक कथा कहती है" / "Popular tradition says").
