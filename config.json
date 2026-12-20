@@ -29,5 +29,6 @@
  "dust": false,
  "parallax": true,
  "cover_title": false,
- "instagram_comment": false
+ "instagram_comment": false,
+ "youtube_evening_only": true
 }

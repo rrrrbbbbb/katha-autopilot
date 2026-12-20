@@ -143,6 +143,8 @@ def main():
     prev = next((p for p in reversed(state['posted']) if p['id'] == story['id']), {})
     if prev.get('youtube'):   # a retry for a platform that failed: don't upload to YouTube twice
         rec['youtube'] = prev['youtube']; ok = True; log(f"   youtube: already uploaded ({prev['youtube']})")
+    elif cfg.get('youtube_evening_only') and (datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(hours=5, minutes=30)).hour < 13:
+        rec['youtube_skipped'] = 'morning'; log('   youtube: skipped (YouTube gets one reel a day, in the evening)')
     elif cfg.get('post_youtube') and youtube.configured():
         try:
             yt_title = title if '#shorts' in title.lower() else f'{title} #Shorts'
