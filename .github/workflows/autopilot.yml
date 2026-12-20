@@ -90,6 +90,18 @@ jobs:
           retention-days: 7
           if-no-files-found: ignore
 
+      - name: Morning reel for a hand upload to YouTube from the phone
+        if: always() && steps.gate.outputs.skip != 'true' && !inputs.dry_run
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          H=$(TZ=Asia/Kolkata date +%H)
+          if [ "$H" -lt 13 ]; then
+            gh release view phone >/dev/null 2>&1 || gh release create phone -t "Reels for hand upload" -n "Morning reels to upload to YouTube from the phone"
+            for f in out/*/*.mp4; do [ -f "$f" ] && cp "$f" "/tmp/$(TZ=Asia/Kolkata date +%Y-%m-%d)-morning.mp4" && gh release upload phone "/tmp/$(TZ=Asia/Kolkata date +%Y-%m-%d)-morning.mp4" --clobber; done
+          fi
+          true
+
       - name: Small preview of a dry run (kept in previews/)
         if: always() && steps.gate.outputs.skip != 'true' && inputs.dry_run
         run: |
