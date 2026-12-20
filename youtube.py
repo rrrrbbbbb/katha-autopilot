@@ -26,7 +26,7 @@ def upload(video, title, description, tags, privacy='public', category='27', ai=
                         client_id=os.environ['YT_CLIENT_ID'].strip(), client_secret=os.environ['YT_CLIENT_SECRET'].strip(),
                         scopes=['https://www.googleapis.com/auth/youtube.upload'])
     yt = build('youtube', 'v3', credentials=creds, cache_discovery=False)
-    body = {'snippet': {'title': title[:100], 'description': description[:4900], 'tags': tags[:15], 'categoryId': category},
+    body = {'snippet': {'title': title[:100], 'description': description[:4900], 'tags': tags[:15], 'categoryId': category, 'defaultLanguage': 'hi', 'defaultAudioLanguage': 'hi'},
             'status': {'privacyStatus': privacy, 'selfDeclaredMadeForKids': False, 'containsSyntheticMedia': bool(ai)}}
     req = yt.videos().insert(part='snippet,status', body=body, media_body=MediaFileUpload(video, mimetype='video/mp4', resumable=True, chunksize=8 * 1024 * 1024))
     resp = None
