@@ -44,7 +44,7 @@ def outlined(d, xy, text, font, fill, sw=6):
     d.text(xy, text, font=font, fill=fill, anchor='mm', stroke_width=sw, stroke_fill=(20, 10, 0))
 
 def caption(base, text, key):
-    d = ImageDraw.Draw(base); text = hindi_text(text); key = hindi_text(key)
+    d = ImageDraw.Draw(base); text = hindi_text(text).replace(',', ''); key = hindi_text(key)
     words, rows, cur = text.split(' '), [], []
     for w in words:
         if d.textlength(' '.join(cur + [w]), font=fcap) > 880 and cur: rows.append(cur); cur = [w]
