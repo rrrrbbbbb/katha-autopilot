@@ -17,13 +17,13 @@ jobs:
       - run: |
           sudo apt-get update -qq
           sudo apt-get install -y -qq ffmpeg libraqm0 libfribidi0 libharfbuzz0b
-          pip install -q -r requirements.txt
+          pip install -q -r requirements.txt rembg onnxruntime
       - env:
           CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
           CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
           POLLINATIONS_TOKEN: ${{ secrets.POLLINATIONS_TOKEN }}
-        run: python -u trial.py
+        run: python -u trial_anim.py
       - run: |
           git config user.name "katha-autopilot"; git config user.email "autopilot@users.noreply.github.com"
-          git add -f previews/trial.mp4 trial/img
+          git add -f previews/trial.mp4 trial/anim
           git commit -m "style trial" && git pull --rebase -q && git push
