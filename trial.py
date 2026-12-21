@@ -4,16 +4,19 @@ import os, subprocess
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont, features
 import images, voice
+images.CF_MODEL = '@cf/black-forest-labs/flux-2-klein-9b'   # best model for every trial picture
 from render import hindi_text
 
 W, H, FPS, XF = 1080, 1920, 30, 0.5
-STYLE = ('traditional Indian miniature painting, warm painted storybook illustration, soft oil-lamp and golden '
-         'hour glow, earthy terracotta ochre and gold palette, gentle textured brushwork, expressive devotional '
-         'faces, detailed ancient Indian temple setting, vertical 9:16, no text, no letters, no watermark')
+STYLE = ('classic Indian devotional painting, soft painterly gouache book illustration, realistic human proportions, '
+         'gentle graceful faces, warm diya oil-lamp light, deep blue night or warm sunset tones, ochre terracotta and gold, '
+         'fine detail on clothes and jewellery, calm cinematic composition, vertical 9:16, no text, no letters, no watermark, '
+         'not cartoon, not anime, not 3D')
+BOY = 'a slim 16-year-old Indian boy sage with short black hair, bare chest, saffron dhoti, rudraksha beads'
 PROMPTS = [
-    'a young boy sage Markandeya, about 16 years old, saffron dhoti, hugging a stone Shiva lingam inside a lamp-lit stone temple, eyes closed in prayer',
-    'Yamraj the god of death, dark green skin, crown, riding a black buffalo, throwing a rope noose toward the boy hugging the Shiva lingam, temple doorway',
-    'Lord Shiva bursting out of the Shiva lingam in fierce blue form with trident, golden light filling the temple, the boy safe at his feet, Yamraj falling back',
+    f'{BOY}, sitting on the stone floor with both arms wrapped tightly around a black stone Shiva lingam, eyes closed, tears, small lamp-lit ancient stone temple at night, only one person in the picture',
+    f'Yamraj the god of death standing at the temple door, dark green skin, golden crown, angry red eyes, throwing a long rope noose; inside, {BOY} clings to the black Shiva lingam; the noose falls around both the boy and the lingam',
+    f'Lord Shiva rising out of the black Shiva lingam, blue skin, matted hair with crescent moon, trident raised, blazing golden light; {BOY} kneels behind Shiva safely; Yamraj in green skin and crown thrown backwards onto the temple floor',
 ]
 LINES = [('16 साल में मौत तय थी, फिर भी यमराज हार गए', 'मौत'),
          ('बालक मार्कंडेय शिवलिंग से लिपट गए, और यमराज ने फंदा फेंका', 'फंदा'),
@@ -22,7 +25,15 @@ TITLE, SUB = 'यमराज भी हार गए', 'मार्कंड�
 
 os.makedirs('trial', exist_ok=True); os.makedirs('previews', exist_ok=True)
 pics = images.make(PROMPTS, STYLE, 'trial/img', seed=4242, strict=True)
-wav, times, dur = voice.make([hindi_text(l) for l, _ in LINES], 'hi-IN-MadhurNeural', '+8%', 'trial/voice')
+wav, times, dur = voice.make([hindi_text(l) for l, _ in LINES], 'hi-IN-SwaraNeural', '-6%', 'trial/voice')
+
+import wave
+with wave.open(wav) as w_: sr = w_.getframerate(); v = np.frombuffer(w_.readframes(w_.getnframes()), np.int16) / 32768
+t_ = np.arange(len(v)) / sr; drone = np.zeros_like(t_)
+for f0, amp in ((130.8, 1), (196.0, .6), (261.6, .5), (65.4, .7)):
+    for h in range(1, 6): drone += amp / h * np.sin(2 * np.pi * f0 * h * t_) * (0.6 + 0.4 * np.sin(2 * np.pi * (0.25 + h * .07) * t_))
+drone *= 0.06 / np.abs(drone).max() * np.minimum(1, np.minimum(t_, t_[-1] - t_) / 1.5)
+voice.write_wav(wav, v + drone)
 
 lay = ImageFont.Layout.RAQM if features.check('raqm') else ImageFont.Layout.BASIC
 F = lambda s: ImageFont.truetype('NotoDeva.ttf', s, layout_engine=lay)
