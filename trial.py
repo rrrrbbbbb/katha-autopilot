@@ -4,7 +4,6 @@ import os, subprocess
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont, features
 import images, voice
-images.CF_MODEL = '@cf/black-forest-labs/flux-2-klein-9b'   # best model for every trial picture
 from render import hindi_text
 
 W, H, FPS, XF = 1080, 1920, 30, 0.5
