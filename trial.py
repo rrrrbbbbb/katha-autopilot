@@ -31,7 +31,7 @@ BUBBLE = {1: 'मेरा बेटा', 4: 'चलो बालक', 5: 'म�
 TITLE, SUB = 'यमराज भी हार गए', 'मार्कंडेय की अनकही कथा'
 
 os.makedirs('trial', exist_ok=True); os.makedirs('previews', exist_ok=True)
-pics = images.make(PROMPTS, STYLE, 'trial/img', seed=4242, strict=True)
+pics = images.make(PROMPTS, STYLE, 'trial/img', seed=4242, strict=False)
 wav, times, dur = voice.make([hindi_text(l) for l, _, _ in LINES], 'hi-IN-SwaraNeural', '-6%', 'trial/voice')
 
 import wave
