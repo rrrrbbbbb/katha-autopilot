@@ -1,7 +1,7 @@
 """Animated explainer-style trial (posts nothing): flat 2D cut-out characters that move over separate
 backgrounds (walk, hop, pop-in, fall), drifting clouds, typewriter gold heading, pill captions with a
 yellow keyword, speech bubbles. Output: previews/trial.mp4"""
-import os, io, math, subprocess, unicodedata, wave
+import os, io, math, time, subprocess, unicodedata, wave
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont, ImageFilter, features
 import images, voice
@@ -42,18 +42,21 @@ TITLE, SUB = 'यमराज भी हार गए', 'मार्कंड�
 os.makedirs('trial/anim', exist_ok=True); os.makedirs('previews', exist_ok=True)
 sess = None
 art = {}
+OFF = set()
 for k, (style, desc) in ART.items():
     p = f'trial/anim/{k}.png'
     if not os.path.exists(p):
         w, h = (768, 1344) if k.startswith('b_') else (768, 1024)
-        for attempt in range(6):
-            try:
-                im = Image.open(io.BytesIO(images._cloudflare(f'{desc}. {style}', 777 + attempt, w, h, images.CF_MODEL))).convert('RGB'); break
-            except Exception as e:
-                print(k, 'cloudflare:', str(e)[:100])
-                im, err = images._get(f'{desc}. {style}', 777 + attempt, 'flux', os.environ.get('POLLINATIONS_TOKEN', ''), 'flux')
-                if im is not None: im = im.convert('RGB'); break
-                print(k, 'pollinations:', err)
+        for attempt in range(8):
+            if 'cf' not in OFF:
+                try:
+                    im = Image.open(io.BytesIO(images._cloudflare(f'{desc}. {style}', 777 + attempt, w, h, images.CF_MODEL))).convert('RGB'); break
+                except Exception as e:
+                    print(k, 'cloudflare:', str(e)[:100]); OFF.add('cf')
+            im, err = images._get(f'{desc}. {style}', 777 + attempt, 'flux', '', '')   # free Pollinations: 1 picture per 45 s
+            time.sleep(50)
+            if im is not None: im = im.convert('RGB'); break
+            print(k, 'pollinations:', str(err)[:120])
         else: raise SystemExit(f'{k}: no picture')
         if k.startswith('c_'):
             from rembg import remove, new_session
