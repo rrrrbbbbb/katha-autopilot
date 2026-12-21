@@ -8,14 +8,15 @@ images.CF_MODEL = '@cf/black-forest-labs/flux-2-klein-9b'   # best model for eve
 from render import hindi_text
 
 W, H, FPS, XF = 1080, 1920, 30, 0.5
-STYLE = ('classic Indian devotional painting, soft painterly gouache book illustration, realistic human proportions, '
-         'gentle graceful faces, warm diya oil-lamp light, deep blue night or warm sunset tones, ochre terracotta and gold, '
-         'fine detail on clothes and jewellery, calm cinematic composition, vertical 9:16, no text, no letters, no watermark, '
-         'not cartoon, not anime, not 3D')
+STYLE = ('Indian miniature painting in Pahari Kangra and Pichwai style, soft opaque gouache on handmade paper, '
+         'flat soft shading, fine thin outlines, delicate graceful faces with almond eyes, muted pastel palette of '
+         'indigo blue, saffron, soft pink, cream and gold, ornate patterned textiles and curtains, decorative floral details, '
+         'gentle diya glow, subtle paper texture, serene devotional mood, vertical 9:16, no text, no letters, no border, '
+         'no watermark, not comic, not cartoon, not anime, not 3D, not photo')
 BOY = 'a slim 16-year-old Indian boy sage with short black hair, bare chest, saffron dhoti, rudraksha beads'
 PROMPTS = [
-    f'{BOY}, sitting on the stone floor with both arms wrapped tightly around a black stone Shiva lingam, eyes closed, tears, small lamp-lit ancient stone temple at night, only one person in the picture',
-    f'Yamraj the god of death standing at the temple door, dark green skin, golden crown, angry red eyes, throwing a long rope noose; inside, {BOY} clings to the black Shiva lingam; the noose falls around both the boy and the lingam',
+    f'{BOY}, sitting on the stone floor with both arms wrapped tightly around a black stone Shiva lingam, eyes closed, tears, small lamp-lit ancient stone temple at night, only this one boy in the picture, no other people',
+    f'Yamraj the god of death standing at the temple door, dark green skin, golden crown, angry red eyes, throwing a long rope noose; inside, {BOY} clings to the black Shiva lingam; the noose falls around both the boy and the lingam, only these two figures, no Shiva, no other people',
     f'Lord Shiva rising out of the black Shiva lingam, blue skin, matted hair with crescent moon, trident raised, blazing golden light; {BOY} kneels behind Shiva safely; Yamraj in green skin and crown thrown backwards onto the temple floor',
 ]
 LINES = [('16 साल में मौत तय थी, फिर भी यमराज हार गए', 'मौत'),
