@@ -150,6 +150,12 @@ def main():
             yt_title = title if '#shorts' in title.lower() else f'{title} #Shorts'
             rec['youtube'] = youtube.upload(video, yt_title, desc, [t.lstrip('#') for t in tags.split()], cfg.get('youtube_privacy', 'public'),
                                             cfg.get('youtube_category', '27'), cfg.get('ai_disclosure', True), log); ok = True
+            if cfg.get('youtube_thumbnail', True):   # the title cover frame as the custom thumbnail
+                try:
+                    import subprocess
+                    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-ss', '0.4', '-i', video, '-frames:v', '1', '-q:v', '3', 'thumb.jpg'], check=True)
+                    youtube.set_thumbnail(rec['youtube'], 'thumb.jpg'); log('   youtube: custom thumbnail set')
+                except Exception as e: log(f'   youtube: thumbnail not set ({str(e)[:150]})')
         except Exception as e:
             rec['youtube_error'] = str(e)[:300]; traceback.print_exc()
     else:
