@@ -13,7 +13,7 @@ Write in the style of the EXAMPLE. Output ONLY one JSON object with exactly thes
 id, title_hi, title_en, lines_hi, lines_en, shots, prompts, tags_hi, tags_en, sources.
 Rules:
 - EXACTLY 9 lines, about 95 Hindi words in total, in this shape:
-  line 1 = HOOK as a statement, not a question: "एक [unlikely hero], जिसने [impossible feat]" style, max 10 words (e.g. "एक बूढ़ा पक्षी, जिसने अकेले रावण से युद्ध किया।");
+  line 1 = COLD OPEN: start from the most shocking moment of the story (the climax or the impossible result), as a statement, not a question, max 10 words, so a scrolling viewer stops in the first second (e.g. "यमराज का फंदा गिरा, और स्वयं महादेव प्रकट हो गए।" or "एक बूढ़ा पक्षी, जिसने अकेले रावण से युद्ध किया।"); never open calmly with background;
   line 2 = the stakes: a deadline, a curse, a danger or a terrible choice;
   lines 3-7 = the story, fast, rising tension, one strong picture per line, building to the miracle or twist;
   line 8 = the miracle / reveal, with the lesson in a few words inside it (never start a line with 'सीख:');
@@ -21,7 +21,7 @@ Rules:
 - lines_hi: natural spoken Hindi in Devanagari (not a word-for-word translation). lines_en: the same lines in simple English. Same count.
 - Each line max 10 words. Spoken Hindi like a storyteller talking to a friend, not textbook Hindi. Respectful tone. No gore, no fear-mongering, no invented quotes, no claims beyond the facts given.
 - If a detail is a popular tradition rather than scripture, say so ("लोक कथा कहती है" / "Popular tradition says").
-- prompts: exactly 9 English image prompts, one per line. Every prompt is a DRAMATIC MOMENT with action or strong emotion (leaping, fighting, falling, crying, roaring, shock on a face, a weapon flying, a god appearing in light); never characters just standing or posing. Prompt 1 must be the most dramatic, eye-catching image of the whole story. Describe the characters, the action, setting and mood; no text in images; no blood.
+- prompts: exactly 9 English image prompts, one per line. Every prompt is a DRAMATIC MOMENT with action or strong emotion (leaping, fighting, falling, crying, roaring, shock on a face, a weapon flying, a god appearing in light); never characters just standing or posing. Prompt 1 must show that same climax moment from line 1: the most dramatic, eye-catching image of the whole story, with the main hero large in frame, strong contrast and glowing light, readable on a small phone screen. Describe the characters, the action, setting and mood; no text in images; no blood.
   Describe recurring characters the same way in every prompt (e.g. "Lord Hanuman, golden-brown fur, golden crown, red dhoti").
 - shots: 9 integers 0,1,2,...,8 (one picture per line).
 - title_hi / title_en: short hook titles with one emoji, built like '16 साल के बालक ने यमराज को कैसे हराया?': a number or an unlikely hero + a mighty opponent or impossible feat. tags: 6-8 hashtags ending with #Shorts.
