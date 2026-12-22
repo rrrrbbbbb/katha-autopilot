@@ -30,5 +30,70 @@
   "parallax": false,
   "cover_title": true,
   "instagram_comment": false,
-  "youtube_evening_only": true
+  "youtube_evening_only": false,
+  "youtube_playlists": [
+    {
+      "id": "PLUa1NefqsGe0",
+      "name": "Ramayana",
+      "words": [
+        "रामायण",
+        "राम",
+        "हनुमान",
+        "रावण",
+        "सीता",
+        "लंका",
+        "लक्ष्मण",
+        "शबरी",
+        "जटायु",
+        "कुंभकरण",
+        "विभीषण",
+        "भरत",
+        "अहिल्या",
+        "लव",
+        "कुश",
+        "दशरथ",
+        "Ramayana",
+        "Rama",
+        "Hanuman",
+        "Ravana",
+        "Sita",
+        "Lanka"
+      ]
+    },
+    {
+      "id": "PLRS6pVZDhzSg",
+      "name": "Mahabharata & Krishna",
+      "words": [
+        "महाभारत",
+        "कृष्ण",
+        "अर्जुन",
+        "कर्ण",
+        "भीम",
+        "बर्बरीक",
+        "द्रौपदी",
+        "गीता",
+        "पांडव",
+        "कौरव",
+        "भीष्म",
+        "कुंती",
+        "अभिमन्यु",
+        "युधिष्ठिर",
+        "सुदामा",
+        "यशोदा",
+        "कलयुग",
+        "परीक्षित",
+        "Mahabharata",
+        "Krishna",
+        "Arjuna",
+        "Karna",
+        "Bhima",
+        "Kali Yuga"
+      ]
+    },
+    {
+      "id": "PLFo-TstrqfLE",
+      "name": "Shiva, Vishnu & devotees",
+      "words": []
+    }
+  ]
 }

@@ -156,6 +156,11 @@ def main():
                     subprocess.run(['ffmpeg', '-v', 'error', '-y', '-ss', '0.4', '-i', video, '-frames:v', '1', '-q:v', '3', 'thumb.jpg'], check=True)
                     youtube.set_thumbnail(rec['youtube'], 'thumb.jpg'); log('   youtube: custom thumbnail set')
                 except Exception as e: log(f'   youtube: thumbnail not set ({str(e)[:150]})')
+                pls = cfg.get('youtube_playlists') or []
+                pl = youtube.pick_playlist(' '.join(str(story.get(k, '')) for k in ('title_hi', 'title_en', 'tags_hi', 'tags_en')), pls)
+                if pl:
+                    try: youtube.add_to_playlist(rec['youtube'], pl['id']); rec['youtube_playlist'] = pl['id']; log(f"   youtube: added to playlist {pl['name']}")
+                    except Exception as e: log(f'   youtube: playlist not set ({str(e)[:150]}) - re-authorize with the full youtube scope')
         except Exception as e:
             rec['youtube_error'] = str(e)[:300]; traceback.print_exc()
     else:

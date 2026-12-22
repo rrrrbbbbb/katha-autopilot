@@ -100,7 +100,8 @@ def new_story(root, used_ids, example, models=('gemini-3.6-flash', 'gemini-2.5-f
                       f"\ntitle_hi must start with 'भाग {p}: ' and title_en with 'Part {p}: '.")
             if p < n:
                 brief += (f"\nCLIFFHANGER: the LAST line must stop at the most exciting moment and tease part {p + 1} without telling it, e.g. "
-                          f"'आगे क्या हुआ? भाग {p + 1} में… फॉलो करें ताकि छूटे नहीं' / 'What happened next? Part {p + 1}… follow so you don't miss it'.")
+                          f"'आगे क्या हुआ? भाग {p + 1} अगली वीडियो में, 12 घंटे बाद… फॉलो करें ताकि छूटे नहीं' / 'What happened next? Part {p + 1} in the next video, 12 hours later… follow so you don't miss it'."
+                          f"\nThe description must also say the series name and that new parts come every day at 7 AM and 7 PM.")
             else:
                 brief += "\nThis is the FINAL part: end with the reveal and a question that makes people comment."
             if p > 1:
