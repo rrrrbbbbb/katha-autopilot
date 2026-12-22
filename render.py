@@ -9,7 +9,8 @@ TOP_CAPS = False
 PARALLAX = False
 PART = None
 COVER_TITLE = True   # big title card over the first seconds (PART adds a 'भाग N' badge)
-CAP_Y = 1360   # lower third: keeps faces in the painting clear (above Instagram's bottom buttons)
+CAP_Y = 1360
+FRAME = False   # Pichwai look: red/blue star border + cream ribbon captions   # lower third: keeps faces in the painting clear (above Instagram's bottom buttons)
 
 
 def ease(k): k = min(1, max(0, k)); return k * k * (3 - 2 * k)
@@ -31,6 +32,27 @@ DEVA_DIGITS = str.maketrans('0123456789', '०१२३४५६७८९')
 
 def hindi_text(t):
     return t.translate(DEVA_DIGITS).replace('%', ' प्रतिशत').replace('/', ' ')
+
+
+def _frame_overlay():
+    """Static red/blue border with gold stars and a gold inner line (RGBA, drawn once)."""
+    im = Image.new('RGBA', (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+    B, GOLD, RED, BLUE, CREAM = 64, (214, 170, 70, 255), (190, 48, 42, 255), (34, 50, 136, 255), (246, 236, 210, 255)
+    for side in range(4):
+        horiz = side < 2; n = 12 if horiz else 20; L = W if horiz else H
+        for k in range(n):
+            a, b = k * L / n, (k + 1) * L / n
+            box = [(a, 0, b, B), (a, H - B, b, H), (0, a, B, b), (W - B, a, W, b)][side]
+            d.rectangle(box, fill=RED if k % 2 else BLUE)
+            cx, cy = (box[0] + box[2]) / 2, (box[1] + box[3]) / 2
+            pts = [(a + (b - a) * t / 8, cy + (7 if t % 2 else -7)) for t in range(9)] if horiz else [(cx + (7 if t % 2 else -7), a + (b - a) * t / 8) for t in range(9)]
+            d.line(pts, fill=CREAM, width=3)
+    def star(x, y, r):
+        d.polygon([(x + (r if i % 2 == 0 else r * .42) * math.cos(i * math.pi / 8), y + (r if i % 2 == 0 else r * .42) * math.sin(i * math.pi / 8)) for i in range(16)], fill=GOLD, outline=(90, 60, 20, 255))
+    for k in range(7): star(k * W / 6, B / 2, 20); star(k * W / 6, H - B / 2, 20)
+    for k in range(11): star(B / 2, k * H / 10, 20); star(W - B / 2, k * H / 10, 20)
+    d.rectangle((B - 5, B - 5, W - B + 4, H - B + 4), outline=GOLD, width=5)
+    return np.asarray(im, dtype=np.float32)
 
 
 def render(images, shots, times, dur, lines_text, lang, font_dir, audio, out, handle='', log=print, hook=''):
@@ -119,6 +141,14 @@ def render(images, shots, times, dur, lines_text, lang, font_dir, audio, out, ha
         lines_.append(cur)
         lh = int(font.size * 1.45); tw = max(dr.textlength(l, font=font) for l in lines_)
         bw, bh = (int(tw + 56), int(lh * len(lines_) + 28)) if TOP_CAPS else (int(tw + 76), int(lh * len(lines_) + 44))
+        if FRAME:   # cream ribbon with folded tails, dark text
+            bw = max(bw, 560); tail = 70; im = Image.new('RGBA', (bw + 2 * tail, bh + 24), (0, 0, 0, 0)); d2 = ImageDraw.Draw(im)
+            ink, back = (80, 55, 30, 255), (222, 206, 166, 255)
+            for x1, x2 in ((0, tail + 10), (bw + 2 * tail, bw + tail - 10)):
+                d2.polygon([(x1, 24), (x2, 24), (x2, bh + 22), (x1, bh + 22), ((x1 + x2) / 2 + (-12 if x1 == 0 else 12) * 0 + (18 if x1 == 0 else -18), (bh + 46) / 2)], fill=back, outline=ink)
+            d2.rectangle((tail, 0, tail + bw, bh), fill=(247, 238, 214, 255), outline=ink, width=4)
+            for i, l in enumerate(lines_): d2.text((tail + bw / 2, 22 + lh * i + lh / 2), l, font=font, fill=(62, 32, 20, 255), anchor='mm')
+            return np.asarray(im, dtype=np.float32)
         im = Image.new('RGBA', (bw, bh), (0, 0, 0, 0)); d2 = ImageDraw.Draw(im)
         if TOP_CAPS: d2.rounded_rectangle((0, 0, bw - 1, bh - 1), radius=16, fill=(26, 22, 34, 225))
         else: d2.rounded_rectangle((0, 0, bw - 1, bh - 1), radius=30, fill=(18, 16, 38, 205), outline=(242, 194, 48, 110), width=2)
@@ -167,6 +197,7 @@ def render(images, shots, times, dur, lines_text, lang, font_dir, audio, out, ha
         h, w = im.shape[:2]; al = im[..., 3:4] / 255 * a
         f[y0:y0 + h, x0:x0 + w] = f[y0:y0 + h, x0:x0 + w] * (1 - al) + im[..., :3] * al
 
+    fr_img = _frame_overlay() if FRAME else None
     N = int(dur * FPS)
     ff = subprocess.Popen(['ffmpeg', '-y', '-loglevel', 'error', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{W}x{H}', '-r', str(FPS), '-i', '-',
                            '-i', audio, '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '20', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '192k',
@@ -176,7 +207,7 @@ def render(images, shots, times, dur, lines_text, lang, font_dir, audio, out, ha
         f = frame(s, t)
         if j + 1 < len(segs) and t > segs[j + 1]['t0'] - XF:
             a = ease((t - (segs[j + 1]['t0'] - XF)) / XF); f = f * (1 - a) + frame(segs[j + 1], t) * a
-        f *= vig
+        if not FRAME: f *= vig
         if DUST: dust(f, t)
         hooking = hook_img is not None and t < HOOK_T
         if hooking:
@@ -186,6 +217,7 @@ def render(images, shots, times, dur, lines_text, lang, font_dir, audio, out, ha
             if c['s'] <= t < c['e']:
                 k = min(1, (t - c['s']) / 0.15); h, w = c['img'].shape[:2]
                 paste(f, c['img'], (W - w) // 2, CAP_Y - h // 2 + int((1 - k) * 14), k * min(1, (c['e'] - t) / 0.12)); break
+        if FRAME: paste(f, fr_img, 0, 0)
         if tag is not None: paste(f, tag, (W - 600) // 2 if not TOP_CAPS else W - 640, 150 if not TOP_CAPS else 58)
         f *= min(1, (dur - t) / 0.6)   # no fade-in: the very first frame is the thumbnail
         ff.stdin.write(np.clip(f, 0, 255).astype(np.uint8).tobytes())

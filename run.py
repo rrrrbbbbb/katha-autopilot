@@ -27,6 +27,8 @@ def main():
     a = ap.parse_args()
     cfg = json.load(open(f'{ROOT}/config.json', encoding='utf-8'))
     if os.environ.get('VOICE_HI'): cfg['voice_hi'] = os.environ['VOICE_HI']   # test another voice
+    if os.environ.get('LOOK'): cfg['look'] = os.environ['LOOK']   # test another look (e.g. pichwai)
+    if cfg.get('look') == 'pichwai': cfg['style_prompt'] = cfg['style_prompt_pichwai']; cfg['dust'] = False
     if cfg.get('instagram_user_id') and not os.environ.get('IG_USER_ID'): os.environ['IG_USER_ID'] = str(cfg['instagram_user_id'])
     state_path = f'{ROOT}/posted.json'; state = json.load(open(state_path))
     stories = load_stories(); done = {p['id'] for p in state['posted']}
@@ -82,8 +84,9 @@ def main():
         log('1/5 paintings (Pollinations)')
         import zlib; seed = zlib.crc32(story['id'].encode()) % 100000
         try:
+            if a.dry_run: images._off.add('cf9')   # samples: no 9B cover
             imgs = images.make(story['prompts'], cfg['style_prompt'], f'{work}/img', seed, cfg.get('image_model', 'flux'), log,
-                               (cfg.get('image_model_paid', '') if cfg.get('pollinations_paid') else ''), strict=not (a.dry_run or a.offline))
+                               (cfg.get('image_model_paid', '') if cfg.get('pollinations_paid') else ''), strict=not a.offline)   # dry runs too: small 4B pictures keep the free allowance for real posts
         except images.QualityUnavailable as e:
             log(f'  STOP: {e}. Nothing posted; the next scheduled check will try again.'); return
         if not a.dry_run:   # keep the finished pictures, so a retry after any later error never spends the free allowance again
@@ -100,7 +103,8 @@ def main():
     # 4 · video
     log('4/5 video')
     video = f'{work}/{story["id"]}-{lang}.mp4'
-    render.DUST = cfg.get('dust', True); render.TOP_CAPS = cfg.get('caption_top', False); render.PARALLAX = cfg.get('parallax', False); render.COVER_TITLE = cfg.get('cover_title', True); render.PART = (story['part'], story.get('parts')) if story.get('part') else None; render.CAP_Y = cfg.get('caption_y', render.CAP_Y)
+    render.DUST = cfg.get('dust', True); render.TOP_CAPS = cfg.get('caption_top', False); render.PARALLAX = cfg.get('parallax', False); render.COVER_TITLE = cfg.get('cover_title', True); render.FRAME = cfg.get('look') == 'pichwai'; render.PART = (story['part'], story.get('parts')) if story.get('part') else None; render.CAP_Y = cfg.get('caption_y', render.CAP_Y)
+    if render.FRAME: render.CAP_Y = 1610
     render.render(imgs, story['shots'], times, dur, lines, lang, ROOT, mix, video, cfg.get('handle', ''), log, story.get(f'title_{lang}', ''))
     log(f'   video ready: {video} ({os.path.getsize(video) / 1e6:.1f} MB, {dur:.1f}s)')
     try:  # a preview sheet of the scenes, saved in the repository so it can be checked without downloading the video

@@ -19,6 +19,10 @@ on:
         description: 'Test another Hindi voice (e.g. hi-IN-MadhurNeural); empty = the normal voice'
         type: string
         default: ''
+      look:
+        description: 'Test another look (e.g. pichwai); empty = the normal look'
+        type: string
+        default: ''
       timer:
         description: 'Started by the outside 7:00/19:00 timer: post only if this slot is not done yet'
         type: boolean
@@ -75,6 +79,7 @@ jobs:
           IG_USER_ID: ${{ secrets.IG_USER_ID }}
           IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
           VOICE_HI: ${{ inputs.voice }}
+          LOOK: ${{ inputs.look }}
         run: |
           ARGS=""
           if [ -n "${{ inputs.story }}" ]; then ARGS="$ARGS --story ${{ inputs.story }}"; fi
