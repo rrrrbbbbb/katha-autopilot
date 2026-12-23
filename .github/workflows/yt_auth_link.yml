@@ -1,0 +1,16 @@
+name: Make YouTube sign-in link
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  link:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 yt_auth_link.py
+        env:
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+      - run: |
+          git config user.name autopilot; git config user.email autopilot@users.noreply.github.com
+          git add yt_auth_link.txt && git commit -m "sign-in link" && git push
