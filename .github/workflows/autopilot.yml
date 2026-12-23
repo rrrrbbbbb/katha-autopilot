@@ -2,9 +2,7 @@ name: Katha Autopilot
 
 on:
   schedule:
-    - cron: '30 1 * * *'    # 07:00 IST
-    - cron: '30 13 * * *'   # 19:00 IST
-    - cron: '47 */2 * * *'  # catch-up: GitHub often starts scheduled runs late or drops them; gate.py skips if the slot is done
+    - cron: '23 * * * *'    # hourly wake-up: gate.py posts once in a random morning and a random evening time (IST)
   workflow_dispatch:
     inputs:
       story:

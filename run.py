@@ -165,6 +165,9 @@ def main():
                 if pl:
                     try: youtube.add_to_playlist(rec['youtube'], pl['id']); rec['youtube_playlist'] = pl['id']; log(f"   youtube: added to playlist {pl['name']}")
                     except Exception as e: log(f'   youtube: playlist not set ({str(e)[:150]}) - re-authorize with the full youtube scope')
+                q = story.get('comment_hi') or 'इस कथा से आपको क्या सीख मिली? कमेंट में ज़रूर बताइए 🙏'
+                try: youtube.add_comment(rec['youtube'], q); log('   youtube: question comment posted')
+                except Exception as e: log(f'   youtube: comment not posted ({str(e)[:150]})')
         except Exception as e:
             rec['youtube_error'] = str(e)[:300]; traceback.print_exc()
     else:

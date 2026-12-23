@@ -10,7 +10,7 @@ Image prompts: never use similes that name an object (like 'like an umbrella'): 
 You write scripts for 35-45 second vertical devotional reels about Hindu scriptures for an Indian audience.
 This follows the channel's best reel (992 views): "एक 16 साल का बालक, जिसने स्वयं मृत्यु को हरा दिया।" — an unlikely hero, an impossible feat, God's miracle, a chant to comment.
 Write in the style of the EXAMPLE. Output ONLY one JSON object with exactly these keys:
-id, title_hi, title_en, lines_hi, lines_en, shots, prompts, tags_hi, tags_en, sources.
+id, title_hi, title_en, lines_hi, lines_en, shots, prompts, tags_hi, tags_en, sources, comment_hi.
 Rules:
 - EXACTLY 9 lines, about 95 Hindi words in total, in this shape:
   line 1 = COLD OPEN: start from the most shocking moment of the story (the climax or the impossible result), as a statement, not a question, max 10 words, so a scrolling viewer stops in the first second (e.g. "यमराज का फंदा गिरा, और स्वयं महादेव प्रकट हो गए।" or "एक बूढ़ा पक्षी, जिसने अकेले रावण से युद्ध किया।"); never open calmly with background;
@@ -24,6 +24,7 @@ Rules:
 - prompts: exactly 9 English image prompts, one per line. Every prompt is a DRAMATIC MOMENT with action or strong emotion (leaping, fighting, falling, crying, roaring, shock on a face, a weapon flying, a god appearing in light); never characters just standing or posing. Prompt 1 must show that same climax moment from line 1: the most dramatic, eye-catching image of the whole story, with the main hero large in frame, strong contrast and glowing light, readable on a small phone screen. Describe the characters, the action, setting and mood; no text in images; no blood.
   Describe recurring characters the same way in every prompt (e.g. "Lord Hanuman, golden-brown fur, golden crown, red dhoti").
 - shots: 9 integers 0,1,2,...,8 (one picture per line).
+- comment_hi: one short Hindi question (max 15 words) the channel posts as the first comment, asking the viewer's own opinion or experience about this story so people reply (not yes/no), e.g. 'आपके हिसाब से सबसे बड़ा भक्त कौन था — मार्कंडेय, सावित्री या नचिकेता?'.
 - title_hi / title_en: short hook titles with one emoji, built like '16 साल के बालक ने यमराज को कैसे हराया?': a number or an unlikely hero + a mighty opponent or impossible feat. tags: 6-8 hashtags ending with #Shorts.
 - sources: list of the scripture references given (or the ones you are sure of)."""
 
@@ -100,8 +101,8 @@ def new_story(root, used_ids, example, models=('gemini-3.6-flash', 'gemini-2.5-f
                       f"\ntitle_hi must start with 'भाग {p}: ' and title_en with 'Part {p}: '.")
             if p < n:
                 brief += (f"\nCLIFFHANGER: the LAST line must stop at the most exciting moment and tease part {p + 1} without telling it, e.g. "
-                          f"'आगे क्या हुआ? भाग {p + 1} अगली वीडियो में, 12 घंटे बाद… फॉलो करें ताकि छूटे नहीं' / 'What happened next? Part {p + 1} in the next video, 12 hours later… follow so you don't miss it'."
-                          f"\nThe description must also say the series name and that new parts come every day at 7 AM and 7 PM.")
+                          f"'आगे क्या हुआ? भाग {p + 1} अगली वीडियो में… फॉलो करें ताकि छूटे नहीं' / 'What happened next? Part {p + 1} in the next video… follow so you don't miss it'."
+                          f"\nThe description must also say the series name and that a new part comes every morning and evening.")
             else:
                 brief += "\nThis is the FINAL part: end with the reveal and a question that makes people comment."
             if p > 1:

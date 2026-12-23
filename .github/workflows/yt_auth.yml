@@ -1,0 +1,24 @@
+name: Save YouTube full permission
+on:
+  workflow_dispatch:
+    inputs:
+      code: {description: 'One-time code from Google', required: true}
+      redirect: {description: 'Redirect URI used', required: true, default: 'https://developers.google.com/oauthplayground'}
+permissions:
+  contents: write
+jobs:
+  auth:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: pip install -q google-api-python-client google-auth cryptography requests
+      - run: python3 yt_auth.py "${{ inputs.code }}" "${{ inputs.redirect }}"
+        env:
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+      - run: |
+          git config user.name autopilot; git config user.email autopilot@users.noreply.github.com
+          git add yt_token.enc && git commit -m "YouTube: full permission saved (encrypted)" && git pull --rebase -q && git push
