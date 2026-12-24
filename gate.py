@@ -35,6 +35,9 @@ if __name__ == '__main__':
         posted = []
     paused = json.load(open('config.json')).get('paused', False)
     done = paused or any(datetime.fromisoformat(p['date']) >= start for p in posted if p.get('date'))
+    end = start + timedelta(minutes=(WINDOWS[0][1][0] - WINDOWS[0][0][0]) * 60 + WINDOWS[0][1][1] - WINDOWS[0][0][1] + 60)
+    if now > end:   # too late (e.g. after midnight): skip this window instead of posting at an odd hour
+        done = True
     nxt = [t for s, t in windows_around(now + timedelta(days=1)) if t > now]
     print(f'window from {start.astimezone(IST):%d %b %H:%M} IST, post time {at.astimezone(IST):%H:%M} IST, '
           f'paused: {paused}, skip: {done}; next post time {min(nxt).astimezone(IST):%d %b %H:%M} IST')
