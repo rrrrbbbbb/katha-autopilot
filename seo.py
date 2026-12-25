@@ -35,7 +35,7 @@ def _llm(prompt):
 
 
 def _clean_tag(t):
-    return '#' + re.sub(r'[^\w]', '', str(t).lstrip('#'), flags=re.U)
+    return '#' + re.sub(r'[^\w\u0900-\u097F]', '', str(t).lstrip('#'), flags=re.U)
 
 
 def _fallback(story):
@@ -47,7 +47,11 @@ def _fallback(story):
 
 
 def _valid(s):
-    return isinstance(s, dict) and len(s.get('keywords') or []) >= 6 and s.get('hashtags') and s.get('intro_hinglish')
+    try:
+        roman = [k for k in s['keywords'] if re.fullmatch(r'[a-z0-9 \'?-]+', str(k).lower())]
+        return len(s['keywords']) >= 6 and len(roman) >= 5 and s['hashtags'] and s['intro_hinglish'].isascii() and str(s.get('title_kw', '')).isascii()
+    except Exception:
+        return False
 
 
 def ensure(story, path=None, log=print):
