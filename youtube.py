@@ -54,7 +54,7 @@ def check():
     return 'ok, connection works' if creds.token else 'no token'
 
 
-def upload(video, title, description, tags, privacy='public', category='27', ai=True, log=print):
+def upload(video, title, description, tags, privacy='public', category='27', ai=True, log=print, localizations=None):
     from google.oauth2.credentials import Credentials
     from googleapiclient.discovery import build
     from googleapiclient.http import MediaFileUpload
@@ -64,11 +64,23 @@ def upload(video, title, description, tags, privacy='public', category='27', ai=
     yt = build('youtube', 'v3', credentials=creds, cache_discovery=False)
     body = {'snippet': {'title': title[:100], 'description': description[:4900], 'tags': tags[:15], 'categoryId': category, 'defaultLanguage': 'hi', 'defaultAudioLanguage': 'hi'},
             'status': {'privacyStatus': privacy, 'selfDeclaredMadeForKids': False, 'containsSyntheticMedia': bool(ai)}}
-    req = yt.videos().insert(part='snippet,status', body=body, media_body=MediaFileUpload(video, mimetype='video/mp4', resumable=True, chunksize=8 * 1024 * 1024))
-    resp = None
-    while resp is None:
-        st, resp = req.next_chunk()
-        if st: log(f'  youtube upload {int(st.progress() * 100)}%')
+    from googleapiclient.errors import HttpError
+    def go(part, body):
+        req = yt.videos().insert(part=part, body=body, media_body=MediaFileUpload(video, mimetype='video/mp4', resumable=True, chunksize=8 * 1024 * 1024))
+        resp = None
+        while resp is None:
+            st, resp = req.next_chunk()
+            if st: log(f'  youtube upload {int(st.progress() * 100)}%')
+        return resp
+    if localizations:   # English title/description for viewers whose YouTube is in English
+        try:
+            resp = go('snippet,status,localizations', dict(body, localizations=localizations))
+        except HttpError as e:
+            if e.resp.status not in (400, 403): raise
+            log(f'  youtube: localizations refused ({str(e)[:120]}), uploading without them')
+            resp = go('snippet,status', body)
+    else:
+        resp = go('snippet,status', body)
     log(f'  youtube: https://youtube.com/shorts/{resp["id"]}')
     return resp['id']
 

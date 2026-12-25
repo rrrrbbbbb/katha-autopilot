@@ -121,6 +121,17 @@ def main():
     src = ' · '.join(story.get('sources', []))
     desc = f"{title}\n\n{' '.join(lines)}\n\n{cfg.get('description_footer_' + lang, '')}\n\n{'स्रोत' if lang == 'hi' else 'Source'}: {src}\n\n{tags}"
     caption = f"{title}\n\n{cfg.get('description_footer_' + lang, '')}\n\n{tags}"
+    yt_loc = None
+    if lang == 'hi' and cfg.get('seo', True):   # search-friendly titles, descriptions, tags and captions (seo.py)
+        try:
+            import seo as seomod
+            sp = f"{ROOT}/auto_stories/{story['id']}.json"
+            sb = seomod.ensure(story, sp if os.path.exists(sp) else None, log)
+            title, desc, seo_tags, yt_loc = seomod.youtube_meta(story, lines, cfg, sb)
+            caption = seomod.instagram_caption(story, cfg, sb)
+            tags = ' '.join('#' + t.replace(' ', '\u00a0') for t in seo_tags)   # kept whole below
+        except Exception as e:
+            log(f'   seo skipped: {str(e)[:150]}')
     rec = {'id': story['id'], 'lang': lang, 'date': datetime.datetime.now(datetime.timezone.utc).isoformat(timespec='minutes')}
     ok = False
     if a.dry_run or a.offline:
@@ -152,8 +163,8 @@ def main():
     elif cfg.get('post_youtube') and youtube.configured():
         try:
             yt_title = title if '#shorts' in title.lower() else f'{title} #Shorts'
-            rec['youtube'] = youtube.upload(video, yt_title, desc, [t.lstrip('#') for t in tags.split()], cfg.get('youtube_privacy', 'public'),
-                                            cfg.get('youtube_category', '27'), cfg.get('ai_disclosure', True), log); ok = True
+            rec['youtube'] = youtube.upload(video, yt_title, desc, [t.lstrip('#').replace('\u00a0', ' ') for t in tags.split()], cfg.get('youtube_privacy', 'public'),
+                                            cfg.get('youtube_category', '27'), cfg.get('ai_disclosure', True), log, yt_loc); ok = True
             if cfg.get('youtube_thumbnail', True):   # the title cover frame as the custom thumbnail
                 try:
                     import subprocess
@@ -178,7 +189,7 @@ def main():
         try:
             rec['instagram'] = instagram.upload(video, caption, cfg.get('instagram_api_version', 'v25.0'), cfg.get('ai_disclosure', True), log); ok = True
             if cfg.get('instagram_comment', True):   # extras: never stop the post if they fail
-                try: instagram.comment(rec['instagram'], '👇 ' + story[f'lines_{lang}'][-1] + ' कमेंट में बताइए 🙏', cfg.get('instagram_api_version', 'v25.0')); log('   instagram: question comment added')
+                try: instagram.comment(rec['instagram'], '👇 ' + (story.get('comment_hi') or story[f'lines_{lang}'][-1] + ' कमेंट में बताइए 🙏'), cfg.get('instagram_api_version', 'v25.0')); log('   instagram: question comment added')
                 except Exception as e: log(f'   instagram comment skipped: {str(e)[:120]}')
             if cfg.get('instagram_story', True):
                 try: rec['instagram_story'] = instagram.story(video, cfg.get('instagram_api_version', 'v25.0'), cfg.get('ai_disclosure', True), log)
