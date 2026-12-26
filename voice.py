@@ -50,7 +50,7 @@ def write_wav(path, x):
 
 
 # ---- Google Gemini voices (e.g. 'gemini:Kore'): natural, expressive; small free daily allowance ----
-GEM_MODELS = ('gemini-2.5-flash-preview-tts',)
+GEM_MODELS = (('gemini-2.5-flash-preview-tts', True), ('gemini-3.1-flash-tts-preview', False), ('gemini-3.8-flash-tts', False))   # (model, takes a spoken style note)
 GEM_STYLE = {'long': 'Read this in Hindi like a warm Indian kathavachak telling a sacred story to devotees: calm, unhurried, with feeling and reverence. Pause about one second between lines: ',
              'short': 'Read this in Hindi like a gripping Indian storyteller telling a sacred story: warm, lively, with feeling and reverence, not slow. Pause about one second between lines: '}
 
@@ -59,8 +59,8 @@ def _gem_chunk(lines, name, style, log):
     import base64, time, requests
     key = os.environ.get('GEMINI_API_KEY', '').strip()
     if not key: raise RuntimeError('no GEMINI_API_KEY')
-    text = GEM_STYLE[style] + '\n'.join(lines)
-    for m in GEM_MODELS:
+    for m, styled in GEM_MODELS:
+        text = (GEM_STYLE[style] if styled else '') + '\n'.join(lines)   # newer models read a style note aloud: plain text there
         for attempt in range(3):
             r = requests.post(f'https://generativelanguage.googleapis.com/v1beta/models/{m}:generateContent?key={key}', timeout=240, json={
                 'contents': [{'parts': [{'text': text}]}],
@@ -69,7 +69,8 @@ def _gem_chunk(lines, name, style, log):
                 if 'PerDay' in r.text or 'per day' in r.text.lower() or attempt == 2: break
                 log('  gemini voice: busy, waiting a minute'); time.sleep(65); continue
             if r.status_code >= 500 and attempt < 2: time.sleep(20); continue
-            r.raise_for_status()
+            if r.status_code >= 400: log(f'  {m}: {r.status_code}'); break
+            log(f'  voice model {m}')
             pcm = base64.b64decode(r.json()['candidates'][0]['content']['parts'][0]['inlineData']['data'])
             return np.frombuffer(pcm, dtype=np.int16).astype(np.float32) / 32768
     raise RuntimeError(f'gemini voice unavailable ({r.status_code}: {r.text[:120]})')
@@ -104,16 +105,23 @@ def _split(x, lines):
     return clips
 
 
-def _gemini_clips(lines, name, style, tempo, out_dir, log):
-    import time
-    clips, chunk = [], 6 if style == 'long' else 9
+def _gemini_clips(lines, name, style, tempo, out_dir, log, cache_dir=None):
+    import time, hashlib
+    clips, chunk = [], 8 if style == 'long' else 9
     for k in range(0, len(lines), chunk):
         part = lines[k:k + chunk]
+        cp = cache_dir and os.path.join(cache_dir, hashlib.sha1(('|'.join(part) + name + style).encode()).hexdigest()[:12] + '.wav')
+        if cp and os.path.exists(cp):   # made on an earlier run: no request needed
+            with wave.open(cp) as w: x = np.frombuffer(w.readframes(w.getnframes()), np.int16).astype(np.float32) / 32768
+            clips += _split(x, part); log(f'  gemini voice: lines {k + 1}-{k + len(part)} from the saved copy'); continue
         for attempt in range(2):
             x = _gem_chunk(part, name, style, log)
             sec_per_char = len(x) / SR / max(1, sum(len(l) for l in part))
             if sec_per_char > 0.16: log('  gemini voice: too long (read extra words?), retrying'); continue   # guards against it reading the instruction aloud
-            try: clips += _split(x, part); break
+            try:
+                clips += _split(x, part)
+                if cp: os.makedirs(cache_dir, exist_ok=True); write_wav(cp, x)
+                break
             except RuntimeError as e: log(f'  gemini voice: {e}, retrying')
         else: raise RuntimeError('gemini voice: could not split the lines')
         log(f'  gemini voice: lines {k + 1}-{k + len(part)} ok'); time.sleep(8)
@@ -127,13 +135,13 @@ def _gemini_clips(lines, name, style, tempo, out_dir, log):
     return clips
 
 
-def make(lines, voice, rate, out_dir, offline=False, log=print, speed=1.0, style='short', fallback='hi-IN-SwaraNeural'):
+def make(lines, voice, rate, out_dir, offline=False, log=print, speed=1.0, style='short', fallback='hi-IN-SwaraNeural', cache_dir=None):
     """returns (wav_path, [(start, end)], duration)"""
     os.makedirs(out_dir, exist_ok=True)
     pre = None
     if voice.startswith('gemini:') and not offline:
         try:
-            pre = _gemini_clips(lines, voice.split(':', 1)[1], style, speed, out_dir, log); log(f'  voice: Google {voice[7:]}')
+            pre = _gemini_clips(lines, voice.split(':', 1)[1], style, speed, out_dir, log, cache_dir); log(f'  voice: Google {voice[7:]}')
         except Exception as e:
             if not fallback: raise
             log(f'  gemini voice failed ({str(e)[:150]}), using {fallback}'); voice = fallback
