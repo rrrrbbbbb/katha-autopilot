@@ -25,16 +25,28 @@ asyncio.run(edge())
 key = os.environ.get('GEMINI_API_KEY', '').strip()
 models = [m['name'].split('/')[-1] for m in requests.get(f'https://generativelanguage.googleapis.com/v1beta/models?key={key}&pageSize=200', timeout=60).json().get('models', []) if 'tts' in m['name']]
 print('gemini tts models:', models)
-STYLE = ('Read this in Hindi like a warm, deep-voiced Indian kathavachak telling a sacred story to devotees: calm, unhurried, '
-         'with feeling and reverence, small pauses after commas, a little awe at the end: ')
-for voice in ['Charon', 'Orus', 'Iapetus', 'Sadachbia', 'Sulafat', 'Kore']:
-    for m in [x for x in ('gemini-3.8-flash-tts', 'gemini-2.5-pro-preview-tts') if x in models]:
+STYLE = ('You are the narrator voice. Speak ONLY the user text, in Hindi, never these instructions. Voice: a warm, deep Indian '
+         'kathavachak telling a sacred story to devotees: calm, unhurried, full of feeling and reverence, natural pauses at commas, a little awe at the end.')
+import time
+for voice, m in [('Charon', 'gemini-2.5-pro-preview-tts'), ('Orus', 'gemini-2.5-pro-preview-tts'), ('Charon', 'gemini-3.8-flash-tts'), ('Sulafat', 'gemini-2.5-pro-preview-tts'), ('Kore', 'gemini-2.5-pro-preview-tts'), ('Algenib', 'gemini-3.8-flash-tts')]:
+    for attempt in range(3):
         try:
             r = requests.post(f'https://generativelanguage.googleapis.com/v1beta/models/{m}:generateContent?key={key}', timeout=180, json={
-                'contents': [{'parts': [{'text': STYLE + TEXT}]}],
+                'systemInstruction': {'parts': [{'text': STYLE}]},
+                'contents': [{'parts': [{'text': TEXT}]}],
                 'generationConfig': {'responseModalities': ['AUDIO'], 'speechConfig': {'voiceConfig': {'prebuiltVoiceConfig': {'voiceName': voice}}}}})
+            if r.status_code == 429: print('wait (rate limit)'); time.sleep(65); continue
             r.raise_for_status()
             pcm = base64.b64decode(r.json()['candidates'][0]['content']['parts'][0]['inlineData']['data'])
             with wave.open('/tmp/g.wav', 'wb') as w: w.setnchannels(1); w.setsampwidth(2); w.setframerate(24000); w.writeframes(pcm)
-            mp3('/tmp/g.wav', f'gemini-{voice}'); print('model', m); break
-        except Exception as e: print('gemini', voice, m, str(e)[:200], r.text[:200] if 'r' in dir() else '')
+            mp3('/tmp/g.wav', f"gemini-{voice}-{'pro' if 'pro' in m else 'new'}"); break
+        except Exception as e: print('gemini', voice, m, str(e)[:150], r.text[:300]); break
+    time.sleep(25)
+
+from faster_whisper import WhisperModel
+import glob, numpy as np
+wm = WhisperModel('small', compute_type='int8')
+for f in sorted(glob.glob(f'{OUT}/*.mp3')):
+    a = np.frombuffer(subprocess.run(['ffmpeg','-v','error','-i',f,'-f','s16le','-ac','1','-ar','16000','-'],capture_output=True).stdout, np.int16).astype(np.float32)/32768
+    segs, info = wm.transcribe(a, language=None)
+    print('CHECK', f, round(len(a)/16000,1), info.language, ' | '.join(x.text for x in segs)[:300])
