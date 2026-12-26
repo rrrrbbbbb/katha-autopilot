@@ -1,0 +1,17 @@
+name: Voice check
+on: workflow_dispatch
+jobs:
+  v:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get install -y -qq ffmpeg && pip install -q faster-whisper
+      - run: |
+          python - <<'P'
+          from faster_whisper import WhisperModel
+          import glob
+          m = WhisperModel('small', compute_type='int8')
+          for f in sorted(glob.glob('previews/voices/*.mp3')):
+              segs, info = m.transcribe(f, language=None)
+              print(f, info.language, ' | '.join(s.text for s in segs)[:300])
+          P
