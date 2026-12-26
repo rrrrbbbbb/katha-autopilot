@@ -49,12 +49,101 @@ def write_wav(path, x):
         w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR); w.writeframes((x * 32767).astype(np.int16).tobytes())
 
 
-def make(lines, voice, rate, out_dir, offline=False, log=print, speed=1.0):
+# ---- Google Gemini voices (e.g. 'gemini:Kore'): natural, expressive; small free daily allowance ----
+GEM_MODELS = ('gemini-2.5-flash-preview-tts',)
+GEM_STYLE = {'long': 'Read this in Hindi like a warm Indian kathavachak telling a sacred story to devotees: calm, unhurried, with feeling and reverence. Pause about one second between lines: ',
+             'short': 'Read this in Hindi like a gripping Indian storyteller telling a sacred story: warm, lively, with feeling and reverence, not slow. Pause about one second between lines: '}
+
+
+def _gem_chunk(lines, name, style, log):
+    import base64, time, requests
+    key = os.environ.get('GEMINI_API_KEY', '').strip()
+    if not key: raise RuntimeError('no GEMINI_API_KEY')
+    text = GEM_STYLE[style] + '\n'.join(lines)
+    for m in GEM_MODELS:
+        for attempt in range(3):
+            r = requests.post(f'https://generativelanguage.googleapis.com/v1beta/models/{m}:generateContent?key={key}', timeout=240, json={
+                'contents': [{'parts': [{'text': text}]}],
+                'generationConfig': {'responseModalities': ['AUDIO'], 'speechConfig': {'voiceConfig': {'prebuiltVoiceConfig': {'voiceName': name}}}}})
+            if r.status_code == 429:
+                if 'PerDay' in r.text or 'per day' in r.text.lower() or attempt == 2: break
+                log('  gemini voice: busy, waiting a minute'); time.sleep(65); continue
+            if r.status_code >= 500 and attempt < 2: time.sleep(20); continue
+            r.raise_for_status()
+            pcm = base64.b64decode(r.json()['candidates'][0]['content']['parts'][0]['inlineData']['data'])
+            return np.frombuffer(pcm, dtype=np.int16).astype(np.float32) / 32768
+    raise RuntimeError(f'gemini voice unavailable ({r.status_code}: {r.text[:120]})')
+
+
+def _split(x, lines):
+    """Cut one clip into len(lines) clips at the longest silences (the pauses between lines)."""
+    n = len(lines)
+    if n == 1: return [x]
+    f = int(0.02 * SR); e = np.sqrt(np.mean(x[:len(x) // f * f].reshape(-1, f) ** 2, axis=1))
+    quiet = e < max(1e-4, 0.06 * np.percentile(e, 95))
+    runs, i = [], 0
+    while i < len(quiet):
+        if quiet[i]:
+            j = i
+            while j < len(quiet) and quiet[j]: j += 1
+            if i > 0 and j < len(quiet): runs.append((j - i, (i + j) // 2))
+            i = j
+        else: i += 1
+    if len(runs) < n - 1: raise RuntimeError(f'found {len(runs)} pauses for {n} lines')
+    total = len(e); cum = np.cumsum([len(l) for l in lines]) / sum(len(l) for l in lines)
+    cuts, last = [], 0
+    for k in range(n - 1):   # each cut: a long pause near where this line should end (by its share of the text)
+        want = cum[k] * total
+        cand = [(ln / (1 + abs(c - want) / (0.06 * total)), c) for ln, c in runs if c > last + 0.3 * total / n and ln >= 6]
+        if not cand: raise RuntimeError('no pause near a line end')
+        last = max(cand)[1]; cuts.append(last)
+    pts = [0] + [c * f for c in cuts] + [len(x)]
+    clips = [x[a:b] for a, b in zip(pts, pts[1:])]
+    rate = [len(c) / max(1, len(l)) for c, l in zip(clips, lines)]; med = float(np.median(rate))
+    if any(r < 0.55 * med or r > 1.8 * med for r in rate): raise RuntimeError('pauses do not match the lines')
+    return clips
+
+
+def _gemini_clips(lines, name, style, tempo, out_dir, log):
+    import time
+    clips, chunk = [], 6 if style == 'long' else 9
+    for k in range(0, len(lines), chunk):
+        part = lines[k:k + chunk]
+        for attempt in range(2):
+            x = _gem_chunk(part, name, style, log)
+            sec_per_char = len(x) / SR / max(1, sum(len(l) for l in part))
+            if sec_per_char > 0.16: log('  gemini voice: too long (read extra words?), retrying'); continue   # guards against it reading the instruction aloud
+            try: clips += _split(x, part); break
+            except RuntimeError as e: log(f'  gemini voice: {e}, retrying')
+        else: raise RuntimeError('gemini voice: could not split the lines')
+        log(f'  gemini voice: lines {k + 1}-{k + len(part)} ok'); time.sleep(8)
+    if abs(tempo - 1) > 0.01:
+        out = []
+        for i, c in enumerate(clips):
+            pin, pout = os.path.join(out_dir, f'g{i:02d}.wav'), os.path.join(out_dir, f'g{i:02d}t.wav')
+            write_wav(pin, c); subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', pin, '-filter:a', f'atempo={tempo}', pout], check=True)
+            with wave.open(pout) as w: out.append(np.frombuffer(w.readframes(w.getnframes()), np.int16).astype(np.float32) / 32768)
+        clips = out
+    return clips
+
+
+def make(lines, voice, rate, out_dir, offline=False, log=print, speed=1.0, style='short', fallback='hi-IN-SwaraNeural'):
     """returns (wav_path, [(start, end)], duration)"""
     os.makedirs(out_dir, exist_ok=True)
+    pre = None
+    if voice.startswith('gemini:') and not offline:
+        try:
+            pre = _gemini_clips(lines, voice.split(':', 1)[1], style, speed, out_dir, log); log(f'  voice: Google {voice[7:]}')
+        except Exception as e:
+            if not fallback: raise
+            log(f'  gemini voice failed ({str(e)[:150]}), using {fallback}'); voice = fallback
+        if os.environ.get('GITHUB_OUTPUT'):
+            with open(os.environ['GITHUB_OUTPUT'], 'a') as f: f.write(f"voice_used={'gemini' if pre else voice}\n")
     parts, times, t = [np.zeros(int(LEAD * SR), np.float32)], [], LEAD
     for i, text in enumerate(lines):
-        if offline:
+        if pre is not None:
+            clip = pre[i]
+        elif offline:
             clip = np.zeros(int(max(1.6, len(text) / 13) * SR), np.float32)
         elif voice.endswith('Neural'):
             try: clip = _say_edge(text, voice, rate, os.path.join(out_dir, f'line{i:02d}.mp3'))

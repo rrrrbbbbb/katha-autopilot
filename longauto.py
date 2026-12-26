@@ -190,7 +190,7 @@ def make(dry_run=True):
     s['segments'] = [dict(x, chapter=dash(x['chapter'])) if 'chapter' in x else x for x in s['segments']]
     lf = {'segments': [({'img': f'{d}/{x["img"]:02d}.jpg', 'lines': x['lines']} if 'img' in x else x) for x in s['segments']]}
     lines, shots, slides, chapters = longform.expand(lf, work)
-    vpath, times, dur = voice.make(lines, cfg['voice_hi'], cfg.get('voice_rate', '+0%'), f'{work}/voice', log=print, speed=cfg.get('long_voice_speed', 1.05))
+    vpath, times, dur = voice.make(lines, cfg.get('long_voice', cfg['voice_hi']), cfg.get('voice_rate', '+0%'), f'{work}/voice', log=print, speed=cfg.get('long_voice_speed', 1.0), style='long', fallback=None)   # long videos wait for the chosen voice
     cuts = [times[i][0] - 0.1 for i in range(1, len(shots)) if shots[i] != shots[i - 1]]
     mix = audio.mix(vpath, dur, cuts, [times[i][0] for i, _ in chapters], f'{work}/mix.wav')
     render.W, render.H, render.CAP_Y = 1920, 1080, 960
