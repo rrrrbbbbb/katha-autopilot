@@ -12,6 +12,7 @@ def mp3(src, name):
 # 1) Microsoft Edge voices
 import edge_tts
 async def edge():
+    return
     vs = [v['ShortName'] for v in await edge_tts.list_voices() if v['Locale'] == 'hi-IN' or 'Multilingual' in v['ShortName']]
     print('edge voices:', vs)
     for v, rate, pitch in [('hi-IN-MadhurNeural', '-8%', '-4Hz'), ('hi-IN-SwaraNeural', '-8%', '+0Hz')] + [(v, '-5%', '+0Hz') for v in vs if v.startswith('hi-IN') and v not in ('hi-IN-MadhurNeural', 'hi-IN-SwaraNeural')]:
@@ -27,7 +28,7 @@ print('gemini tts models:', models)
 STYLE = ('Read this in Hindi like a warm, deep-voiced Indian kathavachak telling a sacred story to devotees: calm, unhurried, '
          'with feeling and reverence, small pauses after commas, a little awe at the end: ')
 for voice in ['Charon', 'Orus', 'Iapetus', 'Sadachbia', 'Sulafat', 'Kore']:
-    for m in models[:2]:
+    for m in [x for x in ('gemini-3.8-flash-tts', 'gemini-2.5-pro-preview-tts') if x in models]:
         try:
             r = requests.post(f'https://generativelanguage.googleapis.com/v1beta/models/{m}:generateContent?key={key}', timeout=180, json={
                 'contents': [{'parts': [{'text': STYLE + TEXT}]}],
@@ -35,5 +36,5 @@ for voice in ['Charon', 'Orus', 'Iapetus', 'Sadachbia', 'Sulafat', 'Kore']:
             r.raise_for_status()
             pcm = base64.b64decode(r.json()['candidates'][0]['content']['parts'][0]['inlineData']['data'])
             with wave.open('/tmp/g.wav', 'wb') as w: w.setnchannels(1); w.setsampwidth(2); w.setframerate(24000); w.writeframes(pcm)
-            mp3('/tmp/g.wav', f'gemini-{voice}'); break
+            mp3('/tmp/g.wav', f'gemini-{voice}'); print('model', m); break
         except Exception as e: print('gemini', voice, m, str(e)[:200], r.text[:200] if 'r' in dir() else '')
