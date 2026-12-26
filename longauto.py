@@ -223,9 +223,16 @@ def make(dry_run=True):
 
 
 if __name__ == '__main__':
-    ap = argparse.ArgumentParser(); ap.add_argument('step', choices=['write', 'paint', 'make', 'all'])
+    ap = argparse.ArgumentParser(); ap.add_argument('step', choices=['write', 'paint', 'make', 'all', 'auto'])
     ap.add_argument('--topic'); ap.add_argument('--max', type=int, default=10); ap.add_argument('--dry-run', action='store_true')
     a = ap.parse_args()
+    if a.step == 'auto':   # daily: keep one script painted ahead; upload when the last long video is 2 days old
+        write(a.topic); ready = paint(a.max)
+        last = max((r.get('date', '') for r in _done()), default='')
+        age = (datetime.datetime.now(datetime.timezone.utc) - datetime.datetime.fromisoformat(last)).total_seconds() / 3600 if last else 999
+        print(f'last long video {age:.0f} h ago')
+        if ready and age >= 44: make(a.dry_run)
+        sys.exit()
     if a.step in ('write', 'all'): write(a.topic)
     if a.step in ('paint', 'all'): ready = paint(a.max)
     if a.step == 'make' or (a.step == 'all' and ready): make(a.dry_run)
