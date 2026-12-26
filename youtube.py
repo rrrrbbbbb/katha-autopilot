@@ -117,3 +117,15 @@ def pick_playlist(text, playlists):
         if any(w.lower() in t for w in p.get('words', [])):
             return p
     return playlists[-1] if playlists else None
+
+
+def add_captions(video_id, srt_path, lang='hi', name='हिन्दी'):
+    """Upload a subtitle track (YouTube indexes caption text for search; needs the full YouTube permission)."""
+    from google.oauth2.credentials import Credentials
+    from googleapiclient.discovery import build
+    from googleapiclient.http import MediaFileUpload
+    creds = Credentials(None, refresh_token=_refresh_token(), token_uri='https://oauth2.googleapis.com/token',
+                        client_id=os.environ['YT_CLIENT_ID'].strip(), client_secret=os.environ['YT_CLIENT_SECRET'].strip())
+    yt = build('youtube', 'v3', credentials=creds, cache_discovery=False)
+    yt.captions().insert(part='snippet', body={'snippet': {'videoId': video_id, 'language': lang, 'name': name, 'isDraft': False}},
+                         media_body=MediaFileUpload(srt_path, mimetype='application/octet-stream')).execute()

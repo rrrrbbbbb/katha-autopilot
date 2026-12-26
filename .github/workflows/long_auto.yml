@@ -1,0 +1,47 @@
+name: Long video (2-3 min)
+
+on:
+  workflow_dispatch:
+    inputs:
+      step: { description: 'write / paint / make / all', default: 'all' }
+      topic: { description: 'Topic (empty = next in the list)', default: '' }
+      max_pictures: { description: 'Most pictures to paint this run', default: '12' }
+      dry_run: { description: 'Make previews only, do not upload', type: boolean, default: true }
+
+permissions: { contents: write }
+concurrency: { group: long-auto, cancel-in-progress: false }
+
+jobs:
+  long:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - uses: actions/cache@v4
+        with: { path: ~/.kokoro, key: kokoro-v1.0 }
+      - run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg libraqm0 libfribidi0 libharfbuzz0b
+          pip install -q -r requirements.txt
+      - name: Long video
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
+          CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+        run: |
+          ARGS="--max ${{ inputs.max_pictures }}"
+          [ "${{ inputs.dry_run }}" = "true" ] && ARGS="$ARGS --dry-run"
+          if [ -n "${{ inputs.topic }}" ]; then python longauto.py ${{ inputs.step }} --topic "${{ inputs.topic }}" $ARGS; else python longauto.py ${{ inputs.step }} $ARGS; fi
+      - name: Save
+        if: always()
+        run: |
+          git config user.name katha-autopilot; git config user.email autopilot@users.noreply.github.com
+          git add longform/auto previews longform_posted.json 2>/dev/null || true
+          git diff --cached --quiet && exit 0
+          git commit -q -m "long video (auto)"
+          for i in 1 2 3 4 5; do git pull -q --rebase && git push -q && break; sleep 7; done
