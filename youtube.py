@@ -112,9 +112,10 @@ def add_to_playlist(video_id, playlist_id):
 
 def pick_playlist(text, playlists):
     """playlists: list of {id, name, words}; the first whose words appear in the title/tags wins, else the last (catch-all)."""
+    import re
     t = text.lower()
-    for p in playlists:
-        if any(w.lower() in t for w in p.get('words', [])):
+    for p in playlists:   # whole words only ('rama' must not match 'chandrama')
+        if any(re.search(r'(?<![\w\u0900-\u097F])' + re.escape(w.lower()) + r'(?![\w\u0900-\u097F])', t) for w in p.get('words', [])):
             return p
     return playlists[-1] if playlists else None
 

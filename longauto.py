@@ -185,6 +185,9 @@ def make(dry_run=True):
     if any(not os.path.exists(f'{d}/{i:02d}.jpg') for i in range(12)): print('pictures not ready yet'); return
     cfg = json.load(open(f'{ROOT}/config.json', encoding='utf-8'))
     work = f"{ROOT}/out/{s['id']}"; shutil.rmtree(work, ignore_errors=True); os.makedirs(work)
+    dash = lambda t: re.sub(r'\s*[-\u2010-\u2015]+\s*', ' ', t)   # the Devanagari font has no dash glyphs
+    s['thumb'] = [dash(t) for t in s['thumb']]
+    s['segments'] = [dict(x, chapter=dash(x['chapter'])) if 'chapter' in x else x for x in s['segments']]
     lf = {'segments': [({'img': f'{d}/{x["img"]:02d}.jpg', 'lines': x['lines']} if 'img' in x else x) for x in s['segments']]}
     lines, shots, slides, chapters = longform.expand(lf, work)
     vpath, times, dur = voice.make(lines, cfg['voice_hi'], cfg.get('voice_rate', '+0%'), f'{work}/voice', log=print, speed=cfg.get('long_voice_speed', 1.05))

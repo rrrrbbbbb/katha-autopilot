@@ -31,7 +31,7 @@ DEVA_DIGITS = str.maketrans('0123456789', '०१२३४५६७८९')
 
 
 def hindi_text(t):
-    return t.translate(DEVA_DIGITS).replace('%', ' प्रतिशत').replace('/', ' ')
+    return re.sub(r'\s*[-\u2010-\u2015]+\s*', ' ', t.translate(DEVA_DIGITS).replace('%', ' प्रतिशत').replace('/', ' '))   # the Devanagari font has no dash glyphs
 
 
 def _frame_overlay():
