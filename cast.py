@@ -138,8 +138,8 @@ if __name__ == '__main__':   # python cast.py STORY_ID  -> designs the cast, rep
     sys.path.insert(0, ROOT); import images, run
     sid = sys.argv[1]; cfg = json.load(open(f'{ROOT}/config.json', encoding='utf-8'))
     sp = f'{ROOT}/auto_stories/{sid}.json'; story = json.load(open(sp, encoding='utf-8'))
+    plan(story); json.dump(story, open(sp, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)   # keep the plan even if painting stops
     refs = refs_for(story, cfg['style_prompt'])
-    json.dump(story, open(sp, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
     work = f'{ROOT}/out/cast-{sid}'; shutil.rmtree(work, ignore_errors=True)
     imgs = images.make(story['prompts'], cfg['style_prompt'], work, zlib.crc32(sid.encode()) % 100000, 'flux', print, '', strict=True, refs=refs)
     keep = f'{ROOT}/manual_images/{sid}'; shutil.rmtree(keep, ignore_errors=True); os.makedirs(keep)
