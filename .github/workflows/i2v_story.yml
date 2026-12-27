@@ -1,0 +1,37 @@
+name: Animate a story (free image-to-video)
+on:
+  workflow_dispatch:
+    inputs:
+      story: { description: 'Story id (needs manual_images/<id> and motion_kit/<id>/motion.json)', required: true }
+      pictures: { description: 'Picture numbers as JSON list', default: '[1,2,3,4,5,6,7,8,9]' }
+permissions: { contents: write }
+jobs:
+  clip:
+    runs-on: ubuntu-latest
+    strategy: { fail-fast: false, max-parallel: 3, matrix: { n: '${{ fromJSON(inputs.pictures) }}' } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: pip install -q gradio_client
+      - run: |
+          N=$(printf %02d ${{ matrix.n }}); mkdir -p clip
+          P=$(python -c "import json;print(json.load(open('motion_kit/${{ inputs.story }}/motion.json'))[${{ matrix.n }}-1])")
+          for try in 1 2 3; do python i2v.py manual_images/${{ inputs.story }}/$N.jpg "$P" clip/$N.mp4 && [ -s clip/$N.mp4 ] && break; sleep 40; done
+      - uses: actions/upload-artifact@v4
+        with: { name: 'clip-${{ matrix.n }}', path: clip/, if-no-files-found: ignore }
+  save:
+    needs: clip
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { path: arts }
+      - run: |
+          mkdir -p manual_clips/${{ inputs.story }}
+          find arts -name '*.mp4' -exec cp {} manual_clips/${{ inputs.story }}/ \;
+          ls -la manual_clips/${{ inputs.story }}
+          rm -f ready/${{ inputs.story }}-*.mp4
+          git config user.name katha-bot; git config user.email bot@users.noreply.github.com
+          git add -A manual_clips ready manual_images motion_kit; git commit -qm "animated clips: ${{ inputs.story }}" && for i in 1 2 3 4 5; do git pull -q --rebase && git push -q && break; sleep 7; done || true

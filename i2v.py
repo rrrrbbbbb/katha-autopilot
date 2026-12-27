@@ -1,7 +1,8 @@
 """Image-to-video through free Hugging Face ZeroGPU Spaces (Wan 2.2 fast). python i2v.py IMG "prompt" OUT.mp4 [--probe]"""
 import sys, shutil, time, os
 from gradio_client import Client, handle_file
-SPACES = ['zerogpu-aoti/wan2-2-fp8da-aoti', 'r3gm/wan2-2-fp8da-aoti-preview', 'multimodalart/wan2-2-fast', 'zerogpu-aoti/wan2-2-fp8da-aoti-faster']
+DUR = float(os.environ.get('I2V_SECONDS', '5'))
+SPACES = ['zerogpu-aoti/wan2-2-fp8da-aoti-faster', 'zerogpu-aoti/wan2-2-fp8da-aoti', 'r3gm/wan2-2-fp8da-aoti-preview', 'multimodalart/wan2-2-fast', 'zerogpu-aoti/wan2-2-fp8da-aoti-faster']
 
 def run(img, prompt, out, probe=False):
     for sp in SPACES:
@@ -13,7 +14,7 @@ def run(img, prompt, out, probe=False):
         for api in ('/generate_video', None):
             try:
                 t = time.time()
-                kw = dict(input_image=handle_file(img), prompt=prompt, api_name=api) if api else dict()
+                kw = dict(input_image=handle_file(img), prompt=prompt, duration_seconds=DUR, api_name=api) if api else dict()
                 r = c.predict(**kw) if api else c.predict(handle_file(img), prompt, fn_index=0)
                 v = r[0] if isinstance(r, (list, tuple)) else r
                 v = v.get('video') if isinstance(v, dict) else v
