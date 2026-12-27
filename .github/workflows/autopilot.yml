@@ -129,4 +129,6 @@ jobs:
           [ -d previews ] && git add previews || true
           [ -d branding ] && git add branding || true
           [ -d manual_images ] && git add manual_images || true
+          [ -d ready ] && git add -A ready || true
+          [ -d manual_clips ] && git add manual_clips || true
           git diff --cached --quiet || (git commit -m "posted: next story" && git pull --rebase -q && git push)

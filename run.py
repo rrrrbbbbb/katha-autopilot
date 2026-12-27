@@ -74,47 +74,54 @@ def main():
     log(f'== {story["id"]} ({lang}) | {len(stories) - len(done) - (0 if a.story else 1)} stories left after this one')
     work = f'{ROOT}/out/{story["id"]}-{lang}'; os.makedirs(work, exist_ok=True)
 
-    # 1 · paintings
-    manual = sorted(f for f in glob.glob(f'{ROOT}/manual_images/{story["id"]}/*') if f.lower().endswith(('.jpg', '.jpeg', '.png', '.webp')))
-    if a.offline:
-        imgs = sorted(glob.glob(f'{a.offline}/*'))[:len(story['prompts'])]
-    elif len(manual) >= len(story['prompts']):
-        log(f'1/5 paintings: using your {len(manual)} uploaded pictures from manual_images/{story["id"]}')
-        imgs = images.fit_manual(manual[:len(story['prompts'])], f'{work}/img')
+    # a reel the user already reviewed (made by a dry run) is posted exactly as seen (delete ready/ to re-make it, e.g. when clips arrive)
+    ready = f'{ROOT}/ready/{story["id"]}-{lang}.mp4'
+    use_ready = os.path.exists(ready) and not a.dry_run and not a.offline
+    if use_ready:
+        log(f'1-4/5: posting the reviewed video ready/{os.path.basename(ready)}')
+        lines = story[f'lines_{lang}']; video = ready
     else:
-        log('1/5 paintings (Pollinations)')
-        import zlib; seed = zlib.crc32(story['id'].encode()) % 100000
-        try:
-            if a.dry_run: images._off.add('cf9')   # samples: no 9B cover
-            imgs = images.make(story['prompts'], cfg['style_prompt'], f'{work}/img', seed, cfg.get('image_model', 'flux'), log,
-                               (cfg.get('image_model_paid', '') if cfg.get('pollinations_paid') else ''), strict=not a.offline)   # dry runs too: small 4B pictures keep the free allowance for real posts
-        except images.QualityUnavailable as e:
-            log(f'  STOP: {e}. Nothing posted; the next scheduled check will try again.'); return
-        if not a.dry_run:   # keep the finished pictures, so a retry after any later error never spends the free allowance again
-            import shutil; keep = f'{ROOT}/manual_images/{story["id"]}'; os.makedirs(keep, exist_ok=True)
-            for i, p in enumerate(imgs): shutil.copy(p, f'{keep}/{i + 1:02d}.jpg')
-    # 2 · voice
-    log('2/5 voice')
-    lines = story[f'lines_{lang}']
-    vpath, times, dur = voice.make(lines, cfg[f'voice_{lang}'], cfg.get('voice_rate', '+0%'), f'{work}/voice', offline=bool(a.offline) and not os.environ.get('VOICE'), log=log, speed=cfg.get('gemini_tempo_short', 1.05) if str(cfg[f'voice_{lang}']).startswith('gemini:') else cfg.get(f'voice_speed_{lang}', 1.0), style='short')
-    # 3 · soundtrack (cuts = where the painting changes)
-    log('3/5 soundtrack')
-    cuts = [times[i][0] - 0.1 for i in range(1, len(story['shots'])) if story['shots'][i] != story['shots'][i - 1]]
-    mix = audio.mix(vpath, dur, cuts, [times[-2][0] if len(times) > 1 else 0.5], f'{work}/mix.wav')
-    # 4 · video
-    log('4/5 video')
-    video = f'{work}/{story["id"]}-{lang}.mp4'
-    render.DUST = cfg.get('dust', True); render.TOP_CAPS = cfg.get('caption_top', False); render.PARALLAX = cfg.get('parallax', False); render.LIVING = cfg.get('living', False); render.SCENE_TEXT = story.get('prompts', []); render.CLIPS = {int(os.path.basename(c)[:2]) - 1: c for c in glob.glob(f'{ROOT}/manual_clips/{story["id"]}/[0-9][0-9]*.mp4')}; render.COVER_TITLE = cfg.get('cover_title', True); render.FRAME = cfg.get('look') == 'pichwai'; render.PART = (story['part'], story.get('parts')) if story.get('part') else None; render.CAP_Y = cfg.get('caption_y', render.CAP_Y)
-    if render.FRAME: render.CAP_Y = 1610
-    render.render(imgs, story['shots'], times, dur, lines, lang, ROOT, mix, video, cfg.get('handle', ''), log, story.get(f'title_{lang}', ''))
-    log(f'   video ready: {video} ({os.path.getsize(video) / 1e6:.1f} MB, {dur:.1f}s)')
-    try:  # a preview sheet of the scenes, saved in the repository so it can be checked without downloading the video
-        import subprocess
-        os.makedirs(f'{ROOT}/previews', exist_ok=True)
-        subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', video, '-vf', f'fps=10/{dur:.2f},scale=216:-1,tile=5x2', '-frames:v', '1', '-q:v', '4',
-                        f"{ROOT}/previews/{story['id']}.jpg"], check=True)
-    except Exception as e:
-        log(f'   preview skipped: {e}')
+        # 1 · paintings
+        manual = sorted(f for f in glob.glob(f'{ROOT}/manual_images/{story["id"]}/*') if f.lower().endswith(('.jpg', '.jpeg', '.png', '.webp')))
+        if a.offline:
+            imgs = sorted(glob.glob(f'{a.offline}/*'))[:len(story['prompts'])]
+        elif len(manual) >= len(story['prompts']):
+            log(f'1/5 paintings: using your {len(manual)} uploaded pictures from manual_images/{story["id"]}')
+            imgs = images.fit_manual(manual[:len(story['prompts'])], f'{work}/img')
+        else:
+            log('1/5 paintings (Pollinations)')
+            import zlib; seed = zlib.crc32(story['id'].encode()) % 100000
+            try:
+                if a.dry_run: images._off.add('cf9')   # samples: no 9B cover
+                imgs = images.make(story['prompts'], cfg['style_prompt'], f'{work}/img', seed, cfg.get('image_model', 'flux'), log,
+                                   (cfg.get('image_model_paid', '') if cfg.get('pollinations_paid') else ''), strict=not a.offline)   # dry runs too: small 4B pictures keep the free allowance for real posts
+            except images.QualityUnavailable as e:
+                log(f'  STOP: {e}. Nothing posted; the next scheduled check will try again.'); return
+            if not a.dry_run:   # keep the finished pictures, so a retry after any later error never spends the free allowance again
+                import shutil; keep = f'{ROOT}/manual_images/{story["id"]}'; os.makedirs(keep, exist_ok=True)
+                for i, p in enumerate(imgs): shutil.copy(p, f'{keep}/{i + 1:02d}.jpg')
+        # 2 · voice
+        log('2/5 voice')
+        lines = story[f'lines_{lang}']
+        vpath, times, dur = voice.make(lines, cfg[f'voice_{lang}'], cfg.get('voice_rate', '+0%'), f'{work}/voice', offline=bool(a.offline) and not os.environ.get('VOICE'), log=log, speed=cfg.get('gemini_tempo_short', 1.05) if str(cfg[f'voice_{lang}']).startswith('gemini:') else cfg.get(f'voice_speed_{lang}', 1.0), style='short')
+        # 3 · soundtrack (cuts = where the painting changes)
+        log('3/5 soundtrack')
+        cuts = [times[i][0] - 0.1 for i in range(1, len(story['shots'])) if story['shots'][i] != story['shots'][i - 1]]
+        mix = audio.mix(vpath, dur, cuts, [times[-2][0] if len(times) > 1 else 0.5], f'{work}/mix.wav')
+        # 4 · video
+        log('4/5 video')
+        video = f'{work}/{story["id"]}-{lang}.mp4'
+        render.DUST = cfg.get('dust', True); render.TOP_CAPS = cfg.get('caption_top', False); render.PARALLAX = cfg.get('parallax', False); render.LIVING = cfg.get('living', False); render.SCENE_TEXT = story.get('prompts', []); render.CLIPS = {int(os.path.basename(c)[:2]) - 1: c for c in glob.glob(f'{ROOT}/manual_clips/{story["id"]}/[0-9][0-9]*.mp4')}; render.COVER_TITLE = cfg.get('cover_title', True); render.FRAME = cfg.get('look') == 'pichwai'; render.PART = (story['part'], story.get('parts')) if story.get('part') else None; render.CAP_Y = cfg.get('caption_y', render.CAP_Y)
+        if render.FRAME: render.CAP_Y = 1610
+        render.render(imgs, story['shots'], times, dur, lines, lang, ROOT, mix, video, cfg.get('handle', ''), log, story.get(f'title_{lang}', ''))
+        log(f'   video ready: {video} ({os.path.getsize(video) / 1e6:.1f} MB, {dur:.1f}s)')
+        try:  # a preview sheet of the scenes, saved in the repository so it can be checked without downloading the video
+            import subprocess
+            os.makedirs(f'{ROOT}/previews', exist_ok=True)
+            subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', video, '-vf', f'fps=10/{dur:.2f},scale=216:-1,tile=5x2', '-frames:v', '1', '-q:v', '4',
+                            f"{ROOT}/previews/{story['id']}.jpg"], check=True)
+        except Exception as e:
+            log(f'   preview skipped: {e}')
 
     # 5 · post
     title = story[f'title_{lang}']; tags = story[f'tags_{lang}']
@@ -139,6 +146,8 @@ def main():
         if a.dry_run and os.environ.get('GITHUB_ACTIONS'):   # keep the finished reel in the repo so it can be reviewed before posting
             try:
                 import shutil; os.makedirs(f'{ROOT}/previews', exist_ok=True); shutil.copy(video, f'{ROOT}/previews/{story["id"]}.mp4')
+                if story['id'] not in done:   # not posted yet: this exact video is what gets posted
+                    os.makedirs(f'{ROOT}/ready', exist_ok=True); shutil.copy(video, f'{ROOT}/ready/{story["id"]}-{lang}.mp4')
             except Exception as e:
                 log(f'   review copy skipped: {e}')
         if os.environ.get('GEMINI_API_KEY'):   # quick check that the story writer's key works
