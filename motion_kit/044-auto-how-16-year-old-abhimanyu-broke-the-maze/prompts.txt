@@ -1,0 +1,11 @@
+16 साल के अभिमन्यु ने चक्रव्यूह कैसे तोड़ा? 🏹
+
+picture-01.jpg:
+{
+  "motion_prompt": "The camera slowly pushes in as Abhimanyu firmly grips his bow, his dark hair and cloth blowing gently in the wind while faint dust motes swirl within the spiraling stone maze."
+}
+
+picture-07.jpg:
+{
+  "motion_prompt": "In the dramatic painting style, young Abhimanyu turns his head with a resolute gaze as his cloth sways in the wind, while background dust gently drifts during a slow camera push-in."
+}
