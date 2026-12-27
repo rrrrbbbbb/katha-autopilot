@@ -52,5 +52,68 @@
   "Puranic tradition"
  ],
  "comment_hi": "आपके अनुसार भस्मासुर का अंत क्या सीख देता है - अहंकार या वरदान का दुरुपयोग?",
- "topic": "Bhasmasura and Mohini"
+ "topic": "Bhasmasura and Mohini",
+ "cast": [
+  {
+   "key": "bhasmasura",
+   "name": "Bhasmasura",
+   "look": "Tall muscular demon, dark charcoal skin, fierce burning red eyes, unruly black mane, adorned with heavy gold jewelry and a crimson silk dhoti, carrying a menacing fiery golden aura around his right palm."
+  },
+  {
+   "key": "shiva",
+   "name": "Lord Shiva",
+   "look": "Serene divine ascetic, pale blue-grey skin, matted locks crowned by a crescent moon and river Ganga, sacred serpent necklace, draped in a tiger skin garment, holding a peaceful blessing mudra."
+  },
+  {
+   "key": "mohini",
+   "name": "Mohini",
+   "look": "Enchanting divine maiden, glowing golden complexion, large expressive almond eyes, jasmine-laden long braid, draped in a shimmering magenta-and-gold silk saree, adorned with intricate gem-encrusted necklaces and bangles."
+  },
+  {
+   "key": "vishnu",
+   "name": "Lord Vishnu",
+   "look": "Majestic four-armed deity, luminous dark-blue skin, peaceful smile, towering ornate golden kirita-mukuta crown, draped in brilliant yellow pitambara silk, holding a lotus, mace, conch, and discus."
+  }
+ ],
+ "scene_cast": [
+  [
+   "bhasmasura"
+  ],
+  [
+   "shiva"
+  ],
+  [
+   "bhasmasura"
+  ],
+  [
+   "mohini"
+  ],
+  [
+   "bhasmasura"
+  ],
+  [
+   "mohini"
+  ],
+  [
+   "bhasmasura"
+  ],
+  [
+   "bhasmasura"
+  ],
+  [
+   "vishnu"
+  ]
+ ],
+ "motion": [
+  "Bhasmasura charges forward with heavy strides, his burning hand flaring with fiery light; dark storm clouds churn behind him as the camera dollies in dramatically.",
+  "Lord Shiva gently raises his right hand in abhaya mudra, emitting soft divine golden light; mountain mist drifts slowly around the peak as the camera pans subtly upward.",
+  "Bhasmasura bounds across rugged rocks with ferocious speed, reaching forward menacingly; swirling dust kicks up around his feet as the camera tracks him smoothly in a low-angle shot.",
+  "Mohini glides gracefully forward from blinding divine radiance, smiling serenely as her silk saree ripples; sparkling light particles disperse outward while the camera pushes slowly in.",
+  "Bhasmasura halts abruptly, his aggressive snarl softening into wide-eyed wonder and awe; leaves rustle gently in the enchanted forest breeze as the camera zooms into his face.",
+  "Mohini raises her arm gracefully, touching her fingertips over her head in an alluring dance pose; blossoms drift across the lush garden as the camera arcs slowly around her.",
+  "Bhasmasura clumsily mirrors the posture, lifting his glowing right hand towards his own head; forest trees sway gently in the breeze as the camera tracks slightly closer.",
+  "Bhasmasura presses his burning palm onto his own crown, his body disintegrating into brilliant fiery embers; smoke swirls into the air as the camera pulls back in shock.",
+  "Lord Vishnu beams serenely, raising his lower hand in blessing as heavenly light radiates behind him; celestial clouds drift gently beneath his feet while the camera tilts slowly up."
+ ],
+ "cast_painted": true
 }
