@@ -99,7 +99,7 @@ def render(images, shots, times, dur, lines_text, lang, font_dir, audio, out, ha
             slow = min(1.5, max(1.0, need / max(L, 0.1)))
             fit = tempfile.mktemp(suffix='.mp4')
             subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', src, '-an', '-vf',
-                            f'scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H},setpts={slow:.3f}*PTS,fps={FPS},tpad=stop_mode=clone:stop_duration={need:.2f}',
+                            f'scale={W}:{H}:force_original_aspect_ratio=increase:flags=lanczos,crop={W}:{H},unsharp=5:5:0.6,setpts={slow:.3f}*PTS,fps={FPS},tpad=stop_mode=clone:stop_duration={need:.2f}',
                             '-t', f'{need:.2f}', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '12', fit], check=True)
             s['cap'] = cv2.VideoCapture(fit); s['ci'] = -1; s['cf'] = None; s['c0'] = s['t0'] - XF
             log(f'  picture {s["img"] + 1}: animated clip ({L:.1f}s, slowed {slow:.2f}x)')
