@@ -54,11 +54,12 @@ def _cf_account():
     _acc.append(acc); return acc
 
 
-def _cloudflare(full, seed, w=1088, h=1920, model=None):
+def _cloudflare(full, seed, w=1088, h=1920, model=None, refs=None):
     """Cloudflare Workers AI free tier: 10,000 neurons a day; one 1088x1920 image is about 310 (16 a day is about 5,000)."""
     acc, tok = _cf_account(), _cf_clean()[1]
     url = f'https://api.cloudflare.com/client/v4/accounts/{acc}/ai/run/{model or CF_MODEL}'
     form = {'prompt': (None, full[:2000]), 'width': (None, str(w)), 'height': (None, str(h)), 'seed': (None, str(seed % 2**31))}
+    for i, b in enumerate((refs or [])[:4]): form[f'input_image_{i}'] = (f'ref{i}.jpg', b, 'image/jpeg')   # character references (cast.py)
     r = requests.post(url, headers={'Authorization': f'Bearer {tok}'}, files=form, timeout=180)
     if r.headers.get('content-type', '').startswith('image'):
         return r.content
@@ -156,7 +157,7 @@ class QualityUnavailable(RuntimeError):
     pass
 
 
-def make(prompts, style, out_dir, seed, model='flux', log=print, paid_model='black-forest-labs/flux.1-schnell', strict=False):
+def make(prompts, style, out_dir, seed, model='flux', log=print, paid_model='black-forest-labs/flux.1-schnell', strict=False, refs=None):
     os.makedirs(out_dir, exist_ok=True)
     token = os.environ.get('POLLINATIONS_TOKEN', '').strip()
     cf = bool(os.environ.get('CF_ACCOUNT_ID') and os.environ.get('CF_API_TOKEN'))
@@ -167,7 +168,8 @@ def make(prompts, style, out_dir, seed, model='flux', log=print, paid_model='bla
     for i, p in enumerate(prompts):
         path = os.path.join(out_dir, f'{i:02d}.jpg'); paths.append(path)
         if os.path.exists(path): continue
-        full = f'{_with_looks(p)}. {style}'
+        rb, pre = (refs[i] if refs and i < len(refs) else ([], ''))
+        full = f'{pre}{_with_looks(p) if not rb else p}. {style}'
         for attempt in range(8):
             if strict:   # full quality only: Cloudflare or nothing
                 if 'cf' in _off or not cf:
@@ -177,7 +179,7 @@ def make(prompts, style, out_dir, seed, model='flux', log=print, paid_model='bla
                 big = i == 0 and 'cf9' not in _off   # only the cover uses 9B: 12 pictures a reel must fit the free allowance
                 m = '@cf/black-forest-labs/flux-2-klein-9b' if big else CF_MODEL
                 try:
-                    im, err = Image.open(io.BytesIO(_cloudflare(full, seed + i + attempt * 1000, 768, 1344, m))).convert('RGB').resize((1080, 1920), Image.LANCZOS), ('cloudflare-9b' if big else 'cloudflare')
+                    im, err = Image.open(io.BytesIO(_cloudflare(full, seed + i + attempt * 1000, 768, 1344, m, rb))).convert('RGB').resize((1080, 1920), Image.LANCZOS), ('cloudflare-9b' if big else 'cloudflare')
                 except Exception as e:
                     im, err = None, f'cloudflare {str(e)[:150]}'
                     quota = '429' in str(e) or '3036' in str(e) or 'neurons' in str(e).lower()

@@ -1,0 +1,26 @@
+name: Characters (consistent cast + storyboard)
+on:
+  workflow_dispatch:
+    inputs:
+      story: { description: 'Story id', required: true }
+permissions: { contents: write }
+jobs:
+  cast:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: pip install -q -r requirements.txt
+      - env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
+          CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
+        run: python cast.py "${{ inputs.story }}"
+      - if: always()
+        run: |
+          git config user.name katha-autopilot; git config user.email autopilot@users.noreply.github.com
+          git add -A characters manual_images motion_kit auto_stories ready 2>/dev/null || true
+          git diff --cached --quiet && exit 0
+          git commit -q -m "characters: ${{ inputs.story }}"
+          for i in 1 2 3 4 5; do git pull -q --rebase && git push -q && break; sleep 7; done
