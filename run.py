@@ -104,7 +104,7 @@ def main():
     # 4 · video
     log('4/5 video')
     video = f'{work}/{story["id"]}-{lang}.mp4'
-    render.DUST = cfg.get('dust', True); render.TOP_CAPS = cfg.get('caption_top', False); render.PARALLAX = cfg.get('parallax', False); render.LIVING = cfg.get('living', False); render.SCENE_TEXT = story.get('prompts', []); render.COVER_TITLE = cfg.get('cover_title', True); render.FRAME = cfg.get('look') == 'pichwai'; render.PART = (story['part'], story.get('parts')) if story.get('part') else None; render.CAP_Y = cfg.get('caption_y', render.CAP_Y)
+    render.DUST = cfg.get('dust', True); render.TOP_CAPS = cfg.get('caption_top', False); render.PARALLAX = cfg.get('parallax', False); render.LIVING = cfg.get('living', False); render.SCENE_TEXT = story.get('prompts', []); render.CLIPS = {int(os.path.basename(c)[:2]) - 1: c for c in glob.glob(f'{ROOT}/manual_clips/{story["id"]}/[0-9][0-9]*.mp4')}; render.COVER_TITLE = cfg.get('cover_title', True); render.FRAME = cfg.get('look') == 'pichwai'; render.PART = (story['part'], story.get('parts')) if story.get('part') else None; render.CAP_Y = cfg.get('caption_y', render.CAP_Y)
     if render.FRAME: render.CAP_Y = 1610
     render.render(imgs, story['shots'], times, dur, lines, lang, ROOT, mix, video, cfg.get('handle', ''), log, story.get(f'title_{lang}', ''))
     log(f'   video ready: {video} ({os.path.getsize(video) / 1e6:.1f} MB, {dur:.1f}s)')

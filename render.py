@@ -9,6 +9,7 @@ TOP_CAPS = False
 PARALLAX = False
 LIVING = False        # 'living painting' motion (living.py): breathing, sway, 3D camera, scene particles
 SCENE_TEXT = []       # picture prompts, to choose each scene's particles
+CLIPS = {}            # picture index -> animated clip (manual_clips/): played in place of the still picture
 PART = None
 COVER_TITLE = True   # big title card over the first seconds (PART adds a 'भाग N' badge)
 CAP_Y = 1360
@@ -87,10 +88,35 @@ def render(images, shots, times, dur, lines_text, lang, font_dir, audio, out, ha
         s['mv'] = [((0.5, 0.5, 1.0), (0.5, 0.48, 1.12)), ((0.5, 0.45, 1.14), (0.5, 0.5, 1.02)),
                    ((0.42, 0.5, 1.12), (0.58, 0.48, 1.12)), ((0.58, 0.48, 1.12), (0.42, 0.5, 1.12))][mode]
 
+    import tempfile
+    for j, s in enumerate(segs):   # animated clips: fit each to its shot (cover-crop, slow down up to 1.5x, then hold the last frame)
+        src = CLIPS.get(s['img'])
+        if not src: continue
+        try:
+            import cv2
+            need = (s['t1'] - s['t0']) + 2 * XF
+            L = float(subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', src], capture_output=True, text=True).stdout.strip() or 0)
+            slow = min(1.5, max(1.0, need / max(L, 0.1)))
+            fit = tempfile.mktemp(suffix='.mp4')
+            subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', src, '-an', '-vf',
+                            f'scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H},setpts={slow:.3f}*PTS,fps={FPS},tpad=stop_mode=clone:stop_duration={need:.2f}',
+                            '-t', f'{need:.2f}', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '12', fit], check=True)
+            s['cap'] = cv2.VideoCapture(fit); s['ci'] = -1; s['cf'] = None; s['c0'] = s['t0'] - XF
+            log(f'  picture {s["img"] + 1}: animated clip ({L:.1f}s, slowed {slow:.2f}x)')
+        except Exception as e:
+            log(f'  picture {s["img"] + 1}: clip not usable ({str(e)[:120]}), using the still picture')
+
     if deps:   # with depth parallax doing the work, keep the flat camera move gentle
         for s in segs: (a, b) = s['mv']; s['mv'] = ((a[0], a[1], 1.04 + (a[2] - 1) * 0.4), (b[0], b[1], 1.04 + (b[2] - 1) * 0.4))
 
     def frame(s, t):
+        if 'cap' in s:
+            idx = max(0, int((t - s['c0']) * FPS))
+            while s['ci'] < idx:
+                ok, fr = s['cap'].read()
+                if not ok: break
+                s['cf'] = fr; s['ci'] += 1
+            if s['cf'] is not None: return s['cf'][..., ::-1].astype(np.float32)
         (cx0, cy0, z0), (cx1, cy1, z1) = s['mv']; k = ease((t - s['t0'] + XF / 2) / (s['t1'] - s['t0'] + XF))
         cx, cy, z = cx0 + (cx1 - cx0) * k, cy0 + (cy1 - cy0) * k, z0 + (z1 - z0) * k
         im = imgs[s['img']]; Ws, Hs = im.size
@@ -215,7 +241,7 @@ def render(images, shots, times, dur, lines_text, lang, font_dir, audio, out, ha
         f = frame(s, t)
         if j + 1 < len(segs) and t > segs[j + 1]['t0'] - XF:
             a = ease((t - (segs[j + 1]['t0'] - XF)) / XF); f = f * (1 - a) + frame(segs[j + 1], t) * a
-        if s['img'] in scenes:   # scene particles fade with the crossfade
+        if s['img'] in scenes and 'cap' not in s:   # scene particles fade with the crossfade
             a2 = 1 - (ease((t - (segs[j + 1]['t0'] - XF)) / XF) if j + 1 < len(segs) and t > segs[j + 1]['t0'] - XF else 0)
             scenes[s['img']].effects(f, t, a2)
             if a2 < 1 and segs[j + 1]['img'] in scenes: scenes[segs[j + 1]['img']].effects(f, t, 1 - a2)

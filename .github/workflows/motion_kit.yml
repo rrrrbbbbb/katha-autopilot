@@ -1,0 +1,31 @@
+name: Motion kit (pictures to animate)
+on:
+  schedule:
+    - cron: '47 16 * * *'   # 22:17 IST, after the evening Short
+  workflow_dispatch:
+    inputs:
+      n: { description: 'How many upcoming Reels', default: '2' }
+permissions: { contents: write }
+concurrency: { group: motion-kit, cancel-in-progress: false }
+jobs:
+  kit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg libraqm0
+          pip install -q -r requirements.txt
+      - env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
+          CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
+          POLLINATIONS_TOKEN: ${{ secrets.POLLINATIONS_TOKEN }}
+        run: python motionkit.py --n ${{ inputs.n || '2' }}
+      - run: |
+          git config user.name katha-autopilot; git config user.email autopilot@users.noreply.github.com
+          for f in manual_images motion_kit; do [ -e "$f" ] && git add "$f"; done
+          git diff --cached --quiet && exit 0
+          git commit -q -m "motion kit"
+          for i in 1 2 3 4 5; do git pull -q --rebase && git push -q && break; sleep 7; done
