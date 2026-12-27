@@ -1,0 +1,17 @@
+name: Image-to-video probe
+on: workflow_dispatch
+permissions: { contents: write }
+jobs:
+  p:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: pip install -q gradio_client
+      - run: |
+          mkdir -p previews/i2v
+          python i2v.py manual_images/044-auto-how-16-year-old-abhimanyu-broke-the-maze/01.jpg "The camera slowly pushes in as the young warrior prince firmly grips his bow and looks ahead with courage, his hair and cloth moving in the wind, flames of the lamps flicker, same painting style" previews/i2v/abhimanyu-01.mp4 --probe
+      - run: |
+          git config user.name katha-bot; git config user.email bot@users.noreply.github.com
+          git add previews/i2v 2>/dev/null; git commit -qm "i2v probe" && git pull -q --rebase && git push -q || true
