@@ -1,9 +1,7 @@
 1 भूल ने राजा दशरथ को कौन सा श्राप दिया? 🏹
 
 picture-01.jpg:
-{
-  "motion_prompt": "In the painting's artistic style, King Dasharatha slowly turns his head upward in despair as his trembling hands pull back, while moonlight ripples on the dark river during a gentle camera push-in."
-}
+In the painting's artistic style, King Dasharatha slowly turns his head upward in despair as his trembling hands pull back, while moonlight ripples on the dark river during a gentle camera push-in.
 
 picture-07.jpg:
-{"motion_prompt": "In the painterly style, Shravan Kumar gently turns his head and points toward the forest hut as his cloth sways, while river water softly ripples as the camera slowly pushes in."}
+In the painterly style, Shravan Kumar gently turns his head and points toward the forest hut as his cloth sways, while river water softly ripples as the camera slowly pushes in.

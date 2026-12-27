@@ -4,7 +4,7 @@ render.py plays them in place of the still picture. With no clip, the still pict
 
     python motionkit.py [--n 2]    -> manual_images/<id>/NN.jpg and motion_kit/<id>/ (pictures + prompts.txt)
 """
-import os, sys, json, glob, shutil, argparse, datetime, zlib
+import os, re, sys, json, glob, shutil, argparse, datetime, zlib
 ROOT = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, ROOT)
 
@@ -39,7 +39,9 @@ def motion_prompt(story, k):
         import writer
         for m in ('gemini-3.6-flash', 'gemini-3.1-flash'):
             try:
-                out = (writer._gemini(PROMPT.format(pic=story['prompts'][k], line=line), m) or '').strip().strip('"')
+                out = (writer._gemini(PROMPT.format(pic=story['prompts'][k], line=line), m) or '').strip()
+                mm = re.search(r'"motion_prompt"\s*:\s*"(.+?)"', out, re.S)   # some replies come wrapped in JSON
+                out = (mm.group(1) if mm else out).strip().strip('"')
                 if 40 < len(out) < 400: return out
             except Exception as e: print(f'  prompt {m}: {str(e)[:100]}')
     except Exception: pass
