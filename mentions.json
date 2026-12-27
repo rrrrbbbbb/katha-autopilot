@@ -1,0 +1,10 @@
+{
+ "_note": "Official temple Instagram accounts, added ONLY when the story is about that place. Add an account here only after checking it is the temple's own (linked from its official website, or blue tick confirmed). Max 2 per Reel.",
+ "accounts": [
+  {"handle": "shriramteerthkshetra", "name": "Shri Ram Janmbhoomi Teerth Kshetra (Ayodhya)", "verified_by": "linked from srjbtkshetra.org (official trust website), 27 Dec 2026",
+   "words": ["अयोध्या", "राम मंदिर", "रामलला", "राम जन्मभूमि", "ayodhya", "ram mandir", "ram lalla", "ramlalla", "ram janmabhoomi"]}
+ ],
+ "to_confirm": [
+  {"handle": "shri.mahakaleshwar.ujjain", "name": "Shri Mahakaleshwar Ujjain", "evidence": "credited by India TV as the temple's Instagram; official site did not load", "words": ["महाकाल", "उज्जैन", "mahakal", "ujjain"]}
+ ]
+}

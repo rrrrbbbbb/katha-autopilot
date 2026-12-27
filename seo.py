@@ -102,11 +102,21 @@ def youtube_meta(story, lines, cfg, seo):
     return title[:100], desc[:4900], tags, loc
 
 
+def mentions(story):
+    """@official temple accounts, only when the story is about that place (mentions.json, verified accounts only, max 2)."""
+    try:
+        m = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'mentions.json'), encoding='utf-8'))
+    except Exception:
+        return []
+    text = ' '.join([story.get('title_hi', ''), story.get('title_en', ''), ' '.join(story.get('lines_hi', [])), ' '.join(story.get('lines_en', []))]).lower()
+    return ['@' + a['handle'] for a in m.get('accounts', []) if any(w.lower() in text for w in a['words'])][:2]
+
+
 def instagram_caption(story, cfg, seo):
     """Instagram search reads the caption's words; 3-5 exact hashtags beat 15 broad ones."""
     q = story.get('comment_hi') or 'इस कथा से आपको क्या सीख मिली? कमेंट में ज़रूर बताइए 🙏'
     parts = [story['title_hi'], seo.get('intro_hi') or '', seo.get('intro_hinglish') or '', f'💬 {q}',
-             cfg.get('description_footer_hi', ''), ' '.join(seo['hashtags'][:5])]
+             cfg.get('description_footer_hi', ''), ' '.join(mentions(story)), ' '.join(seo['hashtags'][:5])]
     return '\n\n'.join(p for p in parts if p)[:2150]
 
 
