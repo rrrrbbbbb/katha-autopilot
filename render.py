@@ -7,6 +7,8 @@ W, H, FPS, XF = 1080, 1920, 24, 0.35
 DUST = True        # golden dust particles
 TOP_CAPS = False
 PARALLAX = False
+LIVING = False        # 'living painting' motion (living.py): breathing, sway, 3D camera, scene particles
+SCENE_TEXT = []       # picture prompts, to choose each scene's particles
 PART = None
 COVER_TITLE = True   # big title card over the first seconds (PART adds a 'भाग N' badge)
 CAP_Y = 1360
@@ -59,13 +61,18 @@ def render(images, shots, times, dur, lines_text, lang, font_dir, audio, out, ha
     """images: paths; shots: image index per line; times: (start, end) per line"""
     imgs = {k: _cover(images[k]) for k in sorted(set(shots))}
     deps = {}
-    if PARALLAX:
+    scenes = {}
+    if PARALLAX or LIVING:
         try:
             import depth, cv2
             for k, im in imgs.items(): deps[k] = Image.fromarray(depth.depth(im), 'F')
             gx, gy = np.meshgrid(np.arange(W, dtype=np.float32), np.arange(H, dtype=np.float32))
+            if LIVING:
+                import living
+                for k in imgs: scenes[k] = living.Scene(W, H, living.kinds_for(SCENE_TEXT[k] if k < len(SCENE_TEXT) else ''), seed=k)
+                log('  living motion: ' + ', '.join(f'{k + 1}:{"/".join(sc.kinds)}' for k, sc in scenes.items()))
         except Exception as e:
-            log(f'  parallax off: {e}'); deps = {}
+            log(f'  parallax off: {e}'); deps = {}; scenes = {}
     # one shot per run of lines with the same image
     segs = []
     for i, k in enumerate(shots):
@@ -94,6 +101,7 @@ def render(images, shots, times, dur, lines_text, lang, font_dir, audio, out, ha
         if s['img'] in deps:
             dm = np.asarray(deps[s['img']].transform((W, H), Image.AFFINE, (sc, 0, left, 0, sc, top_), resample=Image.BILINEAR), dtype=np.float32)
             # near parts drift sideways and come forward more than the far background, like a slow camera move through the scene
+            if s['img'] in scenes: return scenes[s['img']].warp(f, dm, t, k, s['dir'], gx, gy)
             side = s['dir'] * 34 * (k - 0.5); push = 0.055 * k
             mx = gx - dm * side - (gx - W / 2) * dm * push; my = gy - (gy - H * 0.55) * dm * push
             f = cv2.remap(f, mx, my, cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT)
@@ -207,6 +215,10 @@ def render(images, shots, times, dur, lines_text, lang, font_dir, audio, out, ha
         f = frame(s, t)
         if j + 1 < len(segs) and t > segs[j + 1]['t0'] - XF:
             a = ease((t - (segs[j + 1]['t0'] - XF)) / XF); f = f * (1 - a) + frame(segs[j + 1], t) * a
+        if s['img'] in scenes:   # scene particles fade with the crossfade
+            a2 = 1 - (ease((t - (segs[j + 1]['t0'] - XF)) / XF) if j + 1 < len(segs) and t > segs[j + 1]['t0'] - XF else 0)
+            scenes[s['img']].effects(f, t, a2)
+            if a2 < 1 and segs[j + 1]['img'] in scenes: scenes[segs[j + 1]['img']].effects(f, t, 1 - a2)
         if not FRAME: f *= vig
         if DUST: dust(f, t)
         hooking = hook_img is not None and t < HOOK_T

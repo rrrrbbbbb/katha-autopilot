@@ -17,6 +17,10 @@ on:
         description: 'Test another Hindi voice (e.g. hi-IN-MadhurNeural); empty = the normal voice'
         type: string
         default: ''
+      living:
+        description: 'Living-painting motion: 1 = on, 0 = off, empty = config'
+        required: false
+        default: ''
       look:
         description: 'Test another look (e.g. pichwai); empty = the normal look'
         type: string
@@ -78,6 +82,7 @@ jobs:
           IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
           VOICE_HI: ${{ inputs.voice }}
           LOOK: ${{ inputs.look }}
+          LIVING: ${{ inputs.living }}
         run: |
           ARGS=""
           if [ -n "${{ inputs.story }}" ]; then ARGS="$ARGS --story ${{ inputs.story }}"; fi
