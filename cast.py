@@ -22,14 +22,29 @@ Output ONLY one JSON object:
 - motion: for EACH picture index, one English image-to-video prompt (max 35 words) that animates THIS picture so the story flows on from the previous picture: what the main character does (clear, dignified action), how others react, one background motion, the camera move. Same painting style, no new people, no text."""
 
 
+def _models():
+    import requests
+    key = os.environ.get('GEMINI_API_KEY', '').strip()
+    try:
+        ms = requests.get(f'https://generativelanguage.googleapis.com/v1beta/models?key={key}&pageSize=300', timeout=60).json().get('models', [])
+        names = [m['name'].split('/')[-1] for m in ms if 'generateContent' in m.get('supportedGenerationMethods', [])
+                 and not any(w in m['name'] for w in ('tts', 'image', 'omni', 'embed', 'live', 'audio', 'robotics', 'computer'))]
+    except Exception:
+        names = []
+    pref = [n for n in names if 'flash' in n and 'lite' not in n] + [n for n in names if 'pro' in n] + [n for n in names if 'lite' in n]
+    return list(dict.fromkeys(pref))[:6] or ['gemini-3.6-flash']
+
+
 def _llm(prompt):
     import writer
-    for m in ('gemini-3.6-flash', 'gemini-3.1-flash', 'gemini-3.6-flash'):
+    for m in _models():
         try:
             out = writer._json(writer._gemini(prompt, m) or '')
-            if out: return out
+            if out: print(f'  cast written by {m}'); return out
         except Exception as e:
-            print(f'  cast {m}: {str(e)[:120]}'); time.sleep(15)
+            print(f'  cast {m}: {str(e)[:100]}')
+    try: return writer._json(writer._pollinations(prompt))
+    except Exception as e: print(f'  cast pollinations: {str(e)[:100]}')
 
 
 def library():
