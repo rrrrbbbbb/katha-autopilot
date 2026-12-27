@@ -12,12 +12,12 @@ This follows the channel's best reel (992 views): "एक 16 साल का �
 Write in the style of the EXAMPLE. Output ONLY one JSON object with exactly these keys:
 id, title_hi, title_en, lines_hi, lines_en, shots, prompts, tags_hi, tags_en, sources, comment_hi.
 Rules:
-- EXACTLY 9 lines, about 95 Hindi words in total, in this shape:
+- EXACTLY 7 lines, about 65 Hindi words in total (a 28-30 second Short: short Shorts are watched to the end and replayed), in this shape:
   line 1 = COLD OPEN: start from the most shocking moment of the story (the climax or the impossible result), as a statement, not a question, max 10 words, so a scrolling viewer stops in the first second (e.g. "यमराज का फंदा गिरा, और स्वयं महादेव प्रकट हो गए।" or "एक बूढ़ा पक्षी, जिसने अकेले रावण से युद्ध किया।"); never open calmly with background;
   line 2 = the stakes: a deadline, a curse, a danger or a terrible choice;
-  lines 3-7 = the story, fast, rising tension, one strong picture per line, building to the miracle or twist;
-  line 8 = the miracle / reveal, with the lesson in a few words inside it (never start a line with 'सीख:');
-  line 9 = a devotional call that is easy to comment: a short chant or jaikara plus 'कमेंट में लिखिए ...' (e.g. "कमेंट में लिखिए 'हर हर महादेव'"); the chant must fit the story's deity or hero (जय श्री राम, जय बजरंगबली, राधे राधे, जय श्री कृष्ण, हर हर महादेव, जय माता दी, गणपति बप्पा मोरया). No long reflective questions.
+  lines 3-5 = the story, fast, rising tension, one strong picture per line, building to the miracle or twist;
+  line 6 = the miracle / reveal, with the lesson in a few words inside it (never start a line with 'सीख:');
+  line 7 = a devotional call that is easy to comment: a short chant or jaikara plus 'कमेंट में लिखिए ...' (e.g. "कमेंट में लिखिए 'हर हर महादेव'"); the chant must fit the story's deity or hero (जय श्री राम, जय बजरंगबली, राधे राधे, जय श्री कृष्ण, हर हर महादेव, जय माता दी, गणपति बप्पा मोरया). No long reflective questions.
 - lines_hi: natural spoken Hindi in Devanagari (not a word-for-word translation). lines_en: the same lines in simple English. Same count.
 - Each line max 10 words. Spoken Hindi like a storyteller talking to a friend, not textbook Hindi. Respectful tone. No gore, no fear-mongering, no invented quotes, no claims beyond the facts given.
 - If a detail is a popular tradition rather than scripture, say so ("लोक कथा कहती है" / "Popular tradition says").
@@ -60,7 +60,7 @@ def _why(s):
 
 def _valid(s):
     try:
-        assert len(s['lines_hi']) == len(s['lines_en']) == len(s['shots']) and 9 <= len(s['lines_hi']) <= 14
+        assert len(s['lines_hi']) == len(s['lines_en']) == len(s['shots']) and 7 <= len(s['lines_hi']) <= 14
         assert 8 <= len(s['prompts']) <= 14 and all(isinstance(i, int) and 0 <= i < len(s['prompts']) for i in s['shots'])
         assert all(re.search(r'[ऀ-ॿ]', l) for l in s['lines_hi'])
         assert all(len(l.split()) <= 30 for l in s['lines_hi'] + s['lines_en'])
@@ -94,7 +94,7 @@ def new_story(root, used_ids, example, models=('gemini-3.6-flash', 'gemini-2.5-f
         brief = f"STORY: {seed['topic']}\nFACTS (use only these): {seed['facts']}\nSOURCE: {seed['source']}"
         if seed.get('hook_hi'):
             brief += (f"\nLINE 1 must be: {seed['hook_hi']} / {seed['hook_en']}"
-                      f"\nLine 8 should carry this lesson in a few words: {seed['value_hi']} / {seed['value_en']}")
+                      f"\nLine 6 should carry this lesson in a few words: {seed['value_hi']} / {seed['value_en']}")
         if seed.get('part'):
             p, n = seed['part'], seed['parts']
             brief += (f"\nSERIES: this is part {p} of {n} of the series '{seed['series_hi']}' / '{seed['series_en']}'. Tell ONLY this part's facts."
