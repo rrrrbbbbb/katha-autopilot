@@ -1,0 +1,72 @@
+name: Prepare next Reels (characters, paintings, animation, review copy)
+on:
+  schedule:
+    - cron: '47 16 * * *'   # 22:17 IST, after the evening Short
+  workflow_dispatch:
+    inputs:
+      n: { description: 'How many upcoming Reels', default: '2' }
+permissions: { contents: write, actions: write }
+concurrency: { group: prepare, cancel-in-progress: false }
+jobs:
+  paint:
+    runs-on: ubuntu-latest
+    outputs: { todo: '${{ steps.p.outputs.todo }}' }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: pip install -q -r requirements.txt
+      - id: p
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
+          CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
+        run: python prepare.py --n ${{ inputs.n || '2' }}
+      - if: always()
+        run: |
+          git config user.name katha-autopilot; git config user.email autopilot@users.noreply.github.com
+          git add -A characters manual_images manual_clips motion_kit auto_stories ready 2>/dev/null || true
+          git diff --cached --quiet && exit 0
+          git commit -q -m "prepare: characters and paintings"
+          for i in 1 2 3 4 5; do git pull -q --rebase && git push -q && break; sleep 7; done
+  clip:
+    needs: paint
+    if: needs.paint.outputs.todo != '[]' && needs.paint.outputs.todo != ''
+    runs-on: ubuntu-latest
+    strategy: { fail-fast: false, max-parallel: 3, matrix: { item: '${{ fromJSON(needs.paint.outputs.todo) }}' } }
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: main }
+      - run: git pull -q || true
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: pip install -q gradio_client
+      - run: |
+          S=${{ matrix.item.story }}; N=$(printf %02d ${{ matrix.item.n }}); mkdir -p clip
+          P=$(python -c "import json;print(json.load(open('motion_kit/$S/motion.json'))[${{ matrix.item.n }}-1])")
+          for try in 1 2 3; do python i2v.py manual_images/$S/$N.jpg "$P, same painting style" clip/$N.mp4 && [ -s clip/$N.mp4 ] && break; sleep 45; done
+          mkdir -p "out/$S" && [ -s clip/$N.mp4 ] && mv clip/$N.mp4 "out/$S/$N.mp4" || true
+      - uses: actions/upload-artifact@v4
+        with: { name: 'clip-${{ matrix.item.story }}-${{ matrix.item.n }}', path: out/, if-no-files-found: ignore }
+  finish:
+    needs: [paint, clip]
+    if: always() && needs.paint.result == 'success'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: git pull -q || true
+      - uses: actions/download-artifact@v4
+        with: { path: arts }
+      - env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          for d in arts/*/*/; do S=$(basename "$d"); mkdir -p manual_clips/$S; cp "$d"*.mp4 manual_clips/$S/ 2>/dev/null; rm -f ready/$S-*.mp4; done
+          git config user.name katha-autopilot; git config user.email autopilot@users.noreply.github.com
+          git add -A manual_clips ready 2>/dev/null || true
+          git diff --cached --quiet || (git commit -q -m "prepare: animated clips" && for i in 1 2 3 4 5; do git pull -q --rebase && git push -q && break; sleep 7; done)
+          # review copies: a dry run of every prepared story that has no ready video yet
+          for f in motion_kit/*/motion.json; do S=$(basename $(dirname $f))
+            grep -q "\"$S\"" posted.json && continue
+            [ -f ready/$S-hi.mp4 ] && continue
+            [ -d manual_images/$S ] || continue
+            gh workflow run autopilot.yml -f dry_run=true -f story=$S && sleep 60
+          done
