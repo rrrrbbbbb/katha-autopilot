@@ -66,5 +66,64 @@
   "Valmiki Ramayana, Ayodhya Kanda 63-64"
  ],
  "comment_hi": "क्या आपको लगता है कि कर्म का फल हर इंसान को भोगना पड़ता है?",
- "topic": "Dasharatha's arrow and the old parents' curse"
+ "topic": "Dasharatha's arrow and the old parents' curse",
+ "cast": [
+  {
+   "key": "dasharatha",
+   "name": "King Dasharatha",
+   "look": "Fair tan skin, athletic royal build, mustache, ornate golden jeweled crown, shining golden royal armor over a deep red silk dhoti, carrying an ornate golden recurve bow."
+  },
+  {
+   "key": "shravan_kumar",
+   "name": "Shravan Kumar",
+   "look": "Youthful wheat-complexioned skin, slender frame, calm pious expression, hair tied in an ascetic topknot, wearing simple saffron cloth draped over shoulder and waist, wearing rudraksha beads."
+  },
+  {
+   "key": "blind_hermit_father",
+   "name": "Blind Hermit Father",
+   "look": "Elderly dark brown wrinkled skin, unseeing clouded eyes, long flowing grey beard and matted hair, frail ascetic physique, wearing rough bark-cloth garments and rudraksha beads."
+  }
+ ],
+ "scene_cast": [
+  [
+   "dasharatha"
+  ],
+  [
+   "dasharatha"
+  ],
+  [
+   "dasharatha"
+  ],
+  [
+   "shravan_kumar"
+  ],
+  [
+   "dasharatha"
+  ],
+  [
+   "shravan_kumar"
+  ],
+  [
+   "shravan_kumar",
+   "dasharatha"
+  ],
+  [
+   "blind_hermit_father",
+   "dasharatha"
+  ],
+  [
+   "dasharatha"
+  ]
+ ],
+ "motion": [
+  "Dasharatha trembles in despair, his hands shaking near the water pot. Ripples gently lap the muddy riverbank under moonlight as the camera slowly pushes in on his anguished face.",
+  "Dasharatha raises his wooden bow, turning his head intently to listen into the darkness. Leaves flutter in the nocturnal breeze while the camera tilts upward to reveal glittering stars.",
+  "Dasharatha pulls back the bowstring with resolute focus, his eyes tracking unseen sounds. Forest branches sway softly under moonbeams as the camera slowly dollies into his concentrated gaze.",
+  "Shravan Kumar gently submerges the brass pot into the flowing river, creating glowing ripples. Water laps peacefully under the moonlight while the camera pans gracefully along the river edge.",
+  "Dasharatha releases the bowstring as a luminous arrow streaks forward into the shadows. Foliage rustles violently with the sudden gust as the camera tracks the flying arrow's forward path.",
+  "Shravan Kumar collapses gently onto the muddy bank, the brass pot rolling into the water. River ripples reflect shimmering moonlight as the camera tilts down with solemn grace.",
+  "Shravan Kumar weakly points toward the distant forest hut while Dasharatha leans forward in deep remorse. Soft mist drifts through the trees as the camera slowly zooms into their faces.",
+  "The blind father raises trembling hands to the sky, cursing in agonizing sorrow as Dasharatha kneels with folded palms. Lantern flames flicker outside the hut while the camera pushes in.",
+  "Dasharatha stands reverently with folded hands, bowing his head before radiating celestial light. Gentle starlight shimmers across the painted night sky as the camera pulls back slowly into stillness."
+ ]
 }
