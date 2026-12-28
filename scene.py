@@ -61,8 +61,11 @@ def design(story):
                   f"the whole figure visible from head to feet, plain soft neutral background, no other people, no text. {style(c)}")
         try: schnell(prompt, p, 4242)
         except Exception:
-            import images   # fallback: Cloudflare
-            Image.open(io.BytesIO(images._cloudflare(prompt, 4242, 768, 1344, images.CF_MODEL))).convert('RGB').save(p, quality=95)
+            try:
+                import images   # fallback: Cloudflare
+                Image.open(io.BytesIO(images._cloudflare(prompt, 4242, 768, 1344, images.CF_MODEL))).convert('RGB').save(p, quality=95)
+            except Exception as e:
+                print(f"could not design {ch['name']} now ({str(e)[:100]}); its scenes are painted from the text"); continue
         json.dump(ch, open(f"{cast.LIB}/{ch['key']}.json", 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
         print(f"designed character: {ch['name']}")
 
