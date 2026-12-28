@@ -29,7 +29,8 @@ def main():
     if os.environ.get('VOICE_HI'): cfg['voice_hi'] = os.environ['VOICE_HI']   # test another voice
     if os.environ.get('LIVING') in ('0', '1'): cfg['living'] = os.environ['LIVING'] == '1'
     if os.environ.get('LOOK'): cfg['look'] = os.environ['LOOK']   # test another look (e.g. pichwai)
-    if cfg.get('look') == 'pichwai': cfg['style_prompt'] = cfg['style_prompt_pichwai']; cfg['dust'] = False
+    if cfg.get(f"style_prompt_{cfg.get('look')}"): cfg['style_prompt'] = cfg[f"style_prompt_{cfg['look']}"]
+    if cfg.get('look') == 'pichwai': cfg['dust'] = False
     if cfg.get('instagram_user_id') and not os.environ.get('IG_USER_ID'): os.environ['IG_USER_ID'] = str(cfg['instagram_user_id'])
     state_path = f'{ROOT}/posted.json'; state = json.load(open(state_path))
     stories = load_stories(); done = {p['id'] for p in state['posted']}

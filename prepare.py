@@ -16,21 +16,22 @@ def main(n):
     from motionkit import upcoming
     cfg = json.load(open(f'{ROOT}/config.json', encoding='utf-8'))
     todo = []
+    look = cfg.get('look', 'miniature'); style = cfg.get(f'style_prompt_{look}', cfg['style_prompt'])
     for story in upcoming(n):
         sid = story['id']; sp = f'{ROOT}/auto_stories/{sid}.json'
         keep = f'{ROOT}/manual_images/{sid}'
         try:
             cast.plan(story, print)
             if os.path.exists(sp): json.dump(story, open(sp, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
-            if not story.get('cast_painted'):
-                refs = cast.refs_for(story, cfg['style_prompt'])
+            if story.get('cast_painted') != look:   # (re)paint when not yet painted in the current look
+                refs = cast.refs_for(story, style)
                 work = f'{ROOT}/out/prep-{sid}'; shutil.rmtree(work, ignore_errors=True)
-                imgs = images.make(story['prompts'], cfg['style_prompt'], work, zlib.crc32(sid.encode()) % 100000, 'flux', print, '', strict=True, refs=refs)
+                imgs = images.make(story['prompts'], style, work, zlib.crc32(sid.encode()) % 100000, 'flux', print, '', strict=True, refs=refs)
                 shutil.rmtree(keep, ignore_errors=True); os.makedirs(keep)
                 for i, p in enumerate(imgs): shutil.copy(p, f'{keep}/{i + 1:02d}.jpg')
                 shutil.rmtree(f'{ROOT}/manual_clips/{sid}', ignore_errors=True)   # old clips belong to the old pictures
                 for f in glob.glob(f'{ROOT}/ready/{sid}-*.mp4'): os.remove(f)
-                story['cast_painted'] = True
+                story['cast_painted'] = look
                 if os.path.exists(sp): json.dump(story, open(sp, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
         except Exception as e:
             print(f'{sid}: pre-production stopped ({str(e)[:200]}); it will be made the usual way at post time'); continue

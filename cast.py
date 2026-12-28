@@ -9,7 +9,12 @@ import os, io, re, json, glob, time
 from PIL import Image
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
-LIB = f'{ROOT}/characters'
+def _look():
+    try: return json.load(open(f'{ROOT}/config.json', encoding='utf-8')).get('look', 'miniature')
+    except Exception: return 'miniature'
+
+
+LIB = f'{ROOT}/characters' if _look() == 'miniature' else f'{ROOT}/characters/{_look()}'   # one character library per look
 
 CAST_PROMPT = """You plan a 45-second Hindi Reel told with painted scenes (Indian miniature style), then animated scene by scene.
 Story lines (one per scene, scene index = picture index of 'shots'): {lines}
@@ -87,7 +92,7 @@ def design(c, style, log=print):
     p = f"{LIB}/{c['key']}.jpg"
     if os.path.exists(p): return p
     prompt = (f"Character design reference sheet of {c['name']}: {c['look']}. One single figure, full body, standing, facing the viewer, calm "
-              f"neutral pose, the whole figure visible from head to feet, plain warm parchment background, no other people, no text. {style}")
+              f"neutral pose, the whole figure visible from head to feet, plain soft neutral background, no other people, no text. {style}")
     for attempt in range(3):
         try:
             b = images._cloudflare(prompt, 4242 + attempt, 768, 1344, '@cf/black-forest-labs/flux-2-klein-9b' if attempt == 0 else images.CF_MODEL)
