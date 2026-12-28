@@ -23,7 +23,15 @@ def main(n):
         try:
             cast.plan(story, print)
             if os.path.exists(sp): json.dump(story, open(sp, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
-            if story.get('cast_painted') != look:   # (re)paint when not yet painted in the current look
+            if look != 'miniature':   # cinematic 3D: design here, each scene is painted + animated on free HF GPUs by the matrix (scene.py)
+                import scene
+                scene.design(story)
+                if story.get('cast_painted') != look:
+                    shutil.rmtree(keep, ignore_errors=True); shutil.rmtree(f'{ROOT}/manual_clips/{sid}', ignore_errors=True)
+                    for f in glob.glob(f'{ROOT}/ready/{sid}-*.mp4'): os.remove(f)
+                    story['cast_painted'] = look
+                    if os.path.exists(sp): json.dump(story, open(sp, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+            elif story.get('cast_painted') != look:   # (re)paint when not yet painted in the current look
                 refs = cast.refs_for(story, style)
                 work = f'{ROOT}/out/prep-{sid}'; shutil.rmtree(work, ignore_errors=True)
                 imgs = images.make(story['prompts'], style, work, zlib.crc32(sid.encode()) % 100000, 'flux', print, '', strict=True, refs=refs)
