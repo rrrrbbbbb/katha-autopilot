@@ -67,8 +67,11 @@ def design(story):
     for ch in story.get('cast', []):
         p = f"{cast.LIB}/{ch['key']}.jpg"
         if os.path.exists(p): continue
-        prompt = (f"Character design of {ch['name']}: {ch['look']}. One single figure, full body, standing, facing the viewer, calm pose, "
-                  f"the whole figure visible from head to feet, plain soft neutral background, no other people, no text. {style(c)}")
+        real = c.get('look') == 'realistic'
+        prompt = ((f"Full-body photograph of a real Indian actor in costume playing {ch['name']} in a big-budget live-action film, real human face and "
+                   f"natural proportions (not a cartoon, not a 3D model): {ch['look']}. One single person, full body, standing, facing the camera, calm pose, ") if real else
+                  f"Character design of {ch['name']}: {ch['look']}. One single figure, full body, standing, facing the viewer, calm pose, "
+                  ) + f"the whole figure visible from head to feet, plain soft neutral background, no other people, no text. {style(c)}"
         try: schnell(prompt, p, 4242)
         except Exception:
             try:
@@ -89,7 +92,8 @@ def paint(story, n, out, wide=False):
     if keys:
         main = by.get(keys[0], {'name': keys[0]})
         others = '; '.join(f"{by[x]['name']}: {by[x]['look']}" for x in keys[1:] if x in by)
-        prompt = (f"Keep this exact character ({main['name']}): same face, age, skin colour, hair, crown, ornaments and clothes. "
+        prompt = (("Photorealistic live-action film still with real actors. " if c.get('look') == 'realistic' else '') +
+                  f"Keep this exact character ({main['name']}): same face, age, skin colour, hair, crown, ornaments and clothes. "
                   f"Place him or her in a new scene: {story['prompts'][k]}. {('Other characters: ' + others + '. ') if others else ''}"
                   f"{shape}. {style(c)}")
         try: return kontext(f'{cast.LIB}/{keys[0]}.jpg', prompt, out, seed, asp)
