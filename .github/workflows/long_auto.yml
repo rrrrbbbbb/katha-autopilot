@@ -47,7 +47,7 @@ jobs:
       - run: git pull -q || true
       - uses: actions/setup-python@v5
         with: { python-version: '3.12' }
-      - run: pip install -q gradio_client pillow requests
+      - run: pip install -q gradio_client pillow requests insightface onnxruntime opencv-python-headless huggingface_hub
       - run: python scene.py --long ${{ matrix.item.id }} ${{ matrix.item.k }} || true
       - uses: actions/upload-artifact@v4
         with: { name: 'scene-${{ matrix.item.id }}-${{ matrix.item.k }}', path: out/, if-no-files-found: ignore }

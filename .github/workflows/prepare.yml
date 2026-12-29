@@ -40,7 +40,7 @@ jobs:
       - run: git pull -q || true
       - uses: actions/setup-python@v5
         with: { python-version: '3.12' }
-      - run: pip install -q gradio_client pillow requests
+      - run: pip install -q gradio_client pillow requests insightface onnxruntime opencv-python-headless huggingface_hub
       - run: |
           S=${{ matrix.item.story }}; N=$(printf %02d ${{ matrix.item.n }}); mkdir -p clip
           P=$(python -c "import json;print(json.load(open('motion_kit/$S/motion.json'))[${{ matrix.item.n }}-1])")

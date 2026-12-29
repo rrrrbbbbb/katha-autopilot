@@ -8,7 +8,7 @@ Cloudflare is the fallback for pictures.
     python scene.py STORY_ID N        -> out/<story>/NN.jpg and out/<story>/NN.mp4
     python scene.py --long ID K       -> 16:9 scene K (0-based) of long video longform/auto/ID.json -> out/ID/KK.jpg/.mp4
 """
-import os, sys, io, json, time, shutil, argparse, zlib
+import os, sys, io, json, time, shutil, argparse, zlib, glob
 from PIL import Image
 ROOT = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, ROOT)
@@ -41,12 +41,31 @@ def schnell(prompt, out, seed=0, w=768, h=1344):
     Image.open(p).convert('RGB').save(out, quality=95); return out
 
 
+def krea(prompt, out, seed=0, w=768, h=1344):
+    """FLUX.1-Krea-dev: the most detailed, photo-real free model (about 25 s); falls back to FLUX.1-dev, then schnell"""
+    for sp in ('black-forest-labs/FLUX.1-Krea-dev', 'black-forest-labs/FLUX.1-dev'):
+        try:
+            p = _space(sp, dict(prompt=prompt[:1500], seed=seed, randomize_seed=False, width=w, height=h, guidance_scale=4.5,
+                                num_inference_steps=28, api_name='/infer'), tries=2)
+            Image.open(p).convert('RGB').save(out, quality=95); return out
+        except Exception as e: print(f'  {sp} failed ({str(e)[:100]})')
+    return schnell(prompt, out, seed, w, h)
+
+
+def ref_canvas(paths, out, aspect):
+    """one reference picture with every character of the scene side by side (Kontext keeps the input's shape)"""
+    H = 1344 if aspect < 1 else 784; Wd = int(H * aspect)
+    ims = [Image.open(p).convert('RGB') for p in paths]
+    if len(ims) == 1 and aspect < 1: ims[0].save(out, quality=95); return out
+    slot = Wd // len(ims); bg = ims[0].resize((1, 1)).getpixel((0, 0)); c = Image.new('RGB', (Wd, H), bg)
+    for i, im in enumerate(ims):
+        sc = min(slot / im.width, H / im.height); r = im.resize((int(im.width * sc), int(im.height * sc)), Image.LANCZOS)
+        c.paste(r, (i * slot + (slot - r.width) // 2, H - r.height))
+    c.save(out, quality=95); return out
+
+
 def kontext(ref, prompt, out, seed=0, aspect=9 / 16):
     from gradio_client import handle_file
-    if aspect > 1:   # wide scene: put the (tall) character design on a wide canvas first, Kontext keeps the input's shape
-        r = Image.open(ref).convert('RGB'); H = 784; r = r.resize((int(r.width * H / r.height), H))
-        bg = r.resize((1, 1)).getpixel((0, 0)); c = Image.new('RGB', (int(H * aspect), H), bg); c.paste(r, ((c.width - r.width) // 2, 0))
-        ref = out + '.ref.jpg'; c.save(ref, quality=95)
     p = _space('black-forest-labs/FLUX.1-Kontext-Dev', dict(input_image=handle_file(ref), prompt=prompt[:1500], seed=seed, randomize_seed=False,
                                                             guidance_scale=2.5, steps=28, api_name='/infer'))
     im = Image.open(p).convert('RGB')
@@ -56,7 +75,6 @@ def kontext(ref, prompt, out, seed=0, aspect=9 / 16):
         else:
             h = int(im.width / aspect); y = (im.height - h) // 2; im = im.crop((0, y, im.width, y + h))
     im.save(out, quality=95)
-    if out + '.ref.jpg' == ref: os.remove(ref)
     return out
 
 
@@ -68,11 +86,14 @@ def design(story):
         p = f"{cast.LIB}/{ch['key']}.jpg"
         if os.path.exists(p): continue
         real = c.get('look') == 'realistic'
-        prompt = ((f"Full-body photograph of a real Indian actor in costume playing {ch['name']} in a big-budget live-action film, real human face and "
-                   f"natural proportions (not a cartoon, not a 3D model): {ch['look']}. One single person, full body, standing, facing the camera, calm pose, ") if real else
+        prompt = ((f"Three-quarter length portrait photograph, from the head down to the knees, of a strikingly attractive, charismatic real Indian actor in costume "
+                   f"playing {ch['name']} in a big-budget live-action epic, real human face (not a cartoon, not a 3D model), beautiful symmetrical face with "
+                   f"sharp detailed features, flawless detailed skin with natural pores, expressive glowing eyes, confident noble expression: {ch['look']}. "
+                   f"Highly detailed costume: intricate embroidery, real gold jewellery with fine engraving, rich fabric textures. One single person, facing the camera, "
+                   f"face sharp, large and well lit with soft studio key light, plain soft neutral background, no other people, no text, 8k detail. {style(c)}") if real else
                   f"Character design of {ch['name']}: {ch['look']}. One single figure, full body, standing, facing the viewer, calm pose, "
-                  ) + f"the whole figure visible from head to feet, plain soft neutral background, no other people, no text. {style(c)}"
-        try: schnell(prompt, p, 4242)
+                  f"the whole figure visible from head to feet, plain soft neutral background, no other people, no text. {style(c)}")
+        try: (krea if real else schnell)(prompt, p, 4242)
         except Exception:
             try:
                 import images   # fallback: Cloudflare
@@ -84,26 +105,55 @@ def design(story):
 
 
 def paint(story, n, out, wide=False):
+    """Kontext paints the scene FROM the designs of everyone in it; the main face is checked against its design
+    (up to 3 tries) and, if it still drifts, the design's face is put on (facefix.py)."""
     import cast
     c = cfg(); k = n - 1; seed = zlib.crc32(story['id'].encode()) % 100000 + k
+    real = c.get('look') == 'realistic'
     shape, asp, (W, H) = ('Wide 16:9 landscape composition', 16 / 9, (1344, 768)) if wide else ('Vertical 9:16 composition', 9 / 16, (768, 1344))
-    keys = [x for x in story.get('scene_cast', [[]] * len(story['prompts']))[k] if os.path.exists(f'{cast.LIB}/{x}.jpg')]
     by = {ch['key']: ch for ch in story.get('cast', [])}
+    keys = list(story.get('scene_cast', [[]] * len(story['prompts']))[k])
+    low = story['prompts'][k].lower()
+    for key, ch in by.items():   # a character named in the picture prompt but missing from the plan
+        if key not in keys and ch['name'].split()[-1].lower() in low: keys.append(key)
+    keys = [x for x in keys if os.path.exists(f'{cast.LIB}/{x}.jpg')][:3]
     if keys:
-        main = by.get(keys[0], {'name': keys[0]})
-        others = '; '.join(f"{by[x]['name']}: {by[x]['look']}" for x in keys[1:] if x in by)
-        prompt = (("Photorealistic live-action film still with real actors. " if c.get('look') == 'realistic' else '') +
-                  f"Keep this exact character ({main['name']}): same face, age, skin colour, hair, crown, ornaments and clothes. "
-                  f"Place him or her in a new scene: {story['prompts'][k]}. {('Other characters: ' + others + '. ') if others else ''}"
-                  f"{shape}. {style(c)}")
-        try: return kontext(f'{cast.LIB}/{keys[0]}.jpg', prompt, out, seed, asp)
-        except Exception as e: print(f'  kontext failed ({str(e)[:120]}), painting without the reference')
-    try: return schnell(f"{story['prompts'][k]}. {shape}. {style(c)}", out, seed, W, H)
+        names = [by.get(x, {'name': x})['name'] for x in keys]
+        where = ['', ''] if len(keys) == 1 else (['on the left', 'on the right'] if len(keys) == 2 else ['on the left', 'in the middle', 'on the right'])
+        who = '; '.join(f"{nm} ({w})" if w else nm for nm, w in zip(names, where))
+        prompt = (("Photorealistic live-action film still with real actors, highly detailed. " if real else '') +
+                  f"The reference image shows the character{'s' if len(keys) > 1 else ''}: {who}. Use exactly the same person{'s' if len(keys) > 1 else ''}: "
+                  f"keep each face, facial features, age, skin colour, hairstyle, beard, crown, ornaments and clothes identical. "
+                  f"Now show them in a new scene with a new background and pose: {story['prompts'][k]}. {shape}. {style(c)}")
+        ref = ref_canvas([f'{cast.LIB}/{x}.jpg' for x in keys], out + '.ref.jpg', asp)
+        main = f'{cast.LIB}/{keys[0]}.jpg'; best = (-1, None)
+        try:
+            import facefix
+        except Exception:
+            facefix = None
+        for t in range(3):
+            try:
+                cand = out + f'.try{t}.jpg'; kontext(ref, prompt, cand, seed + 1000 * t, asp)
+            except Exception as e:
+                print(f'  kontext failed ({str(e)[:120]})'); continue
+            sim = facefix.similarity(cand, main) if facefix else None
+            print(f'  scene {n} try {t + 1}: face match {sim if sim is None else round(sim, 2)}')
+            score = 0.5 if sim is None else sim
+            if score > best[0]: best = (score, cand)
+            if sim is None or sim >= 0.5: break
+        if best[1]:
+            os.replace(best[1], out)
+            if facefix and best[0] < 0.5:
+                try:
+                    if facefix.swap(out, main, out): print(f'  scene {n}: face set to the design ({round(facefix.similarity(out, main) or 0, 2)})')
+                except Exception as e: print(f'  face swap failed ({str(e)[:100]})')
+            for f in glob.glob(out + '.*'): os.remove(f)
+            return out
+    try: return krea(f"{story['prompts'][k]}. {shape}. {style(c)}", out, seed, W, H) if real else schnell(f"{story['prompts'][k]}. {shape}. {style(c)}", out, seed, W, H)
     except Exception:
         import images
         Image.open(io.BytesIO(images._cloudflare(f"{story['prompts'][k]}. {shape}. {style(c)}", seed, W, H, images.CF_MODEL))).convert('RGB').save(out, quality=95)
         return out
-
 
 if __name__ == '__main__':
     ap = argparse.ArgumentParser(); ap.add_argument('story'); ap.add_argument('n', nargs='?', type=int); ap.add_argument('--design', action='store_true')
@@ -117,7 +167,7 @@ if __name__ == '__main__':
         else: shutil.copy(f"{ROOT}/longform/auto/{a.story}/{k:02d}.jpg", img)
         import i2v
         for t in range(3):
-            if i2v.run(img, story['motion'][k] + ', same style', f'{d}/{k:02d}.mp4'): break
+            if i2v.run(img, story['motion'][k] + ', same style, every face stays exactly the same', f'{d}/{k:02d}.mp4'): break
             time.sleep(40)
         sys.exit()
     story = json.load(open(f'{ROOT}/auto_stories/{a.story}.json', encoding='utf-8'))
@@ -126,5 +176,5 @@ if __name__ == '__main__':
     img = paint(story, a.n, f'{d}/{a.n:02d}.jpg'); print(f'painted scene {a.n}')
     import i2v
     for t in range(3):
-        if i2v.run(img, story['motion'][a.n - 1] + ', same style', f'{d}/{a.n:02d}.mp4'): break
+        if i2v.run(img, story['motion'][a.n - 1] + ', same style, every face stays exactly the same', f'{d}/{a.n:02d}.mp4'): break
         time.sleep(40)
