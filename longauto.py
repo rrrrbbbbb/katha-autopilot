@@ -13,7 +13,7 @@ sys.path.insert(0, ROOT)
 AUTO = f'{ROOT}/longform/auto'
 CHANNEL = 'https://www.youtube.com/@TheHiddenLesson-w3c'
 
-PROMPT = """You write 2-3 minute Hindi YouTube videos (16:9, painted Indian miniature pictures, calm storyteller voice) for the channel "The Hidden Lesson": stories from Hindu scriptures, each with a hidden lesson.
+PROMPT = """You write 2-3 minute Hindi YouTube videos (16:9, cinematic 3D animated scenes, lively engaging storyteller voice) for the channel "The Hidden Lesson": stories from Hindu scriptures, each with a hidden lesson.
 TOPIC: {topic}
 {extra}
 Output ONLY one JSON object with exactly these keys:
@@ -23,7 +23,7 @@ Output ONLY one JSON object with exactly these keys:
   then 4 chapters, each = one chapter item followed by 2-3 img items of 2-3 lines; then a last img item with 3 lines: the lesson in plain words, one question to the viewer, and 'ऐसी ही अनकही कथाओं के लिए चैनल को सब्सक्राइब कीजिए' plus a fitting jaikara.
   Use exactly 12 pictures, k = 0..11, each picture exactly once, in order. 360-420 Hindi words in total. Each line max 14 words.
   Natural spoken Hindi of a storyteller talking to a friend, Devanagari, respectful, no gore. Facts only from scripture or clearly marked popular tradition ("लोक कथा कहती है"). No invented quotes.
-- prompts: exactly 12 English picture prompts (index = k), each a WIDE 16:9 cinematic scene with action or strong emotion, the main figure large and clear, setting and light described, no text in the picture. Describe recurring characters the same way every time (e.g. "Lord Shiva, blue skin, matted hair, crescent moon, tiger skin").
+- prompts: exactly 12 English picture prompts (index = k), each a WIDE 16:9 cinematic 3D animated scene with action or strong emotion, the main figure large and clear, setting and light described, no text in the picture. Describe recurring characters the same way every time (e.g. "Lord Shiva, blue skin, matted hair, crescent moon, tiger skin").
 - sources: list of scripture references you are sure of.
 - comment_hi: one Hindi question (max 15 words) asking the viewer's opinion, pinned as the first comment.
 - thumb: 2 or 3 short Hindi phrases for the thumbnail, max 6 words in total, the last one the punch (e.g. ["चाँद मरने वाला था", "महादेव ने बचाया"]).
@@ -98,7 +98,9 @@ def write(topic=None):
     if p and not topic:
         print(f'already pending: {s["id"]}'); return p
     used = {json.load(open(f, encoding='utf-8')).get('topic') for f in glob.glob(f'{AUTO}/*.json')}
-    topic = topic or next((t for t in TOPICS if t not in used), None)
+    tf = f'{ROOT}/longform/trend_topics.json'   # trends.py adds today's best long-video topic here (newest first)
+    trend = [t['topic'] for t in sorted(json.load(open(tf, encoding='utf-8')) if os.path.exists(tf) else [], key=lambda t: t.get('date', ''), reverse=True)]
+    topic = topic or next((t for t in trend + TOPICS if t not in used), None)
     if not topic: print('no topic left: add more to TOPICS'); return None
     # if the channel already has a Short on this topic, give its lines as a starting point
     extra = ''
@@ -130,7 +132,7 @@ def paint(max_n=10):
     if not s: print('nothing to paint'); return True
     cfg = json.load(open(f'{ROOT}/config.json', encoding='utf-8'))
     d = f"{AUTO}/{s['id']}"; os.makedirs(d, exist_ok=True)
-    style = cfg['style_prompt'] + ', wide cinematic 16:9 landscape composition'
+    style = cfg.get(f"style_prompt_{cfg.get('look')}", cfg['style_prompt']) + ', wide cinematic 16:9 landscape composition'   # fallback painter (Cloudflare)
     made = 0
     for i, pr in enumerate(s['prompts']):
         out = f'{d}/{i:02d}.jpg'
@@ -177,6 +179,29 @@ def metadata(s, cfg, chapters_txt, playlist=None):
     return title, desc[:4900], tags, loc
 
 
+def plan3d(out=None):
+    """Cinematic 3D: script (if none pending), cast plan, character designs; prints the scenes still to paint/animate."""
+    import cast, scene
+    p, s = pending()
+    if not s:
+        p = write(); s = json.load(open(p, encoding='utf-8')) if p else None
+    if not s: return []
+    d = f"{AUTO}/{s['id']}"; os.makedirs(d, exist_ok=True)
+    if not s.get('motion'):
+        per = {x['img']: ' '.join(x['lines']) for x in s['segments'] if 'img' in x}
+        proxy = {'id': s['id'], 'prompts': s['prompts'], 'lines_hi': [per.get(k, '') for k in range(12)], 'shots': list(range(12))}
+        cast.plan(proxy)
+        s['cast'], s['scene_cast'], s['motion'] = proxy['cast'], proxy['scene_cast'], proxy['motion']
+        for f in glob.glob(f'{d}/*.jpg') + glob.glob(f'{d}/*.mp4'): os.remove(f)   # older flat pictures: repaint in 3D
+        json.dump(s, open(p, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+    scene.design(s)
+    todo = [{'id': s['id'], 'k': k} for k in range(12) if not (os.path.exists(f'{d}/{k:02d}.jpg') and os.path.exists(f'{d}/{k:02d}.mp4'))]
+    print(f"{s['id']}: {12 - len(todo)}/12 scenes animated")
+    if out:
+        with open(out, 'a') as f: f.write(f'todo={json.dumps(todo)}\n')
+    return todo
+
+
 def make(dry_run=True):
     import longform, voice, audio, render, youtube
     p, s = pending()
@@ -190,6 +215,8 @@ def make(dry_run=True):
     s['segments'] = [dict(x, chapter=dash(x['chapter'])) if 'chapter' in x else x for x in s['segments']]
     lf = {'segments': [({'img': f'{d}/{x["img"]:02d}.jpg', 'lines': x['lines']} if 'img' in x else x) for x in s['segments']]}
     lines, shots, slides, chapters = longform.expand(lf, work)
+    render.CLIPS = {i: src[:-4] + '.mp4' for src, i in longform.expand.cache.items() if os.path.exists(src[:-4] + '.mp4')}
+    print(f'{len(render.CLIPS)} animated scenes')
     vpath, times, dur = voice.make(lines, cfg.get('long_voice', cfg['voice_hi']), cfg.get('voice_rate', '+0%'), f'{work}/voice', log=print, speed=cfg.get('long_voice_speed', 1.0), style='long', fallback=None, cache_dir=f'{d}/voice')   # long videos wait for the chosen voice
     cuts = [times[i][0] - 0.1 for i in range(1, len(shots)) if shots[i] != shots[i - 1]]
     mix = audio.mix(vpath, dur, cuts, [times[i][0] for i, _ in chapters], f'{work}/mix.wav')
@@ -223,9 +250,14 @@ def make(dry_run=True):
 
 
 if __name__ == '__main__':
-    ap = argparse.ArgumentParser(); ap.add_argument('step', choices=['write', 'paint', 'make', 'all', 'auto'])
+    ap = argparse.ArgumentParser(); ap.add_argument('step', choices=['write', 'paint', 'make', 'all', 'auto', 'plan3d', 'due'])
     ap.add_argument('--topic'); ap.add_argument('--max', type=int, default=10); ap.add_argument('--dry-run', action='store_true')
     a = ap.parse_args()
+    if a.step == 'plan3d': plan3d(os.environ.get('GITHUB_OUTPUT')); sys.exit()
+    if a.step == 'due':   # is a new long video due (the last one is 2 days old)?
+        last = max((r.get('date', '') for r in _done()), default='')
+        age = (datetime.datetime.now(datetime.timezone.utc) - datetime.datetime.fromisoformat(last)).total_seconds() / 3600 if last else 999
+        print(f'last long video {age:.0f} h ago'); sys.exit(0 if age >= 44 else 1)
     if a.step == 'auto':   # daily: keep one script painted ahead; upload when the last long video is 2 days old
         write(a.topic); ready = paint(a.max)
         last = max((r.get('date', '') for r in _done()), default='')

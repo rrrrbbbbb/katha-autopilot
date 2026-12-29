@@ -6,6 +6,7 @@
 Cloudflare is the fallback for pictures.
 
     python scene.py STORY_ID N        -> out/<story>/NN.jpg and out/<story>/NN.mp4
+    python scene.py --long ID K       -> 16:9 scene K (0-based) of long video longform/auto/ID.json -> out/ID/KK.jpg/.mp4
 """
 import os, sys, io, json, time, shutil, argparse, zlib
 from PIL import Image
@@ -34,20 +35,29 @@ def _space(space, kw, tries=3):
     raise RuntimeError(f'{space}: {last}')
 
 
-def schnell(prompt, out, seed=0):
-    p = _space('black-forest-labs/FLUX.1-schnell', dict(prompt=prompt[:1500], seed=seed, randomize_seed=False, width=768, height=1344,
+def schnell(prompt, out, seed=0, w=768, h=1344):
+    p = _space('black-forest-labs/FLUX.1-schnell', dict(prompt=prompt[:1500], seed=seed, randomize_seed=False, width=w, height=h,
                                                          num_inference_steps=4, api_name='/infer'))
     Image.open(p).convert('RGB').save(out, quality=95); return out
 
 
-def kontext(ref, prompt, out, seed=0):
+def kontext(ref, prompt, out, seed=0, aspect=9 / 16):
     from gradio_client import handle_file
+    if aspect > 1:   # wide scene: put the (tall) character design on a wide canvas first, Kontext keeps the input's shape
+        r = Image.open(ref).convert('RGB'); H = 784; r = r.resize((int(r.width * H / r.height), H))
+        bg = r.resize((1, 1)).getpixel((0, 0)); c = Image.new('RGB', (int(H * aspect), H), bg); c.paste(r, ((c.width - r.width) // 2, 0))
+        ref = out + '.ref.jpg'; c.save(ref, quality=95)
     p = _space('black-forest-labs/FLUX.1-Kontext-Dev', dict(input_image=handle_file(ref), prompt=prompt[:1500], seed=seed, randomize_seed=False,
                                                             guidance_scale=2.5, steps=28, api_name='/infer'))
     im = Image.open(p).convert('RGB')
-    if abs(im.width / im.height - 9 / 16) > 0.02:   # keep 9:16
-        w = int(im.height * 9 / 16); x = max(0, (im.width - w) // 2); im = im.crop((x, 0, x + min(w, im.width), im.height))
-    im.save(out, quality=95); return out
+    if abs(im.width / im.height - aspect) > 0.02:   # keep the shape
+        if im.width / im.height > aspect:
+            w = int(im.height * aspect); x = (im.width - w) // 2; im = im.crop((x, 0, x + w, im.height))
+        else:
+            h = int(im.width / aspect); y = (im.height - h) // 2; im = im.crop((0, y, im.width, y + h))
+    im.save(out, quality=95)
+    if out + '.ref.jpg' == ref: os.remove(ref)
+    return out
 
 
 def design(story):
@@ -70,9 +80,10 @@ def design(story):
         print(f"designed character: {ch['name']}")
 
 
-def paint(story, n, out):
+def paint(story, n, out, wide=False):
     import cast
     c = cfg(); k = n - 1; seed = zlib.crc32(story['id'].encode()) % 100000 + k
+    shape, asp, (W, H) = ('Wide 16:9 landscape composition', 16 / 9, (1344, 768)) if wide else ('Vertical 9:16 composition', 9 / 16, (768, 1344))
     keys = [x for x in story.get('scene_cast', [[]] * len(story['prompts']))[k] if os.path.exists(f'{cast.LIB}/{x}.jpg')]
     by = {ch['key']: ch for ch in story.get('cast', [])}
     if keys:
@@ -80,19 +91,31 @@ def paint(story, n, out):
         others = '; '.join(f"{by[x]['name']}: {by[x]['look']}" for x in keys[1:] if x in by)
         prompt = (f"Keep this exact character ({main['name']}): same face, age, skin colour, hair, crown, ornaments and clothes. "
                   f"Place him or her in a new scene: {story['prompts'][k]}. {('Other characters: ' + others + '. ') if others else ''}"
-                  f"Vertical 9:16 composition. {style(c)}")
-        try: return kontext(f'{cast.LIB}/{keys[0]}.jpg', prompt, out, seed)
+                  f"{shape}. {style(c)}")
+        try: return kontext(f'{cast.LIB}/{keys[0]}.jpg', prompt, out, seed, asp)
         except Exception as e: print(f'  kontext failed ({str(e)[:120]}), painting without the reference')
-    try: return schnell(f"{story['prompts'][k]}. {style(c)}", out, seed)
+    try: return schnell(f"{story['prompts'][k]}. {shape}. {style(c)}", out, seed, W, H)
     except Exception:
         import images
-        Image.open(io.BytesIO(images._cloudflare(f"{story['prompts'][k]}. {style(c)}", seed, 768, 1344, images.CF_MODEL))).convert('RGB').save(out, quality=95)
+        Image.open(io.BytesIO(images._cloudflare(f"{story['prompts'][k]}. {shape}. {style(c)}", seed, W, H, images.CF_MODEL))).convert('RGB').save(out, quality=95)
         return out
 
 
 if __name__ == '__main__':
     ap = argparse.ArgumentParser(); ap.add_argument('story'); ap.add_argument('n', nargs='?', type=int); ap.add_argument('--design', action='store_true')
+    ap.add_argument('--long', action='store_true')
     a = ap.parse_args()
+    if a.long:   # one 16:9 scene of a long video (k is 0-based, files are named like the long video's pictures)
+        story = json.load(open(f'{ROOT}/longform/auto/{a.story}.json', encoding='utf-8')); k = a.n
+        d = f'{ROOT}/out/{a.story}'; os.makedirs(d, exist_ok=True)
+        img = f'{d}/{k:02d}.jpg'
+        if not os.path.exists(f"{ROOT}/longform/auto/{a.story}/{k:02d}.jpg"): paint(story, k + 1, img, wide=True); print(f'painted scene {k}')
+        else: shutil.copy(f"{ROOT}/longform/auto/{a.story}/{k:02d}.jpg", img)
+        import i2v
+        for t in range(3):
+            if i2v.run(img, story['motion'][k] + ', same style', f'{d}/{k:02d}.mp4'): break
+            time.sleep(40)
+        sys.exit()
     story = json.load(open(f'{ROOT}/auto_stories/{a.story}.json', encoding='utf-8'))
     if a.design: design(story); sys.exit()
     d = f'{ROOT}/out/{a.story}'; os.makedirs(d, exist_ok=True)

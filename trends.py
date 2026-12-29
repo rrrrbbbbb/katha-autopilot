@@ -1,8 +1,8 @@
 """Daily trend finder for devotional Shorts (free, no API keys):
   1. YouTube search, this week, sorted by views, for devotional queries (yt-dlp)  -> what is getting views right now
   2. YouTube search autocomplete (what people are typing today, Hindi + Hinglish)
-  3. the AI reads both and picks today's 2 best story topics + the hook pattern that is winning
-  4. writes those 2 stories (priority: they post next) and a report in previews/trends/<date>.md
+  3. the AI reads both and picks today's best story topic (+ one long-video topic) + the hook pattern that is winning
+  4. writes that story (priority: they post next) and a report in previews/trends/<date>.md
 
     python trends.py [--n 2] [--dry]
 """
@@ -58,7 +58,9 @@ Output ONLY one JSON object:
        "source": "exact scripture (e.g. Shiva Purana, Rudra Samhita) or 'Popular tradition'",
        "facts": "the story facts in 4-6 English sentences, faithful to the source, no invented details",
        "hook_hi": "line 1 in Hindi (max 12 words), a scroll-stopping statement in a winning hook pattern", "hook_en": "the same in English",
-       "value_hi": "the hidden lesson in Hindi (max 10 words)", "value_en": "the same in English"}} ]}}"""
+       "value_hi": "the hidden lesson in Hindi (max 10 words)", "value_en": "the same in English"}} ],
+  "long_topic": {{"topic": "ONE deeper story for a 2-3 minute YouTube video riding the same trend, written like: 'Hindi title - the 3-4 key story beats (exact scripture)'",
+                  "why_now": "the evidence"}}}}"""
 
 
 def main(n=2, dry=False):
@@ -92,6 +94,7 @@ def main(n=2, dry=False):
     rep += ['', '## Winning hooks'] + [f'- {x}' for x in d.get('hook_patterns', [])]
     rep += ['', '## Top devotional Shorts this week'] + [f"- {v['views']:,} views: {v['title']} ({v['channel']}) https://youtube.com/shorts/{v['id']}" for v in vids[:15]]
     rep += ['', '## Picked for the channel'] + [f"- **{t['topic']}**: {t['hook_hi']} ({t['why_now']})" for t in d['topics'][:n]]
+    if d.get('long_topic'): rep += [f"- Long video: **{d['long_topic'].get('topic')}** ({d['long_topic'].get('why_now', '')})"]
     open(f'{ROOT}/previews/trends/{today}.md', 'w', encoding='utf-8').write('\n'.join(rep))
     print('\n'.join(rep))
     if dry: return
@@ -109,8 +112,13 @@ def main(n=2, dry=False):
         usedt.append({'topic': t['topic'], 'story': story['id'], 'date': today, 'trend': True}); stories.append(story)
         print(f"wrote trending story: {story['id']} - {story['title_hi']}")
     json.dump(usedt, open(up, 'w'), indent=1, ensure_ascii=False)
+    lt = d.get('long_topic') or {}
+    if lt.get('topic'):   # longauto.py writes its next long video on this
+        tf = f'{ROOT}/longform/trend_topics.json'; tl = json.load(open(tf, encoding='utf-8')) if os.path.exists(tf) else []
+        tl.append({'topic': lt['topic'], 'why_now': lt.get('why_now', ''), 'date': today})
+        json.dump(tl, open(tf, 'w', encoding='utf-8'), indent=1, ensure_ascii=False); print(f"long video topic: {lt['topic']}")
 
 
 if __name__ == '__main__':
-    ap = argparse.ArgumentParser(); ap.add_argument('--n', type=int, default=2); ap.add_argument('--dry', action='store_true')
+    ap = argparse.ArgumentParser(); ap.add_argument('--n', type=int, default=1); ap.add_argument('--dry', action='store_true')
     a = ap.parse_args(); main(a.n, a.dry)

@@ -76,6 +76,7 @@ def expand(script, work):
         for s in segs[j:]:
             if 'img' in s: return s['img']
             if 'story' in s: return sorted(glob.glob(f"{ROOT}/manual_images/{s['story']}/*.jpg"))[0]
+    expand.cache = cache
     for j, s in enumerate(segs):
         if 'chapter' in s:
             n += 1; chapters.append((len(lines), s['chapter']))

@@ -1,24 +1,72 @@
-name: Long video (2-3 min)
+name: Long video (2-3 min, cinematic 3D animated)
 
 on:
   schedule:
-    - cron: '29 16 * * *'   # 21:59 IST, after the evening Short
+    - cron: '37 1 * * *'    # 07:07 IST backup; normally started by Trends
   workflow_dispatch:
     inputs:
-      step: { description: 'write / paint / make / all', default: 'auto' }
-      topic: { description: 'Topic (empty = next in the list)', default: '' }
-      max_pictures: { description: 'Most pictures to paint this run', default: '12' }
+      step: { description: 'auto (paint ahead, upload when due) / make (upload now if ready)', default: 'auto' }
+      topic: { description: 'Topic (empty = newest trend, then the list)', default: '' }
       dry_run: { description: 'Make previews only, do not upload', type: boolean, default: true }
 
 permissions: { contents: write }
 concurrency: { group: long-auto, cancel-in-progress: false }
 
 jobs:
-  long:
+  plan:
+    runs-on: ubuntu-latest
+    outputs: { todo: '${{ steps.p.outputs.todo }}' }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: pip install -q -r requirements.txt gradio_client
+      - id: p
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
+          CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
+        run: |
+          if [ -n "${{ inputs.topic }}" ]; then python longauto.py write --topic "${{ inputs.topic }}"; fi
+          python longauto.py plan3d
+      - if: always()
+        run: |
+          git config user.name katha-autopilot; git config user.email autopilot@users.noreply.github.com
+          for f in longform/auto characters; do git add -A "$f"; done; true
+          git diff --cached --quiet && exit 0
+          git commit -q -m "long video: script, cast, characters"
+          for i in 1 2 3 4 5; do git pull -q --rebase && git push -q && break; sleep 7; done
+  scene:
+    needs: plan
+    if: needs.plan.outputs.todo != '[]' && needs.plan.outputs.todo != ''
+    runs-on: ubuntu-latest
+    strategy: { fail-fast: false, max-parallel: 3, matrix: { item: '${{ fromJSON(needs.plan.outputs.todo) }}' } }
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: main }
+      - run: git pull -q || true
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: pip install -q gradio_client pillow requests
+      - run: python scene.py --long ${{ matrix.item.id }} ${{ matrix.item.k }} || true
+      - uses: actions/upload-artifact@v4
+        with: { name: 'scene-${{ matrix.item.id }}-${{ matrix.item.k }}', path: out/, if-no-files-found: ignore }
+  make:
+    needs: [plan, scene]
+    if: always() && needs.plan.result == 'success'
     runs-on: ubuntu-latest
     timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
+      - run: git pull -q || true
+      - uses: actions/download-artifact@v4
+        with: { path: arts }
+      - name: Keep the new scenes
+        run: |
+          shopt -s nullglob; for d in arts/*/*/; do S=$(basename "$d"); mkdir -p longform/auto/$S
+            for f in "$d"*.jpg "$d"*.mp4; do cp "$f" longform/auto/$S/; done; done
+          git config user.name katha-autopilot; git config user.email autopilot@users.noreply.github.com
+          git add -A longform/auto; git diff --cached --quiet || (git commit -q -m "long video: animated scenes" && for i in 1 2 3 4 5; do git pull -q --rebase && git push -q && break; sleep 7; done)
       - uses: actions/setup-python@v5
         with: { python-version: '3.12' }
       - uses: actions/cache@v4
@@ -26,7 +74,7 @@ jobs:
       - run: |
           sudo apt-get update -qq
           sudo apt-get install -y -qq ffmpeg libraqm0 libfribidi0 libharfbuzz0b
-          pip install -q -r requirements.txt
+          pip install -q -r requirements.txt opencv-python-headless
       - name: Long video
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
@@ -36,14 +84,14 @@ jobs:
           YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
           YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
         run: |
-          STEP="${{ inputs.step || 'auto' }}"; ARGS="--max ${{ inputs.max_pictures || '12' }}"
-          [ "${{ inputs.dry_run }}" = "true" ] && ARGS="$ARGS --dry-run"
-          if [ -n "${{ inputs.topic }}" ]; then python longauto.py $STEP --topic "${{ inputs.topic }}" $ARGS; else python longauto.py $STEP $ARGS; fi
+          python longauto.py paint --max 12 || true     # any scene the free GPUs could not paint: a still picture instead
+          ARGS=""; [ "${{ inputs.dry_run }}" = "true" ] && ARGS="--dry-run"
+          if [ "${{ inputs.step || 'auto' }}" = "make" ] || [ "${{ inputs.dry_run }}" = "true" ] || python longauto.py due; then python longauto.py make $ARGS; else echo "next long video not due yet: scenes are ready ahead"; fi
       - name: Save
         if: always()
         run: |
           git config user.name katha-autopilot; git config user.email autopilot@users.noreply.github.com
-          for f in longform/auto previews longform_posted.json; do [ -e "$f" ] && git add "$f"; done; true
+          for f in longform/auto previews longform_posted.json; do [ -e "$f" ] && git add -A "$f"; done; true
           git diff --cached --quiet && exit 0
           git commit -q -m "long video (auto)"
           for i in 1 2 3 4 5; do git pull -q --rebase && git push -q && break; sleep 7; done
