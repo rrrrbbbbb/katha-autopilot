@@ -46,5 +46,69 @@
   "Valmiki Ramayana, Yuddha Kanda 16-18"
  ],
  "comment_hi": "क्या विभीषण को शरण देना श्रीराम की सबसे बड़ी करुणा थी? अपनी राय जरूर बताएं।",
- "topic": "Vibhishana leaves Ravana and joins Rama"
+ "topic": "Vibhishana leaves Ravana and joins Rama",
+ "cast": [
+  {
+   "key": "rama",
+   "name": "Lord Rama",
+   "look": "Radiant divine prince, fair light-brown skin, serene lotus eyes, long dark hair under an ornate golden kirita crown, draped in royal blue silk dhoti, adorned with pearls and floral garland, holding majestic golden Kodanda bow."
+  },
+  {
+   "key": "vibhishana",
+   "name": "Vibhishana",
+   "look": "Noble rakshasa prince, tan complexion, humble devotional expression, neatly groomed dark beard and hair, ornate gold crown, clad in maroon and gold silk dhoti, jeweled armlets, folded hands in surrender."
+  },
+  {
+   "key": "ravana",
+   "name": "Ravana",
+   "look": "Mighty ten-headed demon king, dusky brown skin, fierce burning eyes, sharp mustache, towering multi-crested gold mukuta, adorned with heavy gold armor and crimson robes, radiating arrogant wrath."
+  },
+  {
+   "key": "hanuman",
+   "name": "Lord Hanuman",
+   "look": "Divine monkey warrior, glowing golden-brown fur, devoted wide eyes, tall pointed golden crown, draped in vibrant red dhoti with gold sash, pearl necklace, strong muscular build standing alert."
+  }
+ ],
+ "scene_cast": [
+  [
+   "vibhishana"
+  ],
+  [
+   "ravana"
+  ],
+  [
+   "vibhishana"
+  ],
+  [
+   "hanuman"
+  ],
+  [
+   "rama"
+  ],
+  [
+   "rama"
+  ],
+  [
+   "rama",
+   "vibhishana"
+  ],
+  [
+   "vibhishana"
+  ],
+  [
+   "rama"
+  ]
+ ],
+ "motion": [
+  "Vibhishana gently clasps his palms together in prayer, eyes shimmering with devotion as divine golden light brightens across his face, waves lapping softly, slow zoom-in.",
+  "Ravana furiously slams his hand upon the throne armrest, roaring in anger as palace torches flare violently behind him, camera tracking slowly backward.",
+  "Vibhishana glides majestically forward across the stormy sky, silk dhoti fluttering in the wind while dark ocean waves surge below, smooth panning shot following his flight.",
+  "Hanuman turns his head alertly, squinting into the distance with raised brow, sea breeze ruffling his red dhoti as coastal palm leaves sway, steady medium push-in.",
+  "Lord Rama steps forward gently with a compassionate smile, his blue silk dhoti swaying, divine halo pulsating softly as ocean waves recede, slow cinematic zoom-in.",
+  "Lord Rama lifts his right hand in reassuring abhaya mudra, bow glinting in the seaside sun while sea spray drifts gently, camera tilting slightly upward in reverence.",
+  "Lord Rama gracefully touches Vibhishana's forehead with a golden tilak, Vibhishana bowing gratefully with tears of joy, golden sunlight shimmering across the surf, steady dolly-in.",
+  "Vibhishana prostrates deeply toward the shore, tears of relief falling on the glistening sand, warm sunset rays bathing the peaceful ocean horizon, gentle crane down.",
+  "Lord Rama lowers his bow slightly, gazing out triumphantly across the vast sparkling sea, his crown catching the evening glow, slow dramatic pull-out."
+ ],
+ "cast_painted": "cinematic3d"
 }

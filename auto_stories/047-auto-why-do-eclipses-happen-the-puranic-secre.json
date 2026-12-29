@@ -51,5 +51,63 @@
   "Bhagavata Purana, Canto 8, chapter 9"
  ],
  "comment_hi": "आपके हिसाब से ग्रहण के पीछे असली कहानी कौन सी है — विज्ञान या पुराण?",
- "topic": "Why Rahu swallows the sun and moon"
+ "topic": "Why Rahu swallows the sun and moon",
+ "cast": [
+  {
+   "key": "vishnu",
+   "name": "Lord Vishnu",
+   "look": "Majestic four-armed deity, luminous dark-blue skin, peaceful smile, towering ornate golden kirita-mukuta crown, draped in brilliant yellow pitambara silk, holding a lotus, mace, conch, and discus."
+  },
+  {
+   "key": "rahu",
+   "name": "Rahu",
+   "look": "Fierce asura with dark smoke-colored skin, intense red eyes, and wild black hair. He wears a golden crown and heavy jewelry, his face contorted in shock as he is discovered among the gods while drinking the nectar of immortality."
+  },
+  {
+   "key": "surya",
+   "name": "Surya Dev",
+   "look": "Radiant sun god with glowing golden skin and a majestic crown. He wears orange silk robes and rides a golden chariot pulled by seven white horses, surrounded by a brilliant, pulsating solar halo as he flees through the heavens."
+  },
+  {
+   "key": "chandra",
+   "name": "Chandra Dev",
+   "look": "Gentle moon god with fair silvery skin and a calm face. He wears a silver crown and white silk robes, riding a white chariot across the night sky, holding a mace and a lotus, looking back in fear."
+  }
+ ],
+ "scene_cast": [
+  [
+   "rahu"
+  ],
+  [
+   "rahu"
+  ],
+  [
+   "rahu"
+  ],
+  [
+   "surya"
+  ],
+  [
+   "chandra"
+  ],
+  [
+   "rahu",
+   "surya"
+  ],
+  [],
+  [
+   "vishnu"
+  ]
+ ],
+ "motion": [
+  "Rahu's hands tremble while drinking nectar, other gods in the background turn in realization, divine light shimmers across the court, camera zooms in on his shocked expression.",
+  "The golden Sudarshana Chakra spins rapidly, slicing through the air towards Rahu’s neck, cosmic dust swirls in the celestial battlefield, camera follows the weapon's swift, curved trajectory.",
+  "The severed immortal head of Rahu lunges forward through the cosmic void, his red eyes glowing, the distant sun flickers in fear, camera pans to track the head’s menacing pursuit.",
+  "Surya Dev frantically lashes the reins of his seven white horses, the chariot wheels spin amidst golden clouds, the solar halo pulses with light, camera tracks the side of the racing chariot.",
+  "Chandra Dev looks back in terror, his white chariot glides swiftly through misty night clouds, stars twinkle rapidly in the background, camera slowly zooms out to show the vastness of space.",
+  "Rahu’s massive dark jaw opens wide to engulf the bright sun, shadows stretch across the celestial sky as the eclipse begins, camera pushes forward into the dark void of his mouth.",
+  "The glowing Sudarshana Chakra cuts through thick dark clouds, sparks of divine energy fly from its edges, the sky illuminates where it passes, camera rotates following the spinning golden discus.",
+  "Lord Vishnu raises his hand with serene authority, the glowing chakra returns to his finger, ripples of cosmic energy flow outward, camera zooms in on his calm and composed face."
+ ],
+ "cast_painted": "cinematic3d"
 }
