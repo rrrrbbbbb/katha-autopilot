@@ -38,7 +38,7 @@ def suggest(q):
 
 
 PROMPT = """You are the content strategist of "The Hidden Lesson", a Hindi devotional YouTube Shorts / Instagram Reels channel (scripture stories with a hidden lesson,
-cinematic 3D animated, ~30 seconds). Today is {today} (India). Upcoming Hindu festivals/observances in the next 10 days matter a lot.
+realistic cinematic live-action look, ~30 seconds). Today is {today} (India). Upcoming Hindu festivals/observances in the next 10 days matter a lot.
 
 A) Devotional Shorts getting the most views THIS WEEK on YouTube (title | views | channel):
 {top}
