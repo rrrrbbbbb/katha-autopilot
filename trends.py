@@ -78,11 +78,12 @@ def main(n=2, dry=False):
         else: used.append(p['id'])
     top = '\n'.join(f"{v['title']} | {v['views']:,} | {v['channel']}" for v in vids[:45])
     d = None
-    for m in ('gemini-3.6-flash', 'gemini-3.1-flash', 'gemini-2.5-flash'):
+    import cast, time
+    for m in [x for x in cast._models() for _ in (0, 1)]:   # every available model, twice (they are often busy)
         try:
             d = writer._json(writer._gemini(PROMPT.format(today=today, top=top, sug=', '.join(sug[:80]), used='; '.join(used), n=n), m) or '')
             if d and d.get('topics'): break
-        except Exception as e: print(f'  {m}: {str(e)[:120]}')
+        except Exception as e: print(f'  {m}: {str(e)[:120]}'); time.sleep(20)
     if not d or not d.get('topics'): raise SystemExit('trend analysis failed')
     os.makedirs(f'{ROOT}/previews/trends', exist_ok=True)
     rep = [f'# Trends {today}', '', '## What is working this week'] + [f'- {x}' for x in d.get('insights', [])]
