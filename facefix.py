@@ -11,8 +11,14 @@ _app = _swapper = None
 def _load():
     global _app, _swapper
     if _app is None:
+        import time
         from insightface.app import FaceAnalysis
-        _app = FaceAnalysis(name='buffalo_l', providers=['CPUExecutionProvider']); _app.prepare(ctx_id=-1, det_size=(640, 640))
+        for t in range(4):   # the model download sometimes fails: retry
+            try:
+                _app = FaceAnalysis(name='buffalo_l', providers=['CPUExecutionProvider']); _app.prepare(ctx_id=-1, det_size=(640, 640)); break
+            except Exception as e:
+                print(f'  face model: {str(e)[:80]}'); time.sleep(15)
+                if t == 3: raise
     return _app
 
 

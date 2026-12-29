@@ -136,7 +136,8 @@ def paint(story, n, out, wide=False):
                 cand = out + f'.try{t}.jpg'; kontext(ref, prompt, cand, seed + 1000 * t, asp)
             except Exception as e:
                 print(f'  kontext failed ({str(e)[:120]})'); continue
-            sim = facefix.similarity(cand, main) if facefix else None
+            try: sim = facefix.similarity(cand, main) if facefix else None
+            except Exception as e: print(f'  face check failed ({str(e)[:80]})'); facefix = None; sim = None
             print(f'  scene {n} try {t + 1}: face match {sim if sim is None else round(sim, 2)}')
             score = 0.5 if sim is None else sim
             if score > best[0]: best = (score, cand)
