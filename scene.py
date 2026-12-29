@@ -54,6 +54,14 @@ def krea(prompt, out, seed=0, w=768, h=1344, _order=None):
     return schnell(prompt, out, seed, w, h)
 
 
+def harsh(path):
+    """high-frequency detail: a smooth 3D render scores about 4-12, an over-sharpened photo 20+"""
+    from PIL import ImageFilter
+    import numpy as np
+    im = Image.open(path).convert('L').resize((384, 672))
+    return float(np.abs(np.asarray(im, float) - np.asarray(im.filter(ImageFilter.GaussianBlur(2)), float)).mean())
+
+
 def ref_canvas(paths, out, aspect):
     """one reference picture with every character of the scene side by side (Kontext keeps the input's shape)"""
     H = 1344 if aspect < 1 else 784; Wd = int(H * aspect)
@@ -106,9 +114,15 @@ def design(story):
                     krea(prompt.replace(who, f"photograph of a strikingly attractive, charismatic real Indian actor in costume playing {ch['name']} in a "
                                              f"big-budget live-action epic, real human face, beautiful symmetrical face with ").replace(style(c), cfg().get('style_prompt_realistic', '')),
                          photo, 4242, _order=('black-forest-labs/FLUX.1-Krea-dev', 'black-forest-labs/FLUX.1-dev'))
-                kontext(photo, "Transform this photo into a 3D animated Pixar-style CGI character render, semi-realistic, keep the same person, face, "
-                               "age, gender, hair, beard or no beard, costume, jewellery and pose, keep realistic proportions, smooth 3D shading, soft studio "
-                               "lighting, plain soft neutral background", p, 4242, 9 / 16)
+                best = None
+                for sd in (4242, 7, 1234, 99):   # Kontext sometimes returns an over-sharpened copy of the photo: keep a smooth 3D render
+                    kontext(photo, "Transform this photo into a 3D animated Pixar-style CGI character render, semi-realistic, keep the same person, face, "
+                                   "age, gender, hair, beard or no beard, costume, jewellery and pose, keep realistic proportions, smooth 3D shading, soft studio "
+                                   "lighting, plain soft neutral background", p + '.try.jpg', sd, 9 / 16)
+                    h = harsh(p + '.try.jpg'); print(f"  {ch['name']}: 3D try seed {sd}, harshness {h:.1f}")
+                    if best is None or h < best[0]: best = (h, sd); shutil.copy(p + '.try.jpg', p)
+                    if h < 15: break
+                os.remove(p + '.try.jpg')
             else:
                 (krea if real else schnell)(prompt, p, 4242)
         except Exception:
