@@ -1,0 +1,32 @@
+name: Check a reference video
+on:
+  workflow_dispatch:
+    inputs:
+      url: { description: 'YouTube link', required: true }
+permissions: { contents: write }
+jobs:
+  r:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg && pip install -q yt-dlp
+      - run: |
+          ID=$(python -c "import re,sys;print(re.search(r'([A-Za-z0-9_-]{11})', sys.argv[1].split('v=')[-1].split('/')[-1]).group(1))" "${{ inputs.url }}")
+          D=previews/ref/$ID; mkdir -p $D
+          yt-dlp -q --no-warnings -j "${{ inputs.url }}" > meta.json || true
+          python - <<'P' > $D/info.md
+          import json
+          m = json.load(open('meta.json'))
+          for k in ('title', 'channel', 'channel_follower_count', 'view_count', 'like_count', 'comment_count', 'upload_date', 'duration', 'width', 'height', 'fps', 'tags', 'categories'):
+              print(f'{k}: {m.get(k)}')
+          print('\ndescription:\n' + (m.get('description') or '')[:3000])
+          P
+          yt-dlp -q --no-warnings -f "bv*[height<=720]+ba/b[height<=720]" -o v.mp4 --merge-output-format mp4 "${{ inputs.url }}" || yt-dlp -q -f b -o v.mp4 "${{ inputs.url }}"
+          yt-dlp -q --no-warnings --skip-download --write-auto-subs --sub-langs "hi.*,en.*" --sub-format vtt -o "$D/subs" "${{ inputs.url }}" || true
+          DUR=$(ffprobe -v error -show_entries format=duration -of csv=p=0 v.mp4); echo "duration_file: $DUR" >> $D/info.md
+          ffmpeg -v error -y -i v.mp4 -vf "fps=20/$DUR,scale=360:-1,tile=5x4" -frames:v 1 $D/sheet.jpg
+          ffmpeg -v error -y -ss 0 -t 12 -i v.mp4 -vf "fps=2,scale=300:-1,tile=6x4" -frames:v 1 $D/first12s.jpg
+          for t in 3 20 45 90; do ffmpeg -v error -y -ss $t -i v.mp4 -frames:v 1 -vf scale=960:-1 $D/f$t.jpg || true; done
+          ffmpeg -v error -i v.mp4 -vf "select='gt(scene,0.3)',metadata=print" -an -f null - 2>&1 | grep -c pts_time > $D/cuts.txt || true
+          git config user.name katha-autopilot; git config user.email autopilot@users.noreply.github.com
+          git add $D; git commit -q -m "reference video $ID"; for i in 1 2 3; do git pull -q --rebase && git push -q && break; sleep 5; done
