@@ -16,7 +16,7 @@ def _look():
 
 LIB = f'{ROOT}/characters' if _look() == 'miniature' else f'{ROOT}/characters/{_look()}'   # one character library per look
 
-CAST_PROMPT = """You plan a 45-second Hindi Reel told with realistic cinematic scenes (like a live-action film), then animated scene by scene.
+CAST_PROMPT = """You plan a 45-second Hindi Reel told with realistic 3D animated film scenes, then animated scene by scene.
 Story lines (one per scene, scene index = picture index of 'shots'): {lines}
 Picture index for each line (shots): {shots}
 Picture prompts (index = picture): {prompts}

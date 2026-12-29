@@ -13,7 +13,7 @@ sys.path.insert(0, ROOT)
 AUTO = f'{ROOT}/longform/auto'
 CHANNEL = 'https://www.youtube.com/@TheHiddenLesson-w3c'
 
-PROMPT = """You write 2-3 minute Hindi YouTube videos (16:9, realistic cinematic live-action style scenes, lively engaging storyteller voice) for the channel "The Hidden Lesson": stories from Hindu scriptures, each with a hidden lesson.
+PROMPT = """You write 2-3 minute Hindi YouTube videos (16:9, realistic 3D animated film scenes, lively engaging storyteller voice) for the channel "The Hidden Lesson": stories from Hindu scriptures, each with a hidden lesson.
 TOPIC: {topic}
 {extra}
 Output ONLY one JSON object with exactly these keys:
@@ -23,7 +23,7 @@ Output ONLY one JSON object with exactly these keys:
   then 4 chapters, each = one chapter item followed by 2-3 img items of 2-3 lines; then a last img item with 3 lines: the lesson in plain words, one question to the viewer, and 'ऐसी ही अनकही कथाओं के लिए चैनल को सब्सक्राइब कीजिए' plus a fitting jaikara.
   Use exactly 12 pictures, k = 0..11, each picture exactly once, in order. 360-420 Hindi words in total. Each line max 14 words.
   Natural spoken Hindi of a storyteller talking to a friend, Devanagari, respectful, no gore. Facts only from scripture or clearly marked popular tradition ("लोक कथा कहती है"). No invented quotes.
-- prompts: exactly 12 English picture prompts (index = k), each a WIDE 16:9 realistic cinematic film scene with action or strong emotion, the main figure large and clear, setting and light described, no text in the picture. Describe recurring characters the same way every time (e.g. "Lord Shiva, blue skin, matted hair, crescent moon, tiger skin").
+- prompts: exactly 12 English picture prompts (index = k), each a WIDE 16:9 realistic 3D animated film scene with action or strong emotion, the main figure large and clear, setting and light described, no text in the picture. Describe recurring characters the same way every time (e.g. "Lord Shiva, blue skin, matted hair, crescent moon, tiger skin").
 - sources: list of scripture references you are sure of.
 - comment_hi: one Hindi question (max 15 words) asking the viewer's opinion, pinned as the first comment.
 - thumb: 2 or 3 short Hindi phrases for the thumbnail, max 6 words in total, the last one the punch (e.g. ["चाँद मरने वाला था", "महादेव ने बचाया"]).

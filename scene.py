@@ -43,7 +43,9 @@ def schnell(prompt, out, seed=0, w=768, h=1344):
 
 def krea(prompt, out, seed=0, w=768, h=1344):
     """FLUX.1-Krea-dev: the most detailed, photo-real free model (about 25 s); falls back to FLUX.1-dev, then schnell"""
-    for sp in ('black-forest-labs/FLUX.1-Krea-dev', 'black-forest-labs/FLUX.1-dev'):
+    order = ('black-forest-labs/FLUX.1-Krea-dev', 'black-forest-labs/FLUX.1-dev')
+    if cfg().get('look') == 'realistic3d': order = order[::-1]   # FLUX.1-dev renders the 3D-animation look better; Krea leans to photos
+    for sp in order:
         try:
             p = _space(sp, dict(prompt=prompt[:1500], seed=seed, randomize_seed=False, width=w, height=h, guidance_scale=4.5,
                                 num_inference_steps=28, api_name='/infer'), tries=2)
@@ -85,10 +87,13 @@ def design(story):
     for ch in story.get('cast', []):
         p = f"{cast.LIB}/{ch['key']}.jpg"
         if os.path.exists(p): continue
-        real = c.get('look') == 'realistic'
-        prompt = ((f"Three-quarter length portrait photograph, from the head down to the knees, of a strikingly attractive, charismatic real Indian actor in costume "
-                   f"playing {ch['name']} in a big-budget live-action epic, real human face (not a cartoon, not a 3D model), beautiful symmetrical face with "
-                   f"sharp detailed features, flawless detailed skin with natural pores, expressive glowing eyes, confident noble expression: {ch['look']}. "
+        real = c.get('look') in ('realistic', 'realistic3d'); anim = c.get('look') == 'realistic3d'
+        who = (f"3D animated film character model of {ch['name']} for a big-budget animated mythological feature film, strikingly attractive and charismatic, "
+               f"realistic human proportions and natural face (not chibi, not big head, not big cartoon eyes), beautiful symmetrical face with ") if anim else (
+              f"photograph of a strikingly attractive, charismatic real Indian actor in costume playing {ch['name']} in a big-budget live-action epic, "
+              f"real human face (not a cartoon, not a 3D model), beautiful symmetrical face with ")
+        prompt = ((f"Three-quarter length portrait, from the head down to the knees: {who}"
+                   f"sharp detailed features, flawless detailed skin, expressive glowing eyes, confident noble expression: {ch['look']}. "
                    f"Highly detailed costume: intricate embroidery, real gold jewellery with fine engraving, rich fabric textures. One single person, facing the camera, "
                    f"face sharp, large and well lit with soft studio key light, plain soft neutral background, no other people, no text, 8k detail. {style(c)}") if real else
                   f"Character design of {ch['name']}: {ch['look']}. One single figure, full body, standing, facing the viewer, calm pose, "
@@ -109,7 +114,7 @@ def paint(story, n, out, wide=False):
     (up to 3 tries) and, if it still drifts, the design's face is put on (facefix.py)."""
     import cast
     c = cfg(); k = n - 1; seed = zlib.crc32(story['id'].encode()) % 100000 + k
-    real = c.get('look') == 'realistic'
+    real = c.get('look') in ('realistic', 'realistic3d')
     shape, asp, (W, H) = ('Wide 16:9 landscape composition', 16 / 9, (1344, 768)) if wide else ('Vertical 9:16 composition', 9 / 16, (768, 1344))
     by = {ch['key']: ch for ch in story.get('cast', [])}
     keys = list(story.get('scene_cast', [[]] * len(story['prompts']))[k])
@@ -121,7 +126,8 @@ def paint(story, n, out, wide=False):
         names = [by.get(x, {'name': x})['name'] for x in keys]
         where = ['', ''] if len(keys) == 1 else (['on the left', 'on the right'] if len(keys) == 2 else ['on the left', 'in the middle', 'on the right'])
         who = '; '.join(f"{nm} ({w})" if w else nm for nm, w in zip(names, where))
-        prompt = (("Photorealistic live-action film still with real actors, highly detailed. " if real else '') +
+        prompt = ({'realistic': 'Photorealistic live-action film still with real actors, highly detailed. ',
+                   'realistic3d': 'High-quality 3D animated film still with realistic human proportions, highly detailed. '}.get(c.get('look'), '') +
                   f"The reference image shows the character{'s' if len(keys) > 1 else ''}: {who}. Use exactly the same person{'s' if len(keys) > 1 else ''}: "
                   f"keep each face, facial features, age, skin colour, hairstyle, beard, crown, ornaments and clothes identical. "
                   f"Now show them together in ONE single continuous photograph (not a split image, not a collage, no panels, no dividing line), "
