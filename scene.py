@@ -124,7 +124,8 @@ def paint(story, n, out, wide=False):
         prompt = (("Photorealistic live-action film still with real actors, highly detailed. " if real else '') +
                   f"The reference image shows the character{'s' if len(keys) > 1 else ''}: {who}. Use exactly the same person{'s' if len(keys) > 1 else ''}: "
                   f"keep each face, facial features, age, skin colour, hairstyle, beard, crown, ornaments and clothes identical. "
-                  f"Now show them in a new scene with a new background and pose: {story['prompts'][k]}. {shape}. {style(c)}")
+                  f"Now show them together in ONE single continuous photograph (not a split image, not a collage, no panels, no dividing line), "
+                  f"in a new place with a new pose, clearly and brightly lit so every face is easy to see: {story['prompts'][k]}. {shape}. {style(c)}")
         ref = ref_canvas([f'{cast.LIB}/{x}.jpg' for x in keys], out + '.ref.jpg', asp)
         main = f'{cast.LIB}/{keys[0]}.jpg'; best = (-1, None)
         try:
