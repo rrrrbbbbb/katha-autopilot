@@ -106,10 +106,9 @@ def design(story):
                     krea(prompt.replace(who, f"photograph of a strikingly attractive, charismatic real Indian actor in costume playing {ch['name']} in a "
                                              f"big-budget live-action epic, real human face, beautiful symmetrical face with ").replace(style(c), cfg().get('style_prompt_realistic', '')),
                          photo, 4242, _order=('black-forest-labs/FLUX.1-Krea-dev', 'black-forest-labs/FLUX.1-dev'))
-                kontext(photo, f"Turn this photo into a high-quality 3D animated film character (Disney or Pixar feature quality) while keeping the same person: "
-                               f"same face shape, features, age, gender, skin colour, hair, beard, crown, jewellery and clothes, same pose and framing. "
-                               f"Keep realistic human proportions: normal head size, natural eyes (not chibi, not big cartoon eyes). Detailed 3D skin, hair "
-                               f"and fabric, soft studio light, plain soft neutral background.", p, 4242, 9 / 16)
+                kontext(photo, "Transform this photo into a 3D animated Pixar-style CGI character render, semi-realistic, keep the same person, face, "
+                               "age, gender, hair, beard or no beard, costume, jewellery and pose, keep realistic proportions, smooth 3D shading, soft studio "
+                               "lighting, plain soft neutral background", p, 4242, 9 / 16)
             else:
                 (krea if real else schnell)(prompt, p, 4242)
         except Exception:
