@@ -1,12 +1,12 @@
 """Cheap first step for scheduled runs. Posts go out at a different, random time every day so the channel never
-looks like a robot: one in the morning window (07:00-11:30 IST) and one in the evening window (17:00-21:30 IST).
+looks like a robot: ONE post a day, in the evening prime-time window (18:00-21:00 IST).
 The random time is fixed per day and window (seeded by the date), and the workflow wakes every hour; this decides
 whether the current window's time has come and its post is still missing. Prints skip=true/false for $GITHUB_OUTPUT."""
 import hashlib, json, os
 from datetime import datetime, timedelta, timezone
 
 IST = timezone(timedelta(hours=5, minutes=30))
-WINDOWS = [((7, 0), (11, 30)), ((17, 0), (21, 30))]   # IST
+WINDOWS = [((18, 0), (21, 0))]   # IST: one Short a day
 
 
 def post_time(day, w):
@@ -35,7 +35,8 @@ if __name__ == '__main__':
         posted = []
     paused = json.load(open('config.json')).get('paused', False)
     done = paused or any(datetime.fromisoformat(p['date']) >= start for p in posted if p.get('date'))
-    end = start + timedelta(minutes=(WINDOWS[0][1][0] - WINDOWS[0][0][0]) * 60 + WINDOWS[0][1][1] - WINDOWS[0][0][1] + 60)
+    (h0, m0), (h1, m1) = WINDOWS[0]
+    end = start + timedelta(minutes=(h1 - h0) * 60 + m1 - m0 + 60)
     if now > end:   # too late (e.g. after midnight): skip this window instead of posting at an odd hour
         done = True
     nxt = [t for s, t in windows_around(now + timedelta(days=1)) if t > now]

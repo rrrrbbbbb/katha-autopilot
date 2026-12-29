@@ -99,8 +99,8 @@
  "look": "cinematic3d",
  "style_prompt_pichwai": "flat vector illustration in Indian Pichwai folk-art storybook style, clean bold dark outlines, flat solid colours, simple geometric shapes, deep indigo night sky with small gold eight-pointed stars and white dots, stepped crystal-like lavender and teal mountains, flat emerald green ground with tiny white flowers, cute rounded characters with simple friendly faces, gold halos with rays, red and gold clothing, subtle paper grain texture, vertical 9:16, no text, no letters, no border, not 3D, not photo, no blood",
  "long_voice": "gemini:Kore",
- "gemini_tempo_short": 1.05,
- "long_voice_speed": 1.0,
+ "gemini_tempo_short": 1.15,
+ "long_voice_speed": 1.08,
  "style_prompt_miniature": "Indian miniature painting in Pahari Kangra and Pichwai style, soft opaque gouache on handmade paper, flat soft shading, fine thin outlines, delicate graceful faces with almond eyes, muted pastel palette of indigo blue, saffron, soft pink, cream and gold, ornate patterned textiles and curtains, decorative floral details, gentle diya glow, subtle paper texture, devotional mood, vertical 9:16, no text, no letters, no border, no watermark, not comic, not cartoon, not anime, not 3D, not photo, no blood",
  "style_prompt_cinematic3d": "cinematic 3D devotional render, Pixar-quality stylized realism, glossy detailed skin and jewellery, divine glowing halo and soft rim light, warm golden god rays, shallow depth of field with dreamy bokeh, ornate gold crowns and silk garments with fine texture, expressive large eyes, close-up or medium shot with the main character's face large and clear in the upper half of the frame, rich saturated temple colours, vertical 9:16, no text, no letters, no watermark"
 }

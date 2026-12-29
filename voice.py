@@ -7,6 +7,7 @@ import numpy as np
 
 SR = 24000
 LEAD, GAP, TAIL = 0.4, 0.38, 1.4
+PACE = {'short': (0.1, 0.16, 0.9), 'long': (0.3, 0.28, 1.4)}   # lead-in, gap between lines, tail (seconds)
 KDIR = Path(os.environ.get('KOKORO_DIR', Path.home() / '.kokoro'))
 FILES = {'kokoro-v1.0.onnx': 'https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/kokoro-v1.0.onnx',
          'voices-v1.0.bin': 'https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/voices-v1.0.bin'}
@@ -51,8 +52,8 @@ def write_wav(path, x):
 
 # ---- Google Gemini voices (e.g. 'gemini:Kore'): natural, expressive; small free daily allowance ----
 GEM_MODELS = (('gemini-2.5-flash-preview-tts', True), ('gemini-3.1-flash-tts-preview', False), ('gemini-3.8-flash-tts', False))   # (model, takes a spoken style note)
-GEM_STYLE = {'long': 'Read this in Hindi like a warm Indian kathavachak telling a sacred story to devotees: calm, unhurried, with feeling and reverence. Pause about one second between lines: ',
-             'short': 'Read this in Hindi like a gripping Indian storyteller telling a sacred story: warm, lively, with feeling and reverence, not slow. Pause about one second between lines: '}
+GEM_STYLE = {'long': 'Read this in Hindi like a warm, engaging Indian kathavachak telling a sacred story to devotees: a steady lively pace, never slow or dragging, with feeling and reverence. Pause about one second between lines: ',
+             'short': 'Read this in Hindi like a gripping Indian storyteller telling a sacred story: fast-paced and energetic like a viral Shorts narrator, with feeling and reverence, never slow. Pause about one second between lines: '}
 
 
 def _gem_chunk(lines, name, style, log):
@@ -147,6 +148,7 @@ def make(lines, voice, rate, out_dir, offline=False, log=print, speed=1.0, style
             log(f'  gemini voice failed ({str(e)[:150]}), using {fallback}'); voice = fallback
         if os.environ.get('GITHUB_OUTPUT'):
             with open(os.environ['GITHUB_OUTPUT'], 'a') as f: f.write(f"voice_used={'gemini' if pre else voice}\n")
+    LEAD, GAP, TAIL = PACE.get(style, PACE['long'])
     parts, times, t = [np.zeros(int(LEAD * SR), np.float32)], [], LEAD
     for i, text in enumerate(lines):
         if pre is not None:

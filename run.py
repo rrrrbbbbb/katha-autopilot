@@ -50,6 +50,7 @@ def main():
     else:
         today = (datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(hours=5, minutes=30)).date().isoformat()   # IST
         left = [s for s in stories if s['id'] not in done and s.get('post_on', '') <= today]
+        left.sort(key=lambda s: s.get('priority', ''), reverse=True)   # newest trend first
         left.sort(key=lambda s: 0 if s.get('post_on') else (1 if s.get('priority') else 2))   # dated, then trending (trends.py), then the rest   # a story dated for today (or overdue) goes first
         due_topic = writer.due_topic(ROOT, today)
         if due_topic and not any(s.get('post_on') for s in left):

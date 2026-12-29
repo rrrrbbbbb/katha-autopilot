@@ -3,7 +3,7 @@ import math, re, subprocess
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont, ImageFilter, features
 
-W, H, FPS, XF = 1080, 1920, 24, 0.35
+W, H, FPS, XF = 1080, 1920, 24, 0.25
 DUST = True        # golden dust particles
 TOP_CAPS = False
 PARALLAX = False
@@ -89,20 +89,25 @@ def render(images, shots, times, dur, lines_text, lang, font_dir, audio, out, ha
                    ((0.42, 0.5, 1.12), (0.58, 0.48, 1.12)), ((0.58, 0.48, 1.12), (0.42, 0.5, 1.12))][mode]
 
     import tempfile
-    for j, s in enumerate(segs):   # animated clips: fit each to its shot (cover-crop, slow down up to 1.5x, then hold the last frame)
+    for j, s in enumerate(segs):   # animated clips: fit each to its shot (cover-crop, play up to 1.25x faster, never slow motion; a short clip plays forward then back)
         src = CLIPS.get(s['img'])
         if not src: continue
         try:
             import cv2
             need = (s['t1'] - s['t0']) + 2 * XF
             L = float(subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', src], capture_output=True, text=True).stdout.strip() or 0)
-            slow = min(1.5, max(1.0, need / max(L, 0.1)))
+            slow = min(1.0, max(0.8, need / max(L, 0.1)))
+            if need > L * slow + 0.3:   # longer shot than the clip: forward + backward loop, no frozen frame
+                bo = tempfile.mktemp(suffix='.mp4')
+                subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', src, '-an', '-filter_complex', '[0:v]split[a][b];[b]reverse,trim=start_frame=1[r];[a][r]concat=n=2:v=1[o]',
+                                '-map', '[o]', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '14', bo], check=True)
+                src = bo; L = 2 * L
             fit = tempfile.mktemp(suffix='.mp4')
-            subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', src, '-an', '-vf',
-                            f'scale={W}:{H}:force_original_aspect_ratio=increase:flags=lanczos,crop={W}:{H},unsharp=5:5:0.6,setpts={slow:.3f}*PTS,fps={FPS},tpad=stop_mode=clone:stop_duration={need:.2f}',
+            subprocess.run(['ffmpeg', '-v', 'error', '-y', '-stream_loop', '-1', '-i', src, '-an', '-vf',
+                            f'scale={W}:{H}:force_original_aspect_ratio=increase:flags=lanczos,crop={W}:{H},unsharp=5:5:0.6,setpts={slow:.3f}*PTS,fps={FPS}',
                             '-t', f'{need:.2f}', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '12', fit], check=True)
             s['cap'] = cv2.VideoCapture(fit); s['ci'] = -1; s['cf'] = None; s['c0'] = s['t0'] - XF
-            log(f'  picture {s["img"] + 1}: animated clip ({L:.1f}s, slowed {slow:.2f}x)')
+            log(f'  picture {s["img"] + 1}: animated clip ({L:.1f}s, speed {1 / slow:.2f}x)')
         except Exception as e:
             log(f'  picture {s["img"] + 1}: clip not usable ({str(e)[:120]}), using the still picture')
 
