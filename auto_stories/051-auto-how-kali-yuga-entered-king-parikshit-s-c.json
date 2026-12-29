@@ -48,5 +48,66 @@
  "comment_hi": "क्या आपको लगता है कि कलयुग का सबसे बड़ा प्रभाव आज हमारे विचारों पर है?",
  "topic": "The Birth of Kali Yuga and the Golden Crown",
  "priority": "2026-12-29",
- "trend": "Directly taps into the 'Kalyug' search trend and provides a 'hidden' explanation for the current age's corruption."
+ "trend": "Directly taps into the 'Kalyug' search trend and provides a 'hidden' explanation for the current age's corruption.",
+ "cast": [
+  {
+   "key": "parikshit",
+   "name": "King Parikshit",
+   "look": "Fair-skinned royal king, noble features, dark mustache, wearing ornate golden crown, gleaming golden body armor, red silk dhoti, jeweled necklaces, wielding a silver sword."
+  },
+  {
+   "key": "kali_yuga",
+   "name": "Kali Yuga",
+   "look": "Dark-skinned sinister personification, wild unkempt dark hair, dark eyes, wearing ragged black cloth, dark ash markings, expressive scheming face."
+  },
+  {
+   "key": "krishna",
+   "name": "Lord Krishna",
+   "look": "Divine blue-skinned deity, serene lotus eyes, peaceful smile, peacock feather mounted on golden crown, draped in bright yellow pitambara silk, holding a lotus, right hand raised in blessing mudra."
+  }
+ ],
+ "scene_cast": [
+  [
+   "parikshit"
+  ],
+  [
+   "parikshit"
+  ],
+  [
+   "kali_yuga"
+  ],
+  [
+   "parikshit",
+   "kali_yuga"
+  ],
+  [
+   "kali_yuga",
+   "parikshit"
+  ],
+  [
+   "parikshit",
+   "kali_yuga"
+  ],
+  [
+   "kali_yuga"
+  ],
+  [
+   "parikshit"
+  ],
+  [
+   "krishna"
+  ]
+ ],
+ "motion": [
+  "King Parikshit touches his forehead under the heavy golden crown, looking troubled as dark purple mist curls around his head. Candles flicker softly in the background. Slow camera push-in.",
+  "King Parikshit walks gracefully through the lush forest, holding his golden bow and glancing around alertly. Tree leaves sways gently in the breeze. Smooth tracking shot camera.",
+  "Kali Yuga menacingly raises his stick against the trembling one-legged bull, as dust swirls gently around the dusty field. Soft ambient wind blows tree branches. Static medium camera.",
+  "King Parikshit angrily draws his glowing silver sword, stepping forward aggressively as Kali Yuga recoils in fear. Background foliage rustles softly. Dynamic low-angle camera tilt.",
+  "Kali Yuga bows low to the ground with trembling folded hands begging mercy, while King Parikshit sternly lowers his sword. Dust settles slowly. Gentle slow camera zoom-in.",
+  "King Parikshit sternly points towards dark distant taverns, while Kali Yuga hesitantly backs away into shadow. Smoke rises from distant structures. Pan left camera movement.",
+  "Kali Yuga dissolves into dark black smoke, slithering into the golden crown resting on a red velvet pillow. Velvet cloth shifts subtly under weight. Slow downward camera pan.",
+  "King Parikshit places the golden crown on his head, dark shadows spreading over his face as his expression turns cold and clouded. Background dims slightly. Slow forward camera zoom.",
+  "Lord Krishna gracefully raises his right hand in divine blessing, as radiant golden light beams expand continuously behind him. Divine flowers fall gently. Smooth upward camera tilt."
+ ],
+ "cast_painted": "cinematic3d"
 }
