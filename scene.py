@@ -41,10 +41,10 @@ def schnell(prompt, out, seed=0, w=768, h=1344):
     Image.open(p).convert('RGB').save(out, quality=95); return out
 
 
-def krea(prompt, out, seed=0, w=768, h=1344):
+def krea(prompt, out, seed=0, w=768, h=1344, _order=None):
     """FLUX.1-Krea-dev: the most detailed, photo-real free model (about 25 s); falls back to FLUX.1-dev, then schnell"""
     order = ('black-forest-labs/FLUX.1-Krea-dev', 'black-forest-labs/FLUX.1-dev')
-    if cfg().get('look') == 'realistic3d': order = order[::-1]   # FLUX.1-dev renders the 3D-animation look better; Krea leans to photos
+    order = _order or order
     for sp in order:
         try:
             p = _space(sp, dict(prompt=prompt[:1500], seed=seed, randomize_seed=False, width=w, height=h, guidance_scale=4.5,
@@ -98,7 +98,20 @@ def design(story):
                    f"face sharp, large and well lit with soft studio key light, plain soft neutral background, no other people, no text, 8k detail. {style(c)}") if real else
                   f"Character design of {ch['name']}: {ch['look']}. One single figure, full body, standing, facing the viewer, calm pose, "
                   f"the whole figure visible from head to feet, plain soft neutral background, no other people, no text. {style(c)}")
-        try: (krea if real else schnell)(prompt, p, 4242)
+        try:
+            if anim:   # realistic 3D: design the person as a real actor (Krea is best at faces), then turn that photo into a 3D-animated character
+                photo = f"{ROOT}/characters/realistic/{ch['key']}.jpg"
+                if not os.path.exists(photo):
+                    os.makedirs(os.path.dirname(photo), exist_ok=True)
+                    krea(prompt.replace(who, f"photograph of a strikingly attractive, charismatic real Indian actor in costume playing {ch['name']} in a "
+                                             f"big-budget live-action epic, real human face, beautiful symmetrical face with ").replace(style(c), cfg().get('style_prompt_realistic', '')),
+                         photo, 4242, _order=('black-forest-labs/FLUX.1-Krea-dev', 'black-forest-labs/FLUX.1-dev'))
+                kontext(photo, f"Turn this photo into a high-quality 3D animated film character (Disney or Pixar feature quality) while keeping the same person: "
+                               f"same face shape, features, age, gender, skin colour, hair, beard, crown, jewellery and clothes, same pose and framing. "
+                               f"Keep realistic human proportions: normal head size, natural eyes (not chibi, not big cartoon eyes). Detailed 3D skin, hair "
+                               f"and fabric, soft studio light, plain soft neutral background.", p, 4242, 9 / 16)
+            else:
+                (krea if real else schnell)(prompt, p, 4242)
         except Exception:
             try:
                 import images   # fallback: Cloudflare
