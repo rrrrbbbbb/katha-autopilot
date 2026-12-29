@@ -7,7 +7,7 @@ SPACES = ['zerogpu-aoti/wan2-2-fp8da-aoti-faster', 'zerogpu-aoti/wan2-2-fp8da-ao
 def run(img, prompt, out, probe=False):
     for sp in SPACES:
         try:
-            c = Client(sp, verbose=False)
+            c = Client(sp, verbose=False, hf_token=os.environ.get('HF_TOKEN') or None)
         except Exception as e:
             print(f'{sp}: not reachable ({str(e)[:120]})'); continue
         if probe: print(sp, c.view_api(return_format='str', print_info=False)[:1500])

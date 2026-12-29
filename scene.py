@@ -27,7 +27,7 @@ def _space(space, kw, tries=3):
     last = None
     for t in range(tries):
         try:
-            r = Client(space, verbose=False).predict(**kw)
+            r = Client(space, verbose=False, hf_token=os.environ.get('HF_TOKEN') or None).predict(**kw)
             v = r[0] if isinstance(r, (list, tuple)) else r
             return v.get('path') if isinstance(v, dict) else v
         except Exception as e:

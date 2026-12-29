@@ -15,6 +15,7 @@ concurrency: { group: long-auto, cancel-in-progress: false }
 jobs:
   plan:
     runs-on: ubuntu-latest
+    env: { HF_TOKEN: '${{ secrets.HF_TOKEN }}' }
     outputs: { todo: '${{ steps.p.outputs.todo }}' }
     steps:
       - uses: actions/checkout@v4
@@ -40,6 +41,7 @@ jobs:
     needs: plan
     if: needs.plan.outputs.todo != '[]' && needs.plan.outputs.todo != ''
     runs-on: ubuntu-latest
+    env: { HF_TOKEN: '${{ secrets.HF_TOKEN }}' }
     strategy: { fail-fast: false, max-parallel: 3, matrix: { item: '${{ fromJSON(needs.plan.outputs.todo) }}' } }
     steps:
       - uses: actions/checkout@v4
@@ -55,6 +57,7 @@ jobs:
     needs: [plan, scene]
     if: always() && needs.plan.result == 'success'
     runs-on: ubuntu-latest
+    env: { HF_TOKEN: '${{ secrets.HF_TOKEN }}' }
     timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4

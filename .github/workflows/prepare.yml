@@ -10,6 +10,7 @@ concurrency: { group: prepare, cancel-in-progress: false }
 jobs:
   paint:
     runs-on: ubuntu-latest
+    env: { HF_TOKEN: '${{ secrets.HF_TOKEN }}' }
     outputs: { todo: '${{ steps.p.outputs.todo }}' }
     steps:
       - uses: actions/checkout@v4
@@ -33,6 +34,7 @@ jobs:
     needs: paint
     if: needs.paint.outputs.todo != '[]' && needs.paint.outputs.todo != ''
     runs-on: ubuntu-latest
+    env: { HF_TOKEN: '${{ secrets.HF_TOKEN }}' }
     strategy: { fail-fast: false, max-parallel: 3, matrix: { item: '${{ fromJSON(needs.paint.outputs.todo) }}' } }
     steps:
       - uses: actions/checkout@v4
@@ -56,6 +58,7 @@ jobs:
     needs: [paint, clip]
     if: always() && needs.paint.result == 'success'
     runs-on: ubuntu-latest
+    env: { HF_TOKEN: '${{ secrets.HF_TOKEN }}' }
     steps:
       - uses: actions/checkout@v4
       - run: git pull -q || true
