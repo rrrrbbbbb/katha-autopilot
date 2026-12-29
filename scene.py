@@ -164,7 +164,10 @@ if __name__ == '__main__':
         story = json.load(open(f'{ROOT}/longform/auto/{a.story}.json', encoding='utf-8')); k = a.n
         d = f'{ROOT}/out/{a.story}'; os.makedirs(d, exist_ok=True)
         img = f'{d}/{k:02d}.jpg'
-        if not os.path.exists(f"{ROOT}/longform/auto/{a.story}/{k:02d}.jpg"): paint(story, k + 1, img, wide=True); print(f'painted scene {k}')
+        if not os.path.exists(f"{ROOT}/longform/auto/{a.story}/{k:02d}.jpg"):
+            try: paint(story, k + 1, img, wide=True); print(f'painted scene {k}')
+            finally:
+                for f in glob.glob(img + '.*'): os.remove(f)
         else: shutil.copy(f"{ROOT}/longform/auto/{a.story}/{k:02d}.jpg", img)
         import i2v
         for t in range(3):
@@ -174,7 +177,9 @@ if __name__ == '__main__':
     story = json.load(open(f'{ROOT}/auto_stories/{a.story}.json', encoding='utf-8'))
     if a.design: design(story); sys.exit()
     d = f'{ROOT}/out/{a.story}'; os.makedirs(d, exist_ok=True)
-    img = paint(story, a.n, f'{d}/{a.n:02d}.jpg'); print(f'painted scene {a.n}')
+    try: img = paint(story, a.n, f'{d}/{a.n:02d}.jpg'); print(f'painted scene {a.n}')
+    finally:
+        for f in glob.glob(f'{d}/{a.n:02d}.jpg.*'): os.remove(f)   # temporary tries
     import i2v
     for t in range(3):
         if i2v.run(img, story['motion'][a.n - 1] + ', same style, every face stays exactly the same', f'{d}/{a.n:02d}.mp4'): break
