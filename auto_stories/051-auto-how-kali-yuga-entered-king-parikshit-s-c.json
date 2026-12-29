@@ -58,7 +58,7 @@
   {
    "key": "kali_yuga",
    "name": "Kali Yuga",
-   "look": "Dark-skinned sinister personification, wild unkempt dark hair, dark eyes, wearing ragged black cloth, dark ash markings, expressive scheming face."
+   "look": "Adult man (male demon Kali, personification of the dark age), tall and menacing yet handsome, dark grey-black skin, wild long black matted hair, piercing red-rimmed eyes, ash markings on forehead, wearing ragged black robes with dark iron ornaments, scheming cruel smile."
   },
   {
    "key": "krishna",
@@ -109,7 +109,7 @@
   "King Parikshit places the golden crown on his head, dark shadows spreading over his face as his expression turns cold and clouded. Background dims slightly. Slow forward camera zoom.",
   "Lord Krishna gracefully raises his right hand in divine blessing, as radiant golden light beams expand continuously behind him. Divine flowers fall gently. Smooth upward camera tilt."
  ],
- "cast_painted": "realistic",
+ "cast_painted": "x",
  "seo": {
   "keywords": [
    "kalyug kaise aaya",
