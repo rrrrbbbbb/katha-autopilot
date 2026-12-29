@@ -48,6 +48,7 @@ B) What people are typing in YouTube search right now (autocomplete):
 
 C) Stories this channel already posted (do not repeat): {used}
 
+Keep everything respectful to devotees: no topics that mock or insult a deity or that many devotees find offensive. Do not state festival dates unless certain.
 Find what is working right now: the deities/stories/themes and the hook patterns (shock fact, "why...", "secret of...", number list, curse, mistake...) behind the top views.
 Output ONLY one JSON object:
 {{"insights": ["4-6 short bullet points (English) on what is trending this week and why, naming the evidence"],
@@ -67,6 +68,7 @@ def main(n=2, dry=False):
     for q in QUERIES:
         for v in search(q):
             if v['id'] not in seen: seen.add(v['id']); vids.append(v)
+    vids = [v for v in vids if v['secs'] and v['secs'] <= 180 and not re.search(r'live|day[ -]?\d|दिवस|#\d{3,}', v['title'], re.I)]   # short story clips, not live kathas
     vids.sort(key=lambda v: -v['views'])
     sug = sorted({s for q in SEEDS for s in suggest(q)})
     print(f'{len(vids)} videos this week, {len(sug)} suggestions')
