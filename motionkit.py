@@ -21,7 +21,7 @@ def upcoming(n):
     state = json.load(open(f'{ROOT}/posted.json')); done = {p['id'] for p in state['posted']}
     today = (datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(hours=5, minutes=30)).date().isoformat()
     left = [s for s in run.load_stories() if s['id'] not in done and s.get('post_on', '') <= today]
-    left.sort(key=lambda s: 0 if s.get('post_on') else 1)
+    left.sort(key=lambda s: 0 if s.get('post_on') else (1 if s.get('priority') else 2))   # dated, then trending (trends.py), then the rest
     return left[:n]
 
 

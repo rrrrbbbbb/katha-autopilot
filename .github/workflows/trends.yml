@@ -1,0 +1,25 @@
+name: Trends (today's viral devotional topics)
+on:
+  schedule:
+    - cron: '17 16 * * *'   # 21:47 IST, before the nightly Prepare
+  workflow_dispatch:
+    inputs:
+      dry: { description: 'Report only, do not write stories', type: boolean, default: false }
+      n: { description: 'How many trending stories to write', default: '2' }
+permissions: { contents: write }
+jobs:
+  t:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: pip install -q -r requirements.txt yt-dlp
+      - env: { GEMINI_API_KEY: '${{ secrets.GEMINI_API_KEY }}' }
+        run: python trends.py --n ${{ inputs.n || '2' }} ${{ inputs.dry && '--dry' || '' }}
+      - run: |
+          git config user.name katha-autopilot; git config user.email autopilot@users.noreply.github.com
+          git add -A previews/trends auto_stories topics_used.json 2>/dev/null || true
+          git diff --cached --quiet && exit 0
+          git commit -q -m "trends: today's topics"
+          for i in 1 2 3 4 5; do git pull -q --rebase && git push -q && break; sleep 7; done
