@@ -37,8 +37,21 @@ def suggest(q):
         return []
 
 
+def upcoming_festivals(today, days=45):
+    """the checked festival calendar (festivals.json) for the next weeks, e.g. '2027-01-25 (in 26 days): Sakat Chauth'"""
+    try: cal = json.load(open(f'{ROOT}/festivals.json', encoding='utf-8'))['dates']
+    except Exception: return 'none known'
+    t = datetime.date.fromisoformat(today); out = []
+    for k, v in sorted(cal.items()):
+        n = (datetime.date.fromisoformat(k) - t).days
+        if 0 <= n <= days: out.append(f'{k} (in {n} days): {v}')
+    if not out and max(cal) < today: print('festivals.json has no dates ahead: add next year')
+    return '; '.join(out) or 'none in the next weeks'
+
+
 PROMPT = """You are the content strategist of "The Hidden Lesson", a Hindi devotional YouTube Shorts / Instagram Reels channel (scripture stories with a hidden lesson,
-cute Pixar-style 3D animated look, ~30 seconds). Today is {today} (India). Upcoming Hindu festivals/observances in the next 10 days matter a lot.
+cute Pixar-style 3D animated look, ~30 seconds). Today is {today} (India). Upcoming Hindu festivals matter a lot.
+VERIFIED FESTIVAL DATES (the only dates you may mention; never guess or state any other festival date): {fest}
 
 A) Devotional Shorts getting the most views THIS WEEK on YouTube (title | views | channel):
 {top}
@@ -66,6 +79,7 @@ Output ONLY one JSON object:
 def main(n=2, dry=False):
     import writer
     today = (datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(hours=5, minutes=30)).date().isoformat()
+    fest = upcoming_festivals(today)
     vids, seen = [], set()
     for q in QUERIES:
         for v in search(q):
@@ -85,7 +99,7 @@ def main(n=2, dry=False):
     import cast, time
     for m in [x for x in cast._models() for _ in (0, 1)]:   # every available model, twice (they are often busy)
         try:
-            d = writer._json(writer._gemini(PROMPT.format(today=today, top=top, sug=', '.join(sug[:80]), used='; '.join(used), n=n), m) or '')
+            d = writer._json(writer._gemini(PROMPT.format(today=today, fest=fest, top=top, sug=', '.join(sug[:80]), used='; '.join(used), n=n), m) or '')
             if d and d.get('topics'): break
         except Exception as e: print(f'  {m}: {str(e)[:120]}'); time.sleep(20)
     if not d or not d.get('topics'): raise SystemExit('trend analysis failed')
