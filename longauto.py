@@ -13,7 +13,7 @@ sys.path.insert(0, ROOT)
 AUTO = f'{ROOT}/longform/auto'
 CHANNEL = 'https://www.youtube.com/@TheHiddenLesson-w3c'
 
-PROMPT = """You write 2-3 minute Hindi YouTube videos (16:9, realistic 3D animated film scenes, lively engaging storyteller voice) for the channel "The Hidden Lesson": stories from Hindu scriptures, each with a hidden lesson.
+PROMPT = """You write 2-3 minute Hindi YouTube videos (16:9, cute Pixar-style 3D animated scenes, lively engaging storyteller voice) for the channel "The Hidden Lesson": stories from Hindu scriptures, each with a hidden lesson.
 TOPIC: {topic}
 {extra}
 Output ONLY one JSON object with exactly these keys:
@@ -23,7 +23,7 @@ Output ONLY one JSON object with exactly these keys:
   then 4 chapters, each = one chapter item followed by 2-3 img items of 2-3 lines; then a last img item with 3 lines: the lesson in plain words, one question to the viewer, and 'ऐसी ही अनकही कथाओं के लिए चैनल को सब्सक्राइब कीजिए' plus a fitting jaikara.
   Use exactly 12 pictures, k = 0..11, each picture exactly once, in order. 360-420 Hindi words in total. Each line max 14 words.
   Natural spoken Hindi of a storyteller talking to a friend, Devanagari, respectful, no gore. Facts only from scripture or clearly marked popular tradition ("लोक कथा कहती है"). No invented quotes.
-- prompts: exactly 12 English picture prompts (index = k), each a WIDE 16:9 realistic 3D animated film scene with action or strong emotion, the main figure large and clear, setting and light described, no text in the picture. Describe recurring characters the same way every time (e.g. "Lord Shiva, blue skin, matted hair, crescent moon, tiger skin").
+- prompts: exactly 12 English picture prompts (index = k), each a WIDE 16:9 cute Pixar-style 3D animated film scene with action or strong emotion, the main figure large and clear, setting and light described, no text in the picture. Describe recurring characters the same way every time (e.g. "Lord Shiva, blue skin, matted hair, crescent moon, tiger skin").
 - sources: list of scripture references you are sure of.
 - comment_hi: one Hindi question (max 15 words) asking the viewer's opinion, pinned as the first comment.
 - thumb: 2 or 3 short Hindi phrases for the thumbnail, max 6 words in total, the last one the punch (e.g. ["चाँद मरने वाला था", "महादेव ने बचाया"]).
@@ -53,6 +53,57 @@ TOPICS = [
 ]
 
 
+PROMPT_BHAKT = """You write an 8-10 minute Hindi YouTube video (16:9, cute Pixar-style 3D animated scenes, warm lively storyteller voice) for the channel "The Hidden Lesson":
+a heart-touching BHAKT KATHA - a simple, poor or innocent devotee and God who comes in disguise or answers the devotee's love. Funny moments, emotional moments, a tearful happy ending.
+TOPIC: {topic}
+Output ONLY one JSON object with exactly these keys:
+- id: short english slug.
+- segments: a list in video order. Each item is either {{"img": k, "lines": [...]}} (picture k shown while these lines are spoken) or {{"chapter": "3-6 word Hindi chapter title"}}.
+  Shape: first an intro item (img 0, 3 lines: the most surprising moment of the story as a statement, max 12 words; one line that makes viewers curious; 'आज की ये कथा आपकी आँखें नम कर देगी ...' style promise);
+  then 6 chapters, each = one chapter item followed by 7-8 img items of 2-3 lines; the story told scene by scene with short dialogues inside the narration ("अढ़ैया बोला, 'प्रभु, ...'"),
+  a villain or mocking character where it fits (proud seth, angry pujari), a clear twist when the devotee or others realise it was God;
+  then a last img item with 3 lines: the lesson in plain words, one question to the viewer ('कमेंट में लिखिए जय श्री कृष्ण' style), and 'ऐसी ही भक्ति कथाओं के लिए चैनल को सब्सक्राइब कीजिए' plus a fitting jaikara.
+  Use exactly 48 pictures, k = 0..47, each picture exactly once, in order. 1250-1600 Hindi words in total. Each line max 14 words.
+  Natural spoken Hindi of a storyteller talking to a friend, Devanagari, respectful, simple words, no gore. It is a लोक कथा / भक्तमाल कथा: say so once ("भक्तमाल की कथा कहती है" or "लोक कथा है").
+- prompts: exactly 48 English picture prompts (index = k), each a WIDE 16:9 cute Pixar-style 3D animated film scene: who is in it, what they do, their expression, the setting and light, the main figure large and clear, no text. Describe recurring characters the same way every time (e.g. "little Krishna, 6-year-old boy, blue skin, peacock feather crown, yellow dhoti"; "Adhaiya, chubby bald young devotee, tilak, saffron dhoti").
+- sources: list of where this katha is told (e.g. "Bhaktamal (Nabha Das)", "popular folk tradition").
+- comment_hi: one Hindi question (max 15 words) asking the viewer's opinion, pinned as the first comment.
+- thumb: 2 or 3 short Hindi phrases for the thumbnail, max 6 words in total, the last one the punch (e.g. ["3 बेर के बदले", "भगवान ने लगाई झाड़ू!"]).
+- seo: {{
+   "title_hi": "Hindi title max 80 characters: the shocking thing God did + '! | ' + devotee and God, e.g. '3 बेर के बदले तीनों लोकों के नाथ ने लगाई झाड़ू! | भक्त अढ़ैया और श्रीकृष्ण'",
+   "title_en": "the same in English, max 70 characters",
+   "keywords": 16-20 phrases viewers type, lowercase, most-searched first: 9-11 Hinglish (e.g. 'bhakt aur bhagwan ki kahani', 'krishna bhakt katha', '3d animation bhakti story'), 4-5 English, 3-4 Hindi Devanagari,
+   "intro_hi": "2 Hindi sentences for the top of the description, with the main names and the word कथा/कहानी",
+   "intro_hinglish": "the same 2 sentences in natural Hinglish (roman Hindi), not a keyword list",
+   "summary_hi": "a 120-180 word Hindi summary of the whole story and its lesson",
+   "hashtags": ["3 hashtags: the story in English, the deity in Hindi, #BhaktiStory or #3DAnimation"]
+  }}"""
+
+TOPICS_BHAKT = [
+    'भक्त अढ़ैया और ठाकुर जी - ढाई रोटी खाने वाला भोला भक्त, जिसके लिए भगवान स्वयं भोजन करने आए (भक्तमाल / लोक कथा)',
+    'करमा बाई की खिचड़ी - जगन्नाथ जी रोज़ सुबह बिना नहाए खिचड़ी खाने आते थे (जगन्नाथ पुरी की लोक कथा)',
+    'धन्ना जाट और पत्थर के ठाकुर - भोले किसान की ज़िद पर भगवान ने रोटी खाई और खेत जोते (भक्तमाल)',
+    'गोपाल भैया - जंगल से डरने वाले बालक के लिए श्रीकृष्ण भाई बनकर आए (लोक कथा)',
+    'नामदेव और विट्ठल - कुत्ता रोटी ले भागा तो नामदेव घी लेकर पीछे दौड़े (भक्तमाल)',
+    'नरसी मेहता का मायरा - गरीब भक्त की बेटी के भात में स्वयं श्रीकृष्ण सेठ बनकर आए (लोक कथा)',
+    'सालबेग और जगन्नाथ - जब रथ यात्रा रुककर एक मुस्लिम भक्त का इंतज़ार करने लगी (पुरी की परंपरा)',
+    'संत रैदास और कठौती में गंगा - मन चंगा तो कठौती में गंगा (भक्तमाल)',
+    'सुदामा और श्रीकृष्ण - मुट्ठी भर चावल और द्वारका का स्वागत (भागवत पुराण 10.80-81)',
+    'बूढ़ी माई और महादेव - गरीब बुढ़िया के घर भोलेनाथ मेहमान बनकर आए (लोक कथा)',
+]
+
+KINDS = {   # scripture: 2-3 min every 2 days; bhakt: 8-10 min devotee story once a week, its 48 scenes made over several days
+    'scripture': dict(auto='longform/auto', posted='longform_posted.json', n=12, words=(300, 480), chapters=(3, 5), due_h=44, max_scenes=12, prefix='auto'),
+    'bhakt': dict(auto='longform/bhakt', posted='longform_bhakt_posted.json', n=48, words=(1150, 1750), chapters=(5, 8), due_h=160, max_scenes=16, prefix='bhakt'),
+}
+KIND, N = 'scripture', 12
+
+
+def set_kind(k):
+    global KIND, N, AUTO
+    KIND = k; N = KINDS[k]['n']; AUTO = f"{ROOT}/{KINDS[k]['auto']}"
+
+
 def _llm(prompt):
     import writer
     for model in ('gemini-3.6-flash', 'gemini-3.6-flash', 'gemini-2.5-flash'):
@@ -69,8 +120,9 @@ def _valid(s):
         chs = [x for x in s['segments'] if 'chapter' in x]
         lines = [l for x in s['segments'] if 'img' in x for l in x['lines']]
         words = sum(len(l.split()) for l in lines)
-        assert imgs == list(range(12)) and len(s['prompts']) == 12 and 3 <= len(chs) <= 5, f'imgs {imgs}, chapters {len(chs)}'
-        assert 300 <= words <= 480, f'{words} words'
+        lo, hi = KINDS[KIND]['chapters']; wlo, whi = KINDS[KIND]['words']
+        assert imgs == list(range(N)) and len(s['prompts']) == N and lo <= len(chs) <= hi, f'imgs {len(imgs)}, chapters {len(chs)}'
+        assert wlo <= words <= whi, f'{words} words'
         assert all(re.search(r'[ऀ-ॿ]', l) and len(l.split()) <= 18 for l in lines), 'line too long or not Hindi'
         sd = s['seo']
         assert len(sd['keywords']) >= 12 and sd['title_hi'] and sd['summary_hi'] and sd['intro_hinglish'].isascii() and len(sd['hashtags']) >= 3, 'seo'
@@ -81,7 +133,7 @@ def _valid(s):
 
 
 def _done():
-    p = f'{ROOT}/longform_posted.json'
+    p = f"{ROOT}/{KINDS[KIND]['posted']}"
     return json.load(open(p)) if os.path.exists(p) else []
 
 
@@ -100,7 +152,8 @@ def write(topic=None):
     used = {json.load(open(f, encoding='utf-8')).get('topic') for f in glob.glob(f'{AUTO}/*.json')}
     tf = f'{ROOT}/longform/trend_topics.json'   # trends.py adds today's best long-video topic here (newest first)
     trend = [t['topic'] for t in sorted(json.load(open(tf, encoding='utf-8')) if os.path.exists(tf) else [], key=lambda t: t.get('date', ''), reverse=True)]
-    topic = topic or next((t for t in trend + TOPICS if t not in used), None)
+    if KIND == 'bhakt': trend = []
+    topic = topic or next((t for t in trend + (TOPICS_BHAKT if KIND == 'bhakt' else TOPICS) if t not in used), None)
     if not topic: print('no topic left: add more to TOPICS'); return None
     # if the channel already has a Short on this topic, give its lines as a starting point
     extra = ''
@@ -110,15 +163,15 @@ def write(topic=None):
         if key and all(k in ' '.join(st.get('lines_hi', [])) for k in key):
             extra = 'The channel\'s Short on this (expand it, keep its facts): ' + ' '.join(st['lines_hi']); break
     for attempt in range(4):
-        s = _llm(PROMPT.format(topic=topic, extra=extra))
+        s = _llm((PROMPT_BHAKT.format(topic=topic) if KIND == 'bhakt' else PROMPT.format(topic=topic, extra=extra)))
         why = _valid(s) if s else 'no JSON'
         if not why: break
         print(f'   script attempt {attempt + 1} rejected: {why}')
     else:
         raise SystemExit('could not write a valid script')
     n = len(glob.glob(f'{AUTO}/*.json')) + 1
-    s['id'] = f"auto-{n:02d}-" + re.sub(r'[^a-z0-9]+', '-', s['id'].lower()).strip('-')[:40]
-    s['topic'] = topic
+    s['id'] = f"{KINDS[KIND]['prefix']}-{n:02d}-" + re.sub(r'[^a-z0-9]+', '-', s['id'].lower()).strip('-')[:40]
+    s['topic'] = topic; s['written'] = datetime.datetime.now(datetime.timezone.utc).isoformat(timespec='minutes')
     os.makedirs(AUTO, exist_ok=True)
     p = f"{AUTO}/{s['id']}.json"; json.dump(s, open(p, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
     print(f"script: {s['seo']['title_hi']} ({sum(len(l.split()) for x in s['segments'] if 'img' in x for l in x['lines'])} words)")
@@ -143,14 +196,14 @@ def paint(max_n=10):
         for attempt in range(4):
             try:
                 im = Image.open(io.BytesIO(images._cloudflare(full, 7000 + i + attempt * 1000, 1344, 768, model))).convert('RGB')
-                im.resize((1920, 1080), Image.LANCZOS).save(out, quality=94); made += 1; print(f'  picture {i + 1}/12 ok'); break
+                im.resize((1920, 1080), Image.LANCZOS).save(out, quality=94); made += 1; print(f'  picture {i + 1}/{N} ok'); break
             except Exception as e:
                 print(f'  picture {i + 1}: {str(e)[:150]}')
                 if '429' in str(e) or '3036' in str(e) or 'neurons' in str(e).lower():
                     print('free allowance used up: the rest come next time'); return False
                 model = images.CF_MODEL; time.sleep(3)
-    left = sum(not os.path.exists(f'{d}/{i:02d}.jpg') for i in range(12))
-    print(f'{12 - left}/12 pictures ready'); return left == 0
+    left = sum(not os.path.exists(f'{d}/{i:02d}.jpg') for i in range(N))
+    print(f'{N - left}/{N} pictures ready'); return left == 0
 
 
 def srt(lines, times, path):
@@ -189,7 +242,7 @@ def plan3d(out=None):
     d = f"{AUTO}/{s['id']}"; os.makedirs(d, exist_ok=True)
     if not s.get('motion'):
         per = {x['img']: ' '.join(x['lines']) for x in s['segments'] if 'img' in x}
-        proxy = {'id': s['id'], 'prompts': s['prompts'], 'lines_hi': [per.get(k, '') for k in range(12)], 'shots': list(range(12))}
+        proxy = {'id': s['id'], 'prompts': s['prompts'], 'lines_hi': [per.get(k, '') for k in range(N)], 'shots': list(range(N))}
         cast.plan(proxy)
         s['cast'], s['scene_cast'], s['motion'] = proxy['cast'], proxy['scene_cast'], proxy['motion']
         for f in glob.glob(f'{d}/*.jpg') + glob.glob(f'{d}/*.mp4'): os.remove(f)   # older flat pictures: repaint in 3D
@@ -199,8 +252,9 @@ def plan3d(out=None):
         for f in glob.glob(f'{d}/*.jpg') + glob.glob(f'{d}/*.mp4'): os.remove(f)
         s['look'] = look; json.dump(s, open(p, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
     scene.design(s)
-    todo = [{'id': s['id'], 'k': k} for k in range(12) if not (os.path.exists(f'{d}/{k:02d}.jpg') and os.path.exists(f'{d}/{k:02d}.mp4'))]
-    print(f"{s['id']}: {12 - len(todo)}/12 scenes animated")
+    todo = [{'id': s['id'], 'k': k} for k in range(N) if not (os.path.exists(f'{d}/{k:02d}.jpg') and os.path.exists(f'{d}/{k:02d}.mp4'))]
+    print(f"{s['id']}: {N - len(todo)}/{N} scenes animated")
+    todo = todo[:KINDS[KIND]['max_scenes']]   # the free GPUs: a long story's scenes are made over several days
     if out:
         with open(out, 'a') as f: f.write(f'todo={json.dumps(todo)}\n')
     return todo
@@ -211,7 +265,7 @@ def make(dry_run=True):
     p, s = pending()
     if not s: print('nothing to make'); return
     d = f"{AUTO}/{s['id']}"
-    if any(not os.path.exists(f'{d}/{i:02d}.jpg') for i in range(12)): print('pictures not ready yet'); return
+    if any(not os.path.exists(f'{d}/{i:02d}.jpg') for i in range(N)): print('pictures not ready yet'); return
     cfg = json.load(open(f'{ROOT}/config.json', encoding='utf-8'))
     work = f"{ROOT}/out/{s['id']}"; shutil.rmtree(work, ignore_errors=True); os.makedirs(work)
     dash = lambda t: re.sub(r'\s*[-\u2010-\u2015]+\s*', ' ', t)   # the Devanagari font has no dash glyphs
@@ -249,25 +303,32 @@ def make(dry_run=True):
                      ('comment', lambda: youtube.add_comment(vid, s['comment_hi']))):
         try: fn(); rec[name] = True; print(f'{name}: done')
         except Exception as e: rec[name] = False; print(f'{name}: not done ({str(e)[:150]})')
-    allp = _done(); allp.append(rec); json.dump(allp, open(f'{ROOT}/longform_posted.json', 'w'), indent=1)
+    allp = _done(); allp.append(rec); json.dump(allp, open(f"{ROOT}/{KINDS[KIND]['posted']}", 'w'), indent=1)
     print(f'long video: https://youtube.com/watch?v={vid}')
 
 
 if __name__ == '__main__':
     ap = argparse.ArgumentParser(); ap.add_argument('step', choices=['write', 'paint', 'make', 'all', 'auto', 'plan3d', 'due'])
-    ap.add_argument('--topic'); ap.add_argument('--max', type=int, default=10); ap.add_argument('--dry-run', action='store_true')
+    ap.add_argument('--topic'); ap.add_argument('--kind', default='scripture', choices=list(KINDS)); ap.add_argument('--max', type=int, default=10); ap.add_argument('--dry-run', action='store_true')
     a = ap.parse_args()
+    set_kind(a.kind)
     if a.step == 'plan3d': plan3d(os.environ.get('GITHUB_OUTPUT')); sys.exit()
     if a.step == 'due':   # is a new long video due (the last one is 2 days old)?
         last = max((r.get('date', '') for r in _done()), default='')
         age = (datetime.datetime.now(datetime.timezone.utc) - datetime.datetime.fromisoformat(last)).total_seconds() / 3600 if last else 999
-        print(f'last long video {age:.0f} h ago'); sys.exit(0 if age >= 44 else 1)
+        p, st = pending(); wait = False
+        if st:   # give the free GPUs up to 4 days to animate every scene before falling back to still pictures
+            d = f"{AUTO}/{st['id']}"; miss = sum(not os.path.exists(f'{d}/{k:02d}.mp4') for k in range(N))
+            made = datetime.datetime.fromisoformat(st.get('written', '2000-01-01T00:00+00:00'))
+            wait = miss > 0 and (datetime.datetime.now(datetime.timezone.utc) - made).days < 4
+            print(f'{st["id"]}: {N - miss}/{N} scenes animated')
+        print(f'last {KIND} video {age:.0f} h ago'); sys.exit(0 if age >= KINDS[KIND]['due_h'] and not wait else 1)
     if a.step == 'auto':   # daily: keep one script painted ahead; upload when the last long video is 2 days old
         write(a.topic); ready = paint(a.max)
         last = max((r.get('date', '') for r in _done()), default='')
         age = (datetime.datetime.now(datetime.timezone.utc) - datetime.datetime.fromisoformat(last)).total_seconds() / 3600 if last else 999
         print(f'last long video {age:.0f} h ago')
-        if ready and age >= 44: make(a.dry_run)
+        if ready and age >= KINDS[KIND]['due_h']: make(a.dry_run)
         sys.exit()
     if a.step in ('write', 'all'): write(a.topic)
     if a.step in ('paint', 'all'): ready = paint(a.max)

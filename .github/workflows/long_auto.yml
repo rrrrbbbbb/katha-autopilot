@@ -1,16 +1,17 @@
-name: Long video (2-3 min, cinematic 3D animated)
+name: Long videos (3-min scripture every 2 days, 8-10 min bhakt katha weekly)
 
 on:
   schedule:
     - cron: '37 1 * * *'    # 07:07 IST backup; normally started by Trends
   workflow_dispatch:
     inputs:
+      kind: { description: 'scripture (3 min) or bhakt (8-10 min devotee story)', default: 'scripture' }
       step: { description: 'auto (paint ahead, upload when due) / make (upload now if ready)', default: 'auto' }
       topic: { description: 'Topic (empty = newest trend, then the list)', default: '' }
       dry_run: { description: 'Make previews only, do not upload', type: boolean, default: true }
 
 permissions: { contents: write }
-concurrency: { group: long-auto, cancel-in-progress: false }
+concurrency: { group: 'long-${{ inputs.kind || ''scripture'' }}', cancel-in-progress: false }
 
 jobs:
   plan:
@@ -28,12 +29,13 @@ jobs:
           CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
           CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
         run: |
-          if [ -n "${{ inputs.topic }}" ]; then python longauto.py write --topic "${{ inputs.topic }}"; fi
-          python longauto.py plan3d
+          K="${{ inputs.kind || 'scripture' }}"
+          if [ -n "${{ inputs.topic }}" ]; then python longauto.py write --kind $K --topic "${{ inputs.topic }}"; fi
+          python longauto.py plan3d --kind $K
       - if: always()
         run: |
           git config user.name katha-autopilot; git config user.email autopilot@users.noreply.github.com
-          for f in longform/auto characters; do git add -A "$f"; done; true
+          for f in longform characters; do git add -A "$f"; done; true
           git diff --cached --quiet && exit 0
           git commit -q -m "long video: script, cast, characters"
           for i in 1 2 3 4 5; do git pull -q --rebase && git push -q && break; sleep 7; done
@@ -42,7 +44,7 @@ jobs:
     if: needs.plan.outputs.todo != '[]' && needs.plan.outputs.todo != ''
     runs-on: ubuntu-latest
     env: { HF_TOKEN: '${{ secrets.HF_TOKEN }}' }
-    strategy: { fail-fast: false, max-parallel: 3, matrix: { item: '${{ fromJSON(needs.plan.outputs.todo) }}' } }
+    strategy: { fail-fast: false, max-parallel: 4, matrix: { item: '${{ fromJSON(needs.plan.outputs.todo) }}' } }
     steps:
       - uses: actions/checkout@v4
         with: { ref: main }
@@ -66,10 +68,10 @@ jobs:
         with: { path: arts }
       - name: Keep the new scenes
         run: |
-          shopt -s nullglob; for d in arts/*/*/; do S=$(basename "$d"); mkdir -p longform/auto/$S
-            for f in "$d"*.jpg "$d"*.mp4; do cp "$f" longform/auto/$S/; done; done
+          shopt -s nullglob; for d in arts/*/*/; do S=$(basename "$d"); J=$(ls longform/*/$S.json | head -1); T=${J%.json}; mkdir -p $T
+            for f in "$d"*.jpg "$d"*.mp4; do cp "$f" $T/; done; done
           git config user.name katha-autopilot; git config user.email autopilot@users.noreply.github.com
-          git add -A longform/auto; git diff --cached --quiet || (git commit -q -m "long video: animated scenes" && for i in 1 2 3 4 5; do git pull -q --rebase && git push -q && break; sleep 7; done)
+          git add -A longform; git diff --cached --quiet || (git commit -q -m "long video: animated scenes" && for i in 1 2 3 4 5; do git pull -q --rebase && git push -q && break; sleep 7; done)
       - uses: actions/setup-python@v5
         with: { python-version: '3.12' }
       - uses: actions/cache@v4
@@ -87,14 +89,18 @@ jobs:
           YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
           YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
         run: |
-          python longauto.py paint --max 12 || true     # any scene the free GPUs could not paint: a still picture instead
+          K="${{ inputs.kind || 'scripture' }}"
           ARGS=""; [ "${{ inputs.dry_run }}" = "true" ] && ARGS="--dry-run"
-          if [ "${{ inputs.step || 'auto' }}" = "make" ] || [ "${{ inputs.dry_run }}" = "true" ] || python longauto.py due; then python longauto.py make $ARGS; else echo "next long video not due yet: scenes are ready ahead"; fi
+          if [ "${{ inputs.step || 'auto' }}" = "make" ] || python longauto.py due --kind $K; then
+            python longauto.py paint --kind $K --max 48 || true     # any scene the free GPUs could not make: a still picture instead
+            python longauto.py make --kind $K $ARGS
+          elif [ "${{ inputs.dry_run }}" = "true" ]; then python longauto.py make --kind $K $ARGS   # preview only if every scene is ready
+          else echo "next $K video not due yet: scenes are made ahead"; fi
       - name: Save
         if: always()
         run: |
           git config user.name katha-autopilot; git config user.email autopilot@users.noreply.github.com
-          for f in longform/auto previews longform_posted.json; do [ -e "$f" ] && git add -A "$f"; done; true
+          for f in longform previews longform_posted.json longform_bhakt_posted.json; do [ -e "$f" ] && git add -A "$f"; done; true
           git diff --cached --quiet && exit 0
           git commit -q -m "long video (auto)"
           for i in 1 2 3 4 5; do git pull -q --rebase && git push -q && break; sleep 7; done

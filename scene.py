@@ -95,7 +95,7 @@ def design(story):
     for ch in story.get('cast', []):
         p = f"{cast.LIB}/{ch['key']}.jpg"
         if os.path.exists(p): continue
-        real = c.get('look') in ('realistic', 'realistic3d'); anim = c.get('look') == 'realistic3d'
+        real = c.get('look') in ('realistic', 'realistic3d', 'pixar'); anim = c.get('look') in ('realistic3d', 'pixar')
         who = (f"3D animated film character model of {ch['name']} for a big-budget animated mythological feature film, strikingly attractive and charismatic, "
                f"realistic human proportions and natural face (not chibi, not big head, not big cartoon eyes), beautiful symmetrical face with ") if anim else (
               f"photograph of a strikingly attractive, charismatic real Indian actor in costume playing {ch['name']} in a big-budget live-action epic, "
@@ -116,9 +116,13 @@ def design(story):
                          photo, 4242, _order=('black-forest-labs/FLUX.1-Krea-dev', 'black-forest-labs/FLUX.1-dev'))
                 best = None
                 for sd in (4242, 7, 1234, 99):   # Kontext sometimes returns an over-sharpened copy of the photo: keep a smooth 3D render
-                    kontext(photo, "Transform this photo into a 3D animated Pixar-style CGI character render, semi-realistic, keep the same person, face, "
-                                   "age, gender, hair, beard or no beard, costume, jewellery and pose, keep realistic proportions, smooth 3D shading, soft studio "
-                                   "lighting, plain soft neutral background", p + '.try.jpg', sd, 9 / 16)
+                    kontext(photo, ("Transform this photo into a cute Pixar and Disney style 3D animated cartoon character: big expressive eyes, soft rounded "
+                                    "friendly face, stylised proportions, keep the same gender, age, skin colour, hair, beard or no beard, crown, jewellery, "
+                                    "costume colours and pose, smooth soft 3D shading, soft studio lighting, plain soft neutral background")
+                                   if c.get('look') == 'pixar' else
+                                   ("Transform this photo into a 3D animated Pixar-style CGI character render, semi-realistic, keep the same person, face, "
+                                    "age, gender, hair, beard or no beard, costume, jewellery and pose, keep realistic proportions, smooth 3D shading, soft studio "
+                                    "lighting, plain soft neutral background"), p + '.try.jpg', sd, 9 / 16)
                     h = harsh(p + '.try.jpg'); print(f"  {ch['name']}: 3D try seed {sd}, harshness {h:.1f}")
                     if best is None or h < best[0]: best = (h, sd); shutil.copy(p + '.try.jpg', p)
                     if h < 15: break
@@ -140,7 +144,7 @@ def paint(story, n, out, wide=False):
     (up to 3 tries) and, if it still drifts, the design's face is put on (facefix.py)."""
     import cast
     c = cfg(); k = n - 1; seed = zlib.crc32(story['id'].encode()) % 100000 + k
-    real = c.get('look') in ('realistic', 'realistic3d')
+    real = c.get('look') in ('realistic', 'realistic3d', 'pixar')
     shape, asp, (W, H) = ('Wide 16:9 landscape composition', 16 / 9, (1344, 768)) if wide else ('Vertical 9:16 composition', 9 / 16, (768, 1344))
     by = {ch['key']: ch for ch in story.get('cast', [])}
     keys = list(story.get('scene_cast', [[]] * len(story['prompts']))[k])
@@ -153,7 +157,8 @@ def paint(story, n, out, wide=False):
         where = ['', ''] if len(keys) == 1 else (['on the left', 'on the right'] if len(keys) == 2 else ['on the left', 'in the middle', 'on the right'])
         who = '; '.join(f"{nm} ({w})" if w else nm for nm, w in zip(names, where))
         prompt = ({'realistic': 'Photorealistic live-action film still with real actors, highly detailed. ',
-                   'realistic3d': 'High-quality 3D animated film still with realistic human proportions, highly detailed. '}.get(c.get('look'), '') +
+                   'realistic3d': 'High-quality 3D animated film still with realistic human proportions, highly detailed. ',
+                   'pixar': 'Cute Pixar and Disney style 3D animated film still, highly detailed. '}.get(c.get('look'), '') +
                   f"The reference image shows the character{'s' if len(keys) > 1 else ''}: {who}. Use exactly the same person{'s' if len(keys) > 1 else ''}: "
                   f"keep each face, facial features, age, skin colour, hairstyle, beard, crown, ornaments and clothes identical. "
                   f"Now show them together in ONE single continuous photograph (not a split image, not a collage, no panels, no dividing line), "
@@ -174,10 +179,10 @@ def paint(story, n, out, wide=False):
             print(f'  scene {n} try {t + 1}: face match {sim if sim is None else round(sim, 2)}')
             score = 0.5 if sim is None else sim
             if score > best[0]: best = (score, cand)
-            if sim is None or sim >= 0.5: break
+            if sim is None or sim >= (0.35 if c.get('look') == 'pixar' else 0.5): break
         if best[1]:
             os.replace(best[1], out)
-            if facefix and best[0] < 0.5:
+            if facefix and best[0] < 0.5 and c.get('look') != 'pixar':   # a face swap would look photo-real on a cartoon
                 try:
                     if facefix.swap(out, main, out): print(f'  scene {n}: face set to the design ({round(facefix.similarity(out, main) or 0, 2)})')
                 except Exception as e: print(f'  face swap failed ({str(e)[:100]})')
@@ -194,14 +199,15 @@ if __name__ == '__main__':
     ap.add_argument('--long', action='store_true')
     a = ap.parse_args()
     if a.long:   # one 16:9 scene of a long video (k is 0-based, files are named like the long video's pictures)
-        story = json.load(open(f'{ROOT}/longform/auto/{a.story}.json', encoding='utf-8')); k = a.n
+        jp = glob.glob(f'{ROOT}/longform/*/{a.story}.json')[0]; LD = jp[:-5]   # longform/auto or longform/bhakt
+        story = json.load(open(jp, encoding='utf-8')); k = a.n
         d = f'{ROOT}/out/{a.story}'; os.makedirs(d, exist_ok=True)
         img = f'{d}/{k:02d}.jpg'
-        if not os.path.exists(f"{ROOT}/longform/auto/{a.story}/{k:02d}.jpg"):
+        if not os.path.exists(f"{LD}/{k:02d}.jpg"):
             try: paint(story, k + 1, img, wide=True); print(f'painted scene {k}')
             finally:
                 for f in glob.glob(img + '.*'): os.remove(f)
-        else: shutil.copy(f"{ROOT}/longform/auto/{a.story}/{k:02d}.jpg", img)
+        else: shutil.copy(f"{LD}/{k:02d}.jpg", img)
         import i2v
         for t in range(3):
             if i2v.run(img, story['motion'][k] + ', same style, every face stays exactly the same', f'{d}/{k:02d}.mp4'): break
