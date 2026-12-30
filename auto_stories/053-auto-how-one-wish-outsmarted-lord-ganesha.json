@@ -48,5 +48,80 @@
  "comment_hi": "आपके हिसाब से बुढ़िया की समझदारी ज्यादा बड़ी थी या उसकी निश्चल भक्ति?",
  "topic": "The Old Woman's Clever Wish to Ganesha",
  "priority": "2026-12-30",
- "trend": "Sakat Chauth is on Jan 10; Ganesh search volume is peaking and 'Budhi Maa' stories are trending in A."
+ "trend": "Sakat Chauth is on Jan 10; Ganesh search volume is peaking and 'Budhi Maa' stories are trending in A.",
+ "cast": [
+  {
+   "key": "ganesha",
+   "name": "Lord Ganesha",
+   "look": "Divine deity, four-armed with an elephant head, radiant warm yellow skin, majestic golden crown, red silk dhoti, luminous aura, compassionate dark eyes, golden ornaments."
+  },
+  {
+   "key": "old_woman",
+   "name": "Old Woman",
+   "look": "Elderly woman, 70, dark brown skin, blind pale eyes, wrinkled weathered face, silver-gray hair in a loose bun, wearing a faded worn gray cotton saree."
+  },
+  {
+   "key": "son",
+   "name": "Son",
+   "look": "Adult man, 35, brown skin, dark mustache, greedy expressive eyes, wearing a simple beige cotton dhoti and unbuttoned vest."
+  },
+  {
+   "key": "daughter_in_law",
+   "name": "Daughter-in-Law",
+   "look": "Young woman, 25, light brown skin, gentle longing expression, dark hair tied back, wearing a modest red cotton saree with thin border."
+  },
+  {
+   "key": "baby_boy",
+   "name": "Grandson",
+   "look": "Baby boy, 1, fair brown skin, chubby cheeks, big bright eyes, tiny hair tuft, wearing a simple black waist thread and silver anklet."
+  }
+ ],
+ "scene_cast": [
+  [
+   "ganesha",
+   "old_woman"
+  ],
+  [
+   "old_woman"
+  ],
+  [
+   "ganesha"
+  ],
+  [
+   "son",
+   "old_woman"
+  ],
+  [
+   "daughter_in_law",
+   "old_woman"
+  ],
+  [
+   "old_woman",
+   "ganesha"
+  ],
+  [
+   "ganesha"
+  ],
+  [
+   "old_woman",
+   "baby_boy"
+  ],
+  [
+   "ganesha",
+   "old_woman",
+   "son"
+  ]
+ ],
+ "motion": [
+  "Lord Ganesha gently raises his hand in blessing as the old woman bows deeply; golden divine light ripples across the dark mud walls; slow push-in.",
+  "The blind woman softly chants with trembling folded hands before the clay idol; oil lamp flames flicker in the gentle breeze; slow tracking shot closer.",
+  "Lord Ganesha hovers serenely as his divine aura expands across the humble hut, smiling warmly; shimmering dust particles drift; slow pan upward.",
+  "The son gestures eagerly while explaining his desire for gold, as the elderly woman listens patiently; dust motes swirl in dim room light; subtle sideways dolly.",
+  "The daughter-in-law clasps her hands pleading emotionally, while the old woman touches her chin thoughtfully; soft cloth flutters; gentle push-in camera.",
+  "The old woman smiles subtly and speaks her clever wish; Lord Ganesha blinks in delighted surprise, eyes widening with amusement; camera slowly glides forward.",
+  "Lord Ganesha raises his upper hand, releasing cascading sparks of golden light into the cottage; glowing rays illuminate every corner; slow sweeping crane shot.",
+  "The grandmother sheds happy tears with restored glowing eyes as the baby giggles, drinking from the bowl; golden reflections shimmer; gentle zoom-in.",
+  "Lord Ganesha showers radiant blessings upon the overjoyed family kneeling in reverence; sparkling lotus petals descend through divine rays; majestic slow pull-back."
+ ],
+ "cast_painted": "realistic3d"
 }
