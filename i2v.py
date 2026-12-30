@@ -1,4 +1,13 @@
 """Image-to-video through free Hugging Face ZeroGPU Spaces (Wan 2.2 fast). python i2v.py IMG "prompt" OUT.mp4 [--probe]"""
+def hf_client(space):
+    """gradio Client, with the HF_TOKEN secret when there is one (newer gradio_client calls it token=, older hf_token=)"""
+    from gradio_client import Client
+    t = os.environ.get('HF_TOKEN') or None
+    if not t: return Client(space, verbose=False)
+    try: return Client(space, verbose=False, token=t)
+    except TypeError: return Client(space, verbose=False, hf_token=t)
+
+
 import sys, shutil, time, os
 from gradio_client import Client, handle_file
 DUR = float(os.environ.get('I2V_SECONDS', '5'))
@@ -7,7 +16,7 @@ SPACES = ['zerogpu-aoti/wan2-2-fp8da-aoti-faster', 'zerogpu-aoti/wan2-2-fp8da-ao
 def run(img, prompt, out, probe=False):
     for sp in SPACES:
         try:
-            c = Client(sp, verbose=False, hf_token=os.environ.get('HF_TOKEN') or None)
+            c = hf_client(sp)
         except Exception as e:
             print(f'{sp}: not reachable ({str(e)[:120]})'); continue
         if probe: print(sp, c.view_api(return_format='str', print_info=False)[:1500])

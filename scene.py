@@ -8,6 +8,15 @@ Cloudflare is the fallback for pictures.
     python scene.py STORY_ID N        -> out/<story>/NN.jpg and out/<story>/NN.mp4
     python scene.py --long ID K       -> 16:9 scene K (0-based) of long video longform/auto/ID.json -> out/ID/KK.jpg/.mp4
 """
+def hf_client(space):
+    """gradio Client, with the HF_TOKEN secret when there is one (newer gradio_client calls it token=, older hf_token=)"""
+    from gradio_client import Client
+    t = os.environ.get('HF_TOKEN') or None
+    if not t: return Client(space, verbose=False)
+    try: return Client(space, verbose=False, token=t)
+    except TypeError: return Client(space, verbose=False, hf_token=t)
+
+
 import os, sys, io, json, time, shutil, argparse, zlib, glob
 from PIL import Image
 ROOT = os.path.dirname(os.path.abspath(__file__))
@@ -27,7 +36,7 @@ def _space(space, kw, tries=3):
     last = None
     for t in range(tries):
         try:
-            r = Client(space, verbose=False, hf_token=os.environ.get('HF_TOKEN') or None).predict(**kw)
+            r = hf_client(space).predict(**kw)
             v = r[0] if isinstance(r, (list, tuple)) else r
             return v.get('path') if isinstance(v, dict) else v
         except Exception as e:
