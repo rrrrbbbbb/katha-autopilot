@@ -53,7 +53,7 @@
   {
    "key": "krishna",
    "name": "Lord Krishna",
-   "look": "Adult man, 25, divine avatar, dark blue skin, charming serene face, curly dark hair with peacock feather crown, bright yellow silk dhoti, golden ornaments, radiant halo."
+   "look": "Adult man, 25, clean-shaven with no beard and no moustache, divine avatar, dark blue skin, charming serene face, curly dark hair with peacock feather crown, bright yellow silk dhoti, golden ornaments, radiant halo."
   },
   {
    "key": "yudhisthira",
@@ -91,7 +91,7 @@
   "Krishna gently raises his right hand in abhaya mudra with a compassionate smile, divine golden light expanding softly around him as the camera pushes forward.",
   "Krishna sways gracefully while playing his flute, golden light rays shimmering and particles drifting in the background as the camera pulls back into a grand serene wide shot."
  ],
- "cast_painted": "pixar",
+ "cast_painted": "x",
  "seo": {
   "keywords": [
    "kalyug ke 5 sapne",

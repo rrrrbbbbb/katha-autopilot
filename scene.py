@@ -123,11 +123,13 @@ def design(story):
                     krea(prompt.replace(who, f"photograph of a strikingly attractive, charismatic real Indian actor in costume playing {ch['name']} in a "
                                              f"big-budget live-action epic, real human face, beautiful symmetrical face with ").replace(style(c), cfg().get('style_prompt_realistic', '')),
                          photo, 4242, _order=('black-forest-labs/FLUX.1-Krea-dev', 'black-forest-labs/FLUX.1-dev'))
+                lk = ch['look'].lower()   # Krishna, Rama, Vishnu, Shiva and young people are drawn clean-shaven unless the look says beard
+                shave = '' if ('beard' in lk or 'moustache' in lk or 'mustache' in lk) else 'clean-shaven smooth face with NO beard and NO moustache, '
                 best = None
                 for sd in (4242, 7, 1234, 99):   # Kontext sometimes returns an over-sharpened copy of the photo: keep a smooth 3D render
                     kontext(photo, ("Transform this photo into a cute Pixar and Disney style 3D animated cartoon character: big expressive eyes, soft rounded "
-                                    "friendly face, stylised proportions, keep the same gender, age, skin colour, hair, beard or no beard, crown, jewellery, "
-                                    "costume colours and pose, smooth soft 3D shading, soft studio lighting, plain soft neutral background")
+                                    "friendly face, stylised proportions, keep the same gender, age, skin colour, hair, crown, jewellery, "
+                                    "costume colours and pose, " + shave + "smooth soft 3D shading, soft studio lighting, plain soft neutral background")
                                    if c.get('look') == 'pixar' else
                                    ("Transform this photo into a 3D animated Pixar-style CGI character render, semi-realistic, keep the same person, face, "
                                     "age, gender, hair, beard or no beard, costume, jewellery and pose, keep realistic proportions, smooth 3D shading, soft studio "
