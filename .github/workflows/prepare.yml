@@ -4,7 +4,7 @@ on:
     - cron: '13 23 * * *'   # 04:43 IST backup; normally started by Trends
   workflow_dispatch:
     inputs:
-      n: { description: 'How many upcoming Reels', default: '1' }
+      n: { description: 'How many upcoming Reels', default: '2' }
 permissions: { contents: write, actions: write }
 concurrency: { group: prepare, cancel-in-progress: false }
 jobs:
@@ -22,7 +22,7 @@ jobs:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
           CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
-        run: python prepare.py --n ${{ inputs.n || '1' }}
+        run: python prepare.py --n ${{ inputs.n || '2' }}
       - if: always()
         run: |
           git config user.name katha-autopilot; git config user.email autopilot@users.noreply.github.com

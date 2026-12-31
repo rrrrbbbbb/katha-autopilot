@@ -6,7 +6,7 @@ import hashlib, json, os
 from datetime import datetime, timedelta, timezone
 
 IST = timezone(timedelta(hours=5, minutes=30))
-WINDOWS = [((18, 0), (21, 0))]   # IST: one Short a day
+WINDOWS = [((7, 30), (10, 0)), ((18, 0), (21, 0))]   # IST: two Shorts a day, morning puja time and evening prime time
 
 
 def post_time(day, w):
@@ -35,7 +35,7 @@ if __name__ == '__main__':
         posted = []
     paused = json.load(open('config.json')).get('paused', False)
     done = paused or any(datetime.fromisoformat(p['date']) >= start for p in posted if p.get('date'))
-    (h0, m0), (h1, m1) = WINDOWS[0]
+    (h0, m0), (h1, m1) = next((a, b) for a, b in WINDOWS if a == (start.astimezone(IST).hour, start.astimezone(IST).minute))
     end = start + timedelta(minutes=(h1 - h0) * 60 + m1 - m0 + 60)
     if now > end:   # too late (e.g. after midnight): skip this window instead of posting at an odd hour
         done = True

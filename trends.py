@@ -62,6 +62,10 @@ B) What people are typing in YouTube search right now (autocomplete):
 C) Stories this channel already posted (do not repeat): {used}
 
 Keep everything respectful to devotees: no topics that mock or insult a deity or that many devotees find offensive. Do not state festival dates unless certain.
+RULES FOR PICKING (the channel needs a breakout):
+- If a festival in the list is 2-8 days away, topic 1 MUST be a story of that festival's deity/legend, so it is up before the day (people search 3-5 days ahead).
+- Favour this channel's proven formula (its best Short, 993 views: "16 साल के बालक ने यमराज को कैसे हराया?"): an unlikely hero (child, old woman, poor devotee, animal) + an impossible feat + God's miracle,
+  and the emotional "simple devotee and God in disguise" stories that get 300K-8M views on long videos this month (भक्त अढ़ैया, बूढ़ी माँ, गरीब कुम्हार).
 Find what is working right now: the deities/stories/themes and the hook patterns (shock fact, "why...", "secret of...", number list, curse, mistake...) behind the top views.
 Output ONLY one JSON object:
 {{"insights": ["4-6 short bullet points (English) on what is trending this week and why, naming the evidence"],

@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
     inputs:
       dry: { description: 'Report only, do not write stories', type: boolean, default: false }
-      n: { description: 'How many trending Shorts to write', default: '1' }
+      n: { description: 'How many trending Shorts to write', default: '2' }
 permissions: { contents: write, actions: write }
 jobs:
   t:
@@ -16,7 +16,7 @@ jobs:
         with: { python-version: '3.12' }
       - run: pip install -q -r requirements.txt yt-dlp
       - env: { GEMINI_API_KEY: '${{ secrets.GEMINI_API_KEY }}' }
-        run: python trends.py --n ${{ inputs.n || '1' }} ${{ inputs.dry && '--dry' || '' }}
+        run: python trends.py --n ${{ inputs.n || '2' }} ${{ inputs.dry && '--dry' || '' }}
       - run: |
           git config user.name katha-autopilot; git config user.email autopilot@users.noreply.github.com
           git add -A previews/trends auto_stories topics_used.json longform/trend_topics.json 2>/dev/null || true
@@ -26,6 +26,6 @@ jobs:
       - if: always() && !inputs.dry
         env: { GH_TOKEN: '${{ github.token }}' }
         run: |
-          gh workflow run prepare.yml -f n=1
+          gh workflow run prepare.yml -f n=2
           gh workflow run long_auto.yml -f kind=scripture -f step=auto -f dry_run=false
           gh workflow run long_auto.yml -f kind=bhakt -f step=auto -f dry_run=false

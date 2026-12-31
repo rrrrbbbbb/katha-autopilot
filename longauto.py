@@ -94,7 +94,7 @@ TOPICS_BHAKT = [
 
 KINDS = {   # scripture: 2-3 min every 2 days; bhakt: 8-10 min devotee story once a week, its 48 scenes made over several days
     'scripture': dict(auto='longform/auto', posted='longform_posted.json', n=12, words=(300, 480), chapters=(3, 5), due_h=44, max_scenes=12, prefix='auto'),
-    'bhakt': dict(auto='longform/bhakt', posted='longform_bhakt_posted.json', n=48, words=(1150, 1750), chapters=(5, 8), due_h=160, max_scenes=16, prefix='bhakt'),
+    'bhakt': dict(auto='longform/bhakt', posted='longform_bhakt_posted.json', n=48, words=(1150, 1750), chapters=(5, 8), due_h=160, max_scenes=28, prefix='bhakt'),
 }
 KIND, N = 'scripture', 12
 
