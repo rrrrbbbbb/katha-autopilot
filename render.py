@@ -11,6 +11,7 @@ LIVING = False        # 'living painting' motion (living.py): breathing, sway, 3
 SCENE_TEXT = []       # picture prompts, to choose each scene's particles
 CLIPS = {}            # picture index -> animated clip (manual_clips/): played in place of the still picture
 PART = None
+END_CTA = True       # big 'कमेंट में लिखिए जय श्री ...' card over the last line
 COVER_TITLE = True   # big title card over the first seconds (PART adds a 'भाग N' badge)
 CAP_Y = 1360
 FRAME = False   # Pichwai look: red/blue star border + cream ribbon captions   # lower third: keeps faces in the painting clear (above Instagram's bottom buttons)
@@ -232,6 +233,22 @@ def render(images, shots, times, dur, lines_text, lang, font_dir, audio, out, ha
         hook_img = np.asarray(hi_, dtype=np.float32)
     HOOK_T = max(2.8, min(3.6, times[0][1] if times else 2.8))
 
+    # comment card over the last line: most people watch muted, so the 'comment Jai Shri ...' ask must be seen, not only heard
+    cta_img, CTA_T = None, None
+    mt = re.search(r"(?:कमेंट में लिखिए|comment)\s*['‘\"“]([^'’\"”]+)['’\"”]", lines_text[-1] if lines_text else '', re.I)
+    if mt and END_CTA and times:
+        chant = re.sub(r'[!?,.।]', '', hindi_text(mt.group(1))).strip()
+        sf = ImageFont.truetype(f'{font_dir}/' + ('NotoDeva.ttf' if lang == 'hi' else 'Inter-ExtraBold.otf'), 62, layout_engine=lay)
+        bf2 = ImageFont.truetype(f'{font_dir}/' + ('NotoDeva.ttf' if lang == 'hi' else 'Inter-ExtraBold.otf'), 118, layout_engine=lay)
+        top_t = 'कमेंट में लिखिए' if lang == 'hi' else 'Comment below'
+        dd = ImageDraw.Draw(Image.new('RGBA', (10, 10))); cw = int(max(dd.textlength(chant, font=bf2), dd.textlength(top_t, font=sf))) + 120; ch = 300
+        cimg = Image.new('RGBA', (cw, ch), (0, 0, 0, 0)); d4 = ImageDraw.Draw(cimg)
+        d4.rounded_rectangle((0, 0, cw - 1, ch - 1), radius=48, fill=(150, 40, 10, 235), outline=(255, 210, 120, 255), width=6)
+        d4.text((cw / 2, 78), top_t, font=sf, fill=(255, 240, 210, 255), anchor='mm')
+        d4.text((cw / 2, 190), chant, font=bf2, fill=(255, 220, 120, 255), anchor='mm', stroke_width=3, stroke_fill=(60, 15, 0, 255))
+        if cw > W - 40: cimg = cimg.resize((W - 40, int(ch * (W - 40) / cw)), Image.LANCZOS)
+        cta_img = np.asarray(cimg, dtype=np.float32); CTA_T = times[-1][0]
+
     def paste(f, im, x0, y0, a=1.0):
         h, w = im.shape[:2]; al = im[..., 3:4] / 255 * a
         f[y0:y0 + h, x0:x0 + w] = f[y0:y0 + h, x0:x0 + w] * (1 - al) + im[..., :3] * al
@@ -253,10 +270,13 @@ def render(images, shots, times, dur, lines_text, lang, font_dir, audio, out, ha
         if not FRAME: f *= vig
         if DUST: dust(f, t)
         hooking = hook_img is not None and t < HOOK_T
+        if cta_img is not None and t >= CTA_T:   # pops in, then a gentle pulse
+            k = min(1, (t - CTA_T) / 0.25); ch_, cw_ = cta_img.shape[:2]
+            paste(f, cta_img, (W - cw_) // 2, CAP_Y - 110 + int(12 * math.sin(6 * (t - CTA_T))), k)   # in the caption's place: faces stay clear
         if hooking:
             paste(f, hook_img, 0, 330 if not TOP_CAPS else 260, min(1, (HOOK_T - t) / 0.3))
         for c in chunks:
-            if hooking: break
+            if hooking or (cta_img is not None and t >= CTA_T): break
             if c['s'] <= t < c['e']:
                 k = min(1, (t - c['s']) / 0.15); h, w = c['img'].shape[:2]
                 paste(f, c['img'], (W - w) // 2, CAP_Y - h // 2 + int((1 - k) * 14), k * min(1, (c['e'] - t) / 0.12)); break
