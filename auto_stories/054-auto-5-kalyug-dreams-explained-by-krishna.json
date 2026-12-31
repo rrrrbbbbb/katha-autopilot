@@ -48,5 +48,48 @@
  "comment_hi": "आपके अनुसार आज कलयुग का सबसे बड़ा प्रभाव समाज में कौन सा दिख रहा है?",
  "topic": "The 5 Dreams of Pandavas about Kalyug",
  "priority": "2026-12-31",
- "trend": "Search trends for 'Kalyug' are peaking and the channel hasn't covered the Pandavas' specific prophecies yet."
+ "trend": "Search trends for 'Kalyug' are peaking and the channel hasn't covered the Pandavas' specific prophecies yet.",
+ "cast": [
+  {
+   "key": "krishna",
+   "name": "Lord Krishna",
+   "look": "Adult man, 25, divine avatar, dark blue skin, charming serene face, curly dark hair with peacock feather crown, bright yellow silk dhoti, golden ornaments, radiant halo."
+  },
+  {
+   "key": "yudhisthira",
+   "name": "King Yudhisthira",
+   "look": "Adult man, 35, noble Dharmaraja, fair skin, dignified face with neat mustache, wearing golden royal crown, pearl necklace, white silk angavastram draped over shoulder."
+  }
+ ],
+ "scene_cast": [
+  [
+   "krishna"
+  ],
+  [
+   "yudhisthira"
+  ],
+  [],
+  [],
+  [],
+  [],
+  [],
+  [
+   "krishna"
+  ],
+  [
+   "krishna"
+  ]
+ ],
+ "motion": [
+  "Krishna serenely holds the glowing golden thread as the massive boulder trembles in mid-air, mystical mist drifting past his feet while the camera slowly pushes in.",
+  "Yudhisthira bows respectfully with folded hands, his eyes filled with anxious devotion, palace torchlight flickering across ancient stone pillars as the camera gently tracks inward.",
+  "The two-trunked elephant lifts both trunks alternately into the dry air, kicking up dust plumes beneath stormy clouds while the camera pulls back across the barren plain.",
+  "The mother cow tenderly nuzzles her calf in the meadow, golden sunset rays highlighting swirling dust motes as the camera slowly glides closer to them.",
+  "Warm white milk ripples and overflows gently from the glowing silver bowl into empty clay surroundings, soft light shimmering outward as the camera slowly tilts downward.",
+  "The massive dark boulder plunges violently down the craggy mountain slope, kicking up stone fragments under churning thunderclouds as the camera tracks downward alongside it.",
+  "The single golden thread pulses with radiant divine light, locking the suspended rock motionless against the wind, while the camera smoothly zooms in toward the glowing filament.",
+  "Krishna gently raises his right hand in abhaya mudra with a compassionate smile, divine golden light expanding softly around him as the camera pushes forward.",
+  "Krishna sways gracefully while playing his flute, golden light rays shimmering and particles drifting in the background as the camera pulls back into a grand serene wide shot."
+ ],
+ "cast_painted": "pixar"
 }
