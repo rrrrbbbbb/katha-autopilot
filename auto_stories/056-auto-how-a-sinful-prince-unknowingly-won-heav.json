@@ -48,5 +48,65 @@
  "comment_hi": "आपके अनुसार क्या अनजाने में की गई भक्ति भी इंसान का भाग्य बदल सकती है?",
  "topic": "The Sinful Prince and the Saphala Ekadashi Miracle",
  "priority": "2027-01-01",
- "trend": "Saphala Ekadashi is in 2 days (Jan 3); fits the 'unlikely hero/sinner' trend."
+ "trend": "Saphala Ekadashi is in 2 days (Jan 3); fits the 'unlikely hero/sinner' trend.",
+ "cast": [
+  {
+   "key": "lumbhaka",
+   "name": "Prince Lumbhaka",
+   "look": "Young adult man, 25, tan skin, clean-shaven, expressive dark eyes, messy dark hair, wearing tattered brown robes or later royal silk and golden crown, repentant and humble expression."
+  },
+  {
+   "key": "mahishmana",
+   "name": "King Mahishmana",
+   "look": "Elderly man, 60, fair skin, gray beard, stern regal face, wearing an ornate golden crown and royal red silk robes with heavy gold embroidery."
+  },
+  {
+   "key": "vishnu",
+   "name": "Lord Vishnu",
+   "look": "Majestic four-armed deity, luminous dark-blue skin, peaceful smile, towering ornate golden kirita-mukuta crown, draped in brilliant yellow pitambara silk, holding a lotus, mace, conch, and discus."
+  }
+ ],
+ "scene_cast": [
+  [
+   "lumbhaka"
+  ],
+  [
+   "mahishmana",
+   "lumbhaka"
+  ],
+  [
+   "lumbhaka"
+  ],
+  [
+   "lumbhaka"
+  ],
+  [
+   "lumbhaka"
+  ],
+  [
+   "vishnu"
+  ],
+  [
+   "vishnu",
+   "lumbhaka"
+  ],
+  [
+   "lumbhaka"
+  ],
+  [
+   "vishnu"
+  ]
+ ],
+ "motion": [
+  "Lumbhaka lifts the glowing wild fruits toward the sky with trembling hands, tears glistening on his cheeks, as forest shadows sway and a heavenly light descends. Camera zooms in slowly.",
+  "King Mahishmana points a stern finger toward the horizon, his robes billowing in the wind, while Lumbhaka hangs his head and walks slowly away from the palace gates. Camera pans right.",
+  "Lumbhaka leans weakly against the massive roots of a Banyan tree, his chest heaving with shallow breath, as jungle vines sway gently in the humid air. Camera tilts up.",
+  "Lumbhaka curls into a ball, shivering intensely as his breath turns to mist in the freezing night, while glowing autumn leaves swirl around him. Camera rotates around his shivering form.",
+  "Lumbhaka carefully places the fallen fruits onto a flat stone by the river, his hands shaking with devotion, as the water ripples softly in the background. Camera close-up on his face.",
+  "Lord Vishnu emerges from a blinding golden light, his four arms moving gracefully as his aura illuminates the dark forest trees. Camera zooms out to reveal his divine form.",
+  "Lord Vishnu raises his hand in a blessing gesture, emitting golden rays, while Lumbhaka prostrates on the ground weeping with joy. Divine flower petals fall through the air. Camera pans.",
+  "Lumbhaka, now transformed in royal silks, walks with a dignified stride toward his sunlit kingdom, his golden crown sparkling. Camera follows him from a low angle.",
+  "Lord Vishnu stands serenely on a glowing lotus flower, his peaceful smile widening as cosmic stars and nebulae swirl slowly behind him. Camera zooms in on his divine face."
+ ],
+ "cast_painted": "pixar"
 }
