@@ -48,5 +48,74 @@
  "comment_hi": "आपके अनुसार सच्ची भक्ति क्या है — किताबी ज्ञान या अटूट विश्वास?",
  "topic": "The Cobbler, the Scholar, and the Eye of a Needle",
  "priority": "2027-01-01",
- "trend": "Riding the 'unlikely hero' trend (993 views) and search interest in 'Narada' and 'Vishnu'."
+ "trend": "Riding the 'unlikely hero' trend (993 views) and search interest in 'Narada' and 'Vishnu'.",
+ "cast": [
+  {
+   "key": "krishna_divine",
+   "name": "Lord Krishna (Four-Armed)",
+   "look": "Young adult man, 20, majestic four-armed Lord Vishnu form, radiant blue skin, wearing dazzling golden crown, pitambara yellow silk, holding conch, disc, mace, and lotus, enveloped in cosmic golden halo."
+  },
+  {
+   "key": "narada",
+   "name": "Sage Narada",
+   "look": "Adult man, 30, clean-shaven, luminous fair skin, joyful expressive eyes, hair tied in high ascetic bun, wearing simple saffron-orange robes, carrying golden veena across chest."
+  },
+  {
+   "key": "scholar",
+   "name": "Scholar",
+   "look": "Adult man, 40, fair skin, haughty face with thin neat mustache, shaved head with single tuft, sacred thread across bare chest, crisp white dhoti with red border."
+  },
+  {
+   "key": "cobbler",
+   "name": "Cobbler",
+   "look": "Adult man, 45, clean-shaven, weathered brown skin, gentle deeply emotional eyes, short black hair, wearing humble earthy brown patched cotton cloth, barefoot."
+  }
+ ],
+ "scene_cast": [
+  [
+   "krishna_divine"
+  ],
+  [
+   "narada",
+   "scholar"
+  ],
+  [
+   "scholar",
+   "narada"
+  ],
+  [
+   "narada",
+   "cobbler"
+  ],
+  [
+   "cobbler",
+   "narada"
+  ],
+  [
+   "cobbler"
+  ],
+  [
+   "krishna_divine",
+   "cobbler"
+  ],
+  [
+   "krishna_divine",
+   "narada"
+  ],
+  [
+   "cobbler"
+  ]
+ ],
+ "motion": [
+  "Lord Vishnu smiles serenely, guiding the miniature elephant gracefully through the tiny needle eye; radiant cosmic rays shimmer softly; camera slowly pushes in macro focus on the golden needle.",
+  "Sage Narada gestures thoughtfully while strumming his veena, as the scholar listens with a dismissive smirk; dry village dust drifts in the breeze; camera tracks sideways along the crossroads.",
+  "The scholar throws his head back laughing mockingly with arms crossed, while Narada watches him with calm compassion; dry autumn leaves flutter past; camera zooms gently in on scholar's face.",
+  "Sage Narada steps gently across the rustic threshold; the humble cobbler looks up with wide, reverent eyes; sunlight streams through thatched gaps; smooth tracking forward shot into the workshop.",
+  "The cobbler folds his hands, joyful tears welling in his eyes as he listens; Sage Narada smiles warmly in approval; golden dust motes drift lazily; slow cinematic push-in.",
+  "The cobbler reverently holds up his open palm, revealing the tiny banyan seed catching brilliant sunlight; a warm divine shimmer emanates from the seed; camera slowly zooms onto his hand.",
+  "Lord Vishnu manifests in dazzling heavenly glow, lifting his palm in gentle blessing over the awestruck cobbler; sparkling divine dust floats through air; smooth tilt up towards the Lord.",
+  "Lord Vishnu radiates cosmic majesty across the sky, bestowing grace as Sage Narada bows deeply in blissful worship; stars and light beams swirl slowly; wide camera slowly pulls back.",
+  "The cobbler closes his eyes in profound gratitude, tears glinting on his cheeks as heavenly light illuminates his face; soft golden particles drift upward; camera circles slowly around him."
+ ],
+ "cast_painted": "pixar"
 }

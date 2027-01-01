@@ -1,0 +1,24 @@
+क्या भगवान सुई से हाथी निकाल सकते हैं? 🐘
+
+Animate each picture in order; each prompt continues the story from the one before.
+
+scene 1  =  picture-01.jpg
+Lord Vishnu smiles serenely, guiding the miniature elephant gracefully through the tiny needle eye; radiant cosmic rays shimmer softly; camera slowly pushes in macro focus on the golden needle.
+
+scene 2  =  picture-02.jpg
+Sage Narada gestures thoughtfully while strumming his veena, as the scholar listens with a dismissive smirk; dry village dust drifts in the breeze; camera tracks sideways along the crossroads.
+
+scene 3  =  picture-03.jpg
+The scholar throws his head back laughing mockingly with arms crossed, while Narada watches him with calm compassion; dry autumn leaves flutter past; camera zooms gently in on scholar's face.
+
+scene 4  =  picture-05.jpg
+The cobbler folds his hands, joyful tears welling in his eyes as he listens; Sage Narada smiles warmly in approval; golden dust motes drift lazily; slow cinematic push-in.
+
+scene 5  =  picture-06.jpg
+The cobbler reverently holds up his open palm, revealing the tiny banyan seed catching brilliant sunlight; a warm divine shimmer emanates from the seed; camera slowly zooms onto his hand.
+
+scene 6  =  picture-07.jpg
+Lord Vishnu manifests in dazzling heavenly glow, lifting his palm in gentle blessing over the awestruck cobbler; sparkling divine dust floats through air; smooth tilt up towards the Lord.
+
+scene 7  =  picture-09.jpg
+The cobbler closes his eyes in profound gratitude, tears glinting on his cheeks as heavenly light illuminates his face; soft golden particles drift upward; camera circles slowly around him.
