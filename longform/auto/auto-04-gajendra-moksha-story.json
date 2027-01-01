@@ -166,5 +166,74 @@
   ]
  },
  "topic": "Gajendra Moksha: The Ultimate Call for Help - The 1000-year battle between the Elephant King and the Crocodile, King Indradyumna's curse, and Vishnu's arrival on Garuda (Bhagavata Purana, 8th Canto)",
- "written": "2026-12-31T08:35+00:00"
+ "written": "2026-12-31T08:35+00:00",
+ "cast": [
+  {
+   "key": "krishna_divine",
+   "name": "Lord Krishna (Four-Armed)",
+   "look": "Young adult man, 20, majestic four-armed Lord Vishnu form, radiant blue skin, wearing dazzling golden crown, pitambara yellow silk, holding conch, disc, mace, and lotus, enveloped in cosmic golden halo."
+  },
+  {
+   "key": "indradyumna",
+   "name": "King Indradyumna",
+   "look": "Adult man, 40, noble monarch, fair brown skin, clean-shaven, dark hair tied in topknot, wearing golden royal crown, red silk dhoti, pearl necklace, serene meditating expression."
+  },
+  {
+   "key": "agastya",
+   "name": "Rishi Agastya",
+   "look": "Elderly Vedic sage, 70, thin frame, very long white beard, matted hair, fierce angry eyes, wearing simple saffron cotton cloth, holding a wooden staff."
+  },
+  {
+   "key": "huhu",
+   "name": "Gandharva Huhu",
+   "look": "Young adult male Gandharva, 25, handsome fair skin, clean-shaven, long wavy black hair, wearing fresh floral garland, turquoise silk dhoti, jeweled armlets, cheerful playful face."
+  },
+  {
+   "key": "devala",
+   "name": "Sage Devala",
+   "look": "Elderly Vedic sage, 65, luminous warm skin, long grey beard, matted hair bun, wearing saffron robes, stern displeased expression, surrounded by glowing celestial aura."
+  }
+ ],
+ "scene_cast": [
+  [],
+  [
+   "indradyumna",
+   "agastya"
+  ],
+  [
+   "huhu",
+   "devala"
+  ],
+  [],
+  [],
+  [],
+  [],
+  [],
+  [
+   "krishna_divine"
+  ],
+  [
+   "krishna_divine"
+  ],
+  [],
+  [
+   "krishna_divine",
+   "huhu"
+  ]
+ ],
+ "motion": [
+  "The cute giant elephant stands near the sparkling lake, looking distressed as light glows from heaven. Waves ripple on the water while the camera slowly zooms in on the elephant.",
+  "Rishi Agastya raises his wooden staff angrily while King Indradyumna sits motionless in deep lotus pose. Sunlight glimmers through forest trees as camera gently pans right.",
+  "Gandharva Huhu splashes playfully in blue water while Sage Devala angrily raises his hand on the riverbank. Lotus flowers bob on water while camera tilts slightly down.",
+  "Cute Gajendra and elephant herd joyfully splash water in the lake, creating bright rainbow spray. Mountain backdrop glows under warm sun as camera pans across the lively scene.",
+  "Underwater view as the giant crocodile tightly grips Gajendra's leg, bubbles bursting rapidly. Light rays shimmer through blue water while camera quickly tracks the underwater struggle.",
+  "Gajendra struggles weakly in deep twilight water while distant elephant family walks away sorrowfully into misty forest. Water ripples slowly under golden sky as camera slowly pulls back.",
+  "Gajendra slowly sinks into water, lifting his trunk high to present a glowing blue lotus towards heaven. Tears roll from his eyes as camera tilts upward following the trunk.",
+  "Divine golden light beams burst through dark clouds onto the radiant lotus held high by Gajendra's trunk. Sparkling light particles swirl around as camera slowly zooms into the lotus.",
+  "Lord Vishnu urgently steps forward onto golden Garuda, his four arms holding divine weapons in Vaikuntha. Celestial clouds drift past as camera dramatically orbits around Lord Vishnu.",
+  "Lord Vishnu speeds through the sky on giant winged Garuda, throwing the spinning golden Sudarshana Chakra forward. Wind trails behind as camera swiftly tracks the flying Chakra.",
+  "The glowing Sudarshana Chakra strikes the lake in a burst of sparkling golden light, instantly freeing the crocodile. Water splashes dramatically while camera zooms dynamically into the impact.",
+  "Lord Vishnu gently hovers above, blessing Gajendra and the transformed Gandharva Huhu who bows respectfully. Rainbow light fills the scene as camera slowly pulls back on the serene finale."
+ ],
+ "look": "pixar"
 }
