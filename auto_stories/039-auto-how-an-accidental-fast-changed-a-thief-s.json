@@ -79,5 +79,65 @@
    "#BhaktiStory",
    "#SanatanDharma"
   ]
- }
+ },
+ "cast": [
+  {
+   "key": "lumbhaka",
+   "name": "Prince Lumbhaka",
+   "look": "Young adult man, 25, tan skin, clean-shaven, expressive dark eyes, messy dark hair, wearing tattered brown robes or later royal silk and golden crown, repentant and humble expression."
+  },
+  {
+   "key": "mahishmana",
+   "name": "King Mahishmana",
+   "look": "Elderly man, 60, fair skin, gray beard, stern regal face, wearing an ornate golden crown and royal red silk robes with heavy gold embroidery."
+  },
+  {
+   "key": "vishnu",
+   "name": "Lord Vishnu",
+   "look": "Majestic four-armed deity, luminous dark-blue skin, peaceful smile, towering ornate golden kirita-mukuta crown, draped in brilliant yellow pitambara silk, holding a lotus, mace, conch, and discus."
+  }
+ ],
+ "scene_cast": [
+  [
+   "lumbhaka"
+  ],
+  [
+   "mahishmana",
+   "lumbhaka"
+  ],
+  [
+   "lumbhaka"
+  ],
+  [
+   "lumbhaka"
+  ],
+  [
+   "lumbhaka"
+  ],
+  [
+   "lumbhaka"
+  ],
+  [
+   "vishnu"
+  ],
+  [
+   "vishnu",
+   "lumbhaka"
+  ],
+  [
+   "lumbhaka"
+  ]
+ ],
+ "motion": [
+  "Lumpaka clasps hands together in tearful prayer as divine golden light cascades down the peepal tree leaves; gentle camera push-in.",
+  "King Mahishmata lowers his pointing arm sternly while Lumpaka slowly trudges away through the grand gateway; dust billows as camera pans left.",
+  "Lumpaka huddles closer to the peepal trunk, clutching his bag tightly while looking around anxiously; dark foliage sways in wind; slow zoom-in.",
+  "Lumpaka shivers intensely, wrapping his tattered cloth tight against howling winter winds as dry leaves swirl across the frozen ground; subtle camera tilt up.",
+  "Lumpaka slowly extends a trembling hand to grasp a fallen wild fruit, breathing weakly under the dim sun; dry leaves rustle; slow tracking shot.",
+  "Lumpaka raises both hands offering wild fruits skyward, tears streaming down his face as glowing starlight intensifies above; slow upward crane shot.",
+  "Lord Vishnu smiles serenely, his divine hands shifting gracefully as the celestial golden halo expands and radiates light beams; slow cinematic zoom-in.",
+  "Lord Vishnu gently lowers his blessing hand over Lumpaka, who bows deeply with tears of gratitude; glowing golden sparks drift; steady camera dolly.",
+  "Prince Lumpaka bows respectfully before the radiant altar, gently showering fresh flower petals; oil lamps flicker softly; slow graceful camera pull-back."
+ ],
+ "cast_painted": "pixar"
 }
